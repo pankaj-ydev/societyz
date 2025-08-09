@@ -1,0 +1,314 @@
+{% extends 'base.html' %} {% load static %} {% block body %}
+
+<link rel="stylesheet" href="{% static 'css/home/main.css' %}" />
+
+<!-- Hero Section -->
+<section
+  class="hero-clean text-center d-flex flex-column align-items-center justify-content-center py-5 px-3"
+>
+  <section class="py-5 text-center hero-section">
+    <div class="container">
+      <!-- Powered By Badge -->
+      <div class="badge-box mb-4" data-aos="fade-down">
+        <span class="badge text-bg-light fw-semibold px-4 py-2 shadow-sm fs-6">
+          🏢 Powered by SocietyZ+
+        </span>
+      </div>
+
+      <!-- Main Heading -->
+      <h1
+        class="display-4 fw-bold mb-3"
+        data-aos="fade-up"
+        data-aos-delay="100"
+      >
+        Discover Smart Living Built by Your Society
+      </h1>
+
+      <!-- Subtext -->
+      <p
+        class="lead text-muted fs-5 mb-4"
+        data-aos="fade-up"
+        data-aos-delay="200"
+      >
+        Browse, manage, and customize your housing society experience with
+        transparency & ease.
+      </p>
+
+      <!-- Search Bar -->
+      <div
+        class="search-wrapper mb-5 w-100 d-flex justify-content-center"
+        data-aos="fade-up"
+        data-aos-delay="300"
+      >
+        <div class="col-md-8 col-lg-6">
+          <input
+            type="text"
+            placeholder="🔍 Search society features, tools, events..."
+            class="form-control form-control-lg shadow-sm rounded-pill"
+          />
+        </div>
+      </div>
+
+      <!-- Filter Buttons -->
+      <div
+        class="filter-btns d-flex flex-wrap gap-3 justify-content-center"
+        data-aos="fade-up"
+        data-aos-delay="400"
+      >
+        <a href="#all_area" class="btn btn-outline-dark rounded-pill px-4 py-2"
+          >All</a
+        >
+        <a
+          href="#notice_area"
+          class="btn btn-outline-dark rounded-pill px-4 py-2"
+          >Notice</a
+        >
+        <a
+          href="#about_area"
+          class="btn btn-outline-dark rounded-pill px-4 py-2"
+          >About</a
+        >
+        <a
+          href="#gallery_area"
+          class="btn btn-outline-dark rounded-pill px-4 py-2"
+          >Gallery</a
+        >
+        <a
+          href="#management_area"
+          class="btn btn-outline-dark rounded-pill px-4 py-2"
+          >Management</a
+        >
+        <a
+          href="#security_area"
+          class="btn btn-outline-dark rounded-pill px-4 py-2"
+          >Security</a
+        >
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-5" data-aos="fade-up">
+    <h2 id="about_area" class="text-center mb-3">About Our Society</h2>
+    <p class="text-muted text-center px-4">
+      Smart Society is a vibrant residential community designed with modern
+      infrastructure, eco-friendly systems, and a digital-first approach to
+      day-to-day management. Our society promotes unity, security, and
+      well-being among residents.
+    </p>
+  </section>
+
+  <!-- Facilities Section -->
+  <section class="container mt-5">
+    <h2 class="text-center mb-4" data-aos="zoom-in">Our Facilities</h2>
+    <div class="row text-center">
+      <!-- Facility Card 1 -->
+      <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">24x7 Water Supply</h5>
+            <p class="card-text text-muted">
+              Round-the-clock clean water access for all residents.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Facility Card 2 -->
+      <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Smart Security</h5>
+            <p class="card-text text-muted">
+              CCTV, gate pass system, and visitor verification for safety.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Facility Card 3 -->
+      <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="300">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Community Hall</h5>
+            <p class="card-text text-muted">
+              Modern hall available for society functions and events.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- You can add more cards here with different delay/animations if needed -->
+    </div>
+  </section>
+
+  <section class="row mt-5">
+    <div class="col-md-6" data-aos="fade-right">
+      <img
+        src="/media/homeImg/society.jpg"
+        class="img-fluid rounded shadow"
+        alt="society"
+      />
+    </div>
+    <div
+      class="col-md-6 d-flex flex-column justify-content-center"
+      data-aos="fade-left"
+    >
+      <h3>Why Choose Us?</h3>
+      <p class="text-muted" style="position: relative; right: 80px !important">
+        We combine technology with community. From maintenance to communication,
+        everything is automated. Real-time complaint tracking, notice board, and
+        visitor security all in one app.
+      </p>
+    </div>
+  </section>
+
+  <section id="management_area" class="mt-5" data-aos="fade-up">
+    <h2 class="text-center mb-4">Our Management</h2>
+    <div class="row justify-content-center text-center">
+      <div class="col-md-5 mx-2">
+        <img
+          src="/media/homeImg/presedent.jpg"
+          class="uniform-img"
+          alt="President"
+        />
+        <h6 class="ms-3">Mr. Sharma</h6>
+        <small class="text-muted ms-3">President</small>
+      </div>
+      <div class="col-md-5 mx-2">
+        <img
+          src="/media/homeImg/secretary.jpg"
+          class="uniform-img"
+          alt="Secretary"
+        />
+        <h6 class="ms-3">Ms. Rao</h6>
+        <small class="text-muted ms-3">Secretary</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery Section -->
+  <section id="gallery_area" class="mt-5" data-aos="zoom-in">
+    <h2 class="text-center mb-3">Society Gallery</h2>
+    <div class="d-flex flex-wrap justify-content-center gap-4">
+      <!-- Replace this loop with actual image links dynamically -->
+      <img
+        src="/media/homeImg/playground.jpg"
+        class="img-thumbnail gallery-img"
+        alt="Gallery 1"
+        data-aos="fade-up"
+        data-aos-delay="0"
+      />
+      <img
+        src="/media/homeImg/parking.jpg"
+        class="img-thumbnail gallery-img"
+        alt="Gallery 2"
+        data-aos="fade-up"
+        data-aos-delay="100"
+      />
+      <img
+        src="/media/homeImg/garden.jpg"
+        class="img-thumbnail gallery-img"
+        alt="Gallery 3"
+        data-aos="fade-up"
+        data-aos-delay="200"
+      />
+      <img
+        src="/media/homeImg/playground.jpg"
+        class="img-thumbnail gallery-img"
+        alt="Gallery 4"
+        data-aos="fade-up"
+        data-aos-delay="300"
+      />
+      <img
+        src="/media/homeImg/parking.jpg"
+        class="img-thumbnail gallery-img"
+        alt="Gallery 5"
+        data-aos="fade-up"
+        data-aos-delay="400"
+      />
+      <img
+        src="/media/homeImg/garden.jpg"
+        class="img-thumbnail gallery-img"
+        alt="Gallery 6"
+        data-aos="fade-up"
+        data-aos-delay="500"
+      />
+    </div>
+  </section>
+</section>
+
+<!-- Living Smart Section -->
+<section
+  id="security_area"
+  class="animated-section py-5 mt-5"
+  style="background-color: #e6f0ff"
+>
+  <div class="container">
+    <h2 class="text-center mb-5">🏡 Smarter Society Living</h2>
+    <div class="row g-4">
+      <!-- Replace this loop with dynamic content if integrating with backend -->
+      <div class="col-md-4 text-center" data-aos="fade-up" data-aos-delay="100">
+        <div class="info-box h-100">
+          <i class="animated-icon bx bx-cloud-upload"></i>
+          <h5>Anytime Access</h5>
+          <p>
+            Stay connected 24/7 from any device — with secure cloud
+            infrastructure.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4 text-center" data-aos="fade-up" data-aos-delay="200">
+        <div class="info-box h-100">
+          <i class="animated-icon bx bx-line-chart"></i>
+          <h5>Smart Dashboards</h5>
+          <p>
+            Track maintenance, view reports, and stay informed — all in one
+            place.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4 text-center" data-aos="fade-up" data-aos-delay="300">
+        <div class="info-box h-100">
+          <i class="animated-icon bx bx-message-detail"></i>
+          <h5>Community Talk</h5>
+          <p>
+            Post updates, announcements and connect with all residents
+            instantly.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4 text-center" data-aos="fade-up" data-aos-delay="400">
+        <div class="info-box h-100">
+          <i class="animated-icon bx bx-credit-card-front"></i>
+          <h5>Online Payments</h5>
+          <p>Make payments online safely without visiting the office.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4 text-center" data-aos="fade-up" data-aos-delay="500">
+        <div class="info-box h-100">
+          <i class="animated-icon bx bx-cctv"></i>
+          <h5>Visitor Tracking</h5>
+          <p>
+            Know who entered or left — delivery to guests — with one glance.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4 text-center" data-aos="fade-up" data-aos-delay="600">
+        <div class="info-box h-100">
+          <i class="animated-icon bx bx-happy-beaming"></i>
+          <h5>Resident Happiness</h5>
+          <p>
+            Celebrate events & festivals with your neighbors. Be a part of joy!
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

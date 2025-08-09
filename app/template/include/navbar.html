@@ -1,0 +1,74 @@
+<style>
+    .navbar {
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .nav-link {
+      font-weight: 500;
+      color: #333 !important;
+    }
+
+    .btn-primary {
+      background-color: #007aff;
+      border: none;
+      padding: 8px 18px;
+      font-size: 0.95rem;
+      border-radius: 6px;
+    }
+
+    .btn-primary:hover {
+      background-color: #0066e6;
+    }
+</style>
+
+<nav class="navbar navbar-expand-lg bg-white shadow-sm py-3 px-4 sticky-top">
+    <div class="container-fluid">
+      <!-- Logo -->
+      <a class="navbar-brand d-flex align-items-center fw-bold fs-4" href="{% url 'server:home' %}">
+        <img src="" alt="Logo" width="32" height="32" class="me-2" />
+        SocietyZ+
+      </a>
+
+      <!-- Toggler -->
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarNavDropdown"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Menu -->
+      <div class="collapse navbar-collapse" id="navbarNavDropdown">
+        <!-- Left nav -->
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <!-- Add dropdowns or links here if needed -->
+        </ul>
+
+        <!-- Right nav -->
+        <ul class="navbar-nav ms-auto align-items-center">
+          <!-- Show this if user is NOT logged in -->
+          <li class="nav-item mx-2">
+            <a class="nav-link" href="{% url 'server:login' %}">Login</a>
+          </li>
+
+          <!-- Show this if user IS logged in -->
+          <li class="nav-item mx-2">
+            <a class="nav-link" href="">Dashboard</a>
+          </li>
+
+          <li class="nav-item mx-2">
+            <a class="nav-link" href="{% url 'server:contact' %}">Contact</a>
+          </li>
+
+          <!-- Show this if user is NOT logged in -->
+          <li class="nav-item mx-2">
+            <a class="btn btn-primary fw-semibold shadow-sm" href="{% url 'server:signup' %}">
+              Get started <span class="text-white-50">— it’s free</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>

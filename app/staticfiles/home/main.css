@@ -1,0 +1,122 @@
+.hero-clean {
+  min-height: 75vh;
+  background-color: #fff;
+  font-family: "Segoe UI", sans-serif;
+  padding-top: 60px;
+}
+
+.hero-clean h1 {
+  font-size: 3.2rem;
+  line-height: 1.4;
+}
+
+.hero-clean .lead {
+  font-size: 1.25rem;
+}
+
+.hero-clean .search-wrapper input {
+  max-width: 600px;
+  border: 1px solid #ced4da;
+  border-radius: 20px;
+  transition: border 0.3s ease, box-shadow 0.3s ease;
+  padding: 10px 30px !important;
+  font-weight: 400;
+  font-family: Georgia, serif !important;
+}
+
+.hero-clean .search-wrapper input:focus {
+  outline: none;
+  box-shadow: 0 0 0 0.2rem rgba(0, 122, 255, 0.25);
+  /* #007aff */
+  border: 2px solid black !important;
+  padding: 10px 30px !important;
+  font-weight: 400;
+  font-family: Georgia, serif !important;
+}
+
+.hero-clean .filter-btns button {
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease-in-out;
+}
+
+.hero-clean .filter-btns button:hover {
+  background-color: #007aff;
+  color: #fff;
+  border-color: #007aff;
+  transform: scale(1.05);
+}
+
+.card:hover {
+  transform: scale(1.03);
+  transition: 0.4s ease;
+}
+
+img {
+  transition: transform 0.4s ease;
+}
+
+img:hover {
+  transform: scale(1.02);
+}
+
+.uniform-img {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-bottom: 10px;
+}
+
+.gallery-img {
+  width: 350px;
+  height: 250px;
+  object-fit: cover;
+  border-radius: 10px;
+  transition: transform 0.3s ease;
+}
+
+.gallery-img:hover {
+  transform: scale(1.05) !important;
+  z-index: 10 !important;
+  position: relative !important;
+}
+
+.animated-section {
+  background-color: #e6f0ff;
+  padding: 60px 0;
+}
+
+.animated-section h2 {
+  font-size: 2rem;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+/* Card-style info box with border and hover effect */
+.info-box {
+  /* background-color: rgba(255, 255, 255, 0.6); transparent white */
+  border-radius: 16px;
+  border: 1.5px dotted #4573b9 !important;
+  padding: 30px 20px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  backdrop-filter: blur(4px);
+}
+
+.info-box:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+/* Icon style */
+.animated-icon {
+  font-size: 3.5rem;
+  color: #3a86ff;
+  margin-bottom: 15px;
+  transition: transform 0.3s ease;
+}
+
+.animated-icon:hover {
+  transform: scale(1.2);
+}
