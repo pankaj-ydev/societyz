@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+<style>
+    .card-hover-effect {
+    transition: all 0.2s ease-in-out;
+}
+
+.card-hover-effect:hover {
+    transform: scale(1.01); /* Slight scale */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); /* Smooth shadow */
+}
+</style>
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- Sidebar -->
+        <div class="col-auto px-0">
+            {% include 'include/sidebar.html' %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="col py-4 ps-1 pe-5">
+            <h2 class="fw-bold mb-3">Society Events</h2>
+            <p class="text-muted mb-4">Manage and view all society events and activities</p>
+
+            <!-- Buttons -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <button class="btn btn-dark me-2">All Events</button>
+                    <button class="btn btn-outline-secondary me-2">Upcoming</button>
+                    <button class="btn btn-outline-secondary">Past Events</button>
+                </div>
+                <div>
+                    <button class="btn btn-dark">+ Create Event</button>
+                </div>
+            </div>
+
+            <!-- Static Event Cards -->
+            <div class="card mb-3 card-hover-effect">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-2 text-center bg-dark text-white rounded py-2 d-flex flex-column align-items-center justify-content-center ms-2">
+                            <h4 class="m-0 fw-bold">29</h4>
+                            <small>JUL</small>
+                        </div>
+                        <div class="col">
+                            <h5 class="fw-semibold">Annual Society Meeting</h5>
+                            <p class="text-muted mb-1">Discuss annual budget, maintenance issues, and upcoming projects for the society.</p>
+                            <div class="text-muted small d-flex align-items-center gap-3">
+                                <span><i class="fa fa-clock me-1"></i> 6:00 PM - 8:00 PM</span>
+                                <span><i class="fa fa-map-marker-alt me-1"></i> Community Hall</span>
+                            </div>
+                        </div>
+                        <div class="col-auto d-flex align-items-start">
+                            <span class="badge bg-secondary mt-1">Mandatory</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add more static cards below if needed -->
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}

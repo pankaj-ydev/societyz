@@ -1,0 +1,71 @@
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/home/sidebar.css' %}">
+
+<div class="container-fluid">
+  <div class="row">
+    <!-- Sidebar -->
+    <div id="sidebar" class="col-auto px-0 transition-sidebar">
+      <div class="d-flex flex-column flex-shrink-0 p-3 bg-white border-end" style="height: 100vh; position: sticky; top: 0;">
+        
+        <!-- Toggle -->
+        <div class="text-end mb-3">
+          <i id="sidebarToggle" class="bi bi-three-dots-vertical" style="cursor:pointer;"></i>
+        </div>
+
+        <!-- Profile -->
+        <div class="d-flex align-items-center mb-4 pb-3 border-bottom profile-section">
+          <img src="https://i.pravatar.cc/48" class="rounded-circle me-2 profile-img" width="48" height="48" alt="User">
+          <div class="profile-info">
+            <div class="fw-bold">John Doe</div>
+            <div class="text-muted small">Resident - A-101</div>
+          </div>
+        </div>
+
+        <!-- Nav -->
+        <ul class="nav nav-pills flex-column mb-auto gap-1">
+          <li>
+            <a href="{% url 'server:dash' %}" class="nav-link active d-flex align-items-center">
+              <i class="bi bi-house-door-fill me-2"></i> <span class="link-text">Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'server:visitor' %}" class="nav-link d-flex align-items-center">
+              <i class="bi bi-person-fill me-2"></i> <span class="link-text">Visitor Logs</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'server:event' %}" class="nav-link d-flex align-items-center">
+              <i class="bi bi-calendar-event-fill me-2"></i> <span class="link-text">Events</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'server:notify' %}" class="nav-link d-flex align-items-center">
+              <i class="bi bi-bell-fill me-2"></i> <span class="link-text">Notifications</span>
+            </a>
+          </li>
+          <li>
+            <a href="" class="nav-link d-flex align-items-center">
+              <i class="bi bi-building-fill me-2"></i> <span class="link-text">Monthly Bills</span>
+            </a>
+          </li>
+          <li>
+            <a href="" class="nav-link d-flex align-items-center">
+              <i class="bi bi-building-fill me-2"></i> <span class="link-text">Service Request</span>
+            </a>
+          </li>
+        </ul>
+
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col p-4">
+      {% block body %}
+      {% endblock %}
+    </div>
+  </div>
+</div>
+
+
+<script src="{% static 'js/home/sidebar.js' %}"></script>

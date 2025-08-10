@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row"> <!-- g-0 = remove extra gap between cols -->
+
+        <!-- Sidebar Column -->
+        <div class="col-auto px-0">
+            {% include 'include/sidebar.html' %}
+        </div>
+
+        <!-- Main Content Column -->
+        <div class="col ps-2 pe-5 mb-5"> <!-- pe-4 = right padding, ps-4 = left padding -->
+            
+            <!-- Welcome Section -->
+            <h2 class="mb-2 mt-5">Welcome back, John Doe! 👋</h2>
+            <p class="text-muted">Here's what's happening in your society today.</p>
+
+            <!-- 📊 Stats Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Visitors Today</h5>
+                            <p class="display-6 fw-bold">15</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Pending Requests</h5>
+                            <p class="display-6 fw-bold">4</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Monthly Bills</h5>
+                            <p class="display-6 fw-bold">₹5,230</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 🔔 Notifications -->
+            <div class="card mb-4 shadow-sm border-0 w-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>Recent Notifications</strong>
+                    <a href="#">View all</a>
+                </div>
+                <div class="card-body">
+                    <div class="card mb-3 p-3 bg-light border-0">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-calendar me-2 fs-5"></i>
+                            <strong>Monthly Meeting Scheduled</strong>
+                        </div>
+                        <p class="mb-1">The monthly meeting will be held on 15th August.</p>
+                        <small class="text-muted">2025-08-05</small>
+                    </div>
+
+                    <div class="card mb-3 p-3 bg-light border-0">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-droplet me-2 fs-5"></i>
+                            <strong>Water Supply Notice</strong>
+                        </div>
+                        <p class="mb-1">Water supply will be interrupted tomorrow from 10 AM to 1 PM.</p>
+                        <small class="text-muted">2025-08-07</small>
+                    </div>
+
+                    <div class="card mb-3 p-3 bg-light border-0">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-image me-2 fs-5"></i>
+                            <strong>Society Event Photos Uploaded</strong>
+                        </div>
+                        <p class="mb-1">Check out the latest event photos in the gallery section.</p>
+                        <small class="text-muted">2025-08-08</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 🚪 Visitor Logs -->
+            <div class="card shadow-sm border-0 w-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>Recent Visitor Logs</strong>
+                    <a href="#">View all</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Visitor Name</th>
+                                    <th>Purpose</th>
+                                    <th>Visit To</th>
+                                    <th>Entry Time</th>
+                                    <th>Exit Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Ramesh Kumar</td>
+                                    <td>Delivery</td>
+                                    <td>Flat A-102</td>
+                                    <td>10:15 AM</td>
+                                    <td>10:25 AM</td>
+                                </tr>
+                                <tr>
+                                    <td>Sita Sharma</td>
+                                    <td>Guest</td>
+                                    <td>Flat B-205</td>
+                                    <td>11:30 AM</td>
+                                    <td>-</td>
+                                </tr>
+                                <tr>
+                                    <td>Ajay Singh</td>
+                                    <td>Maintenance</td>
+                                    <td>Flat C-301</td>
+                                    <td>1:00 PM</td>
+                                    <td>1:45 PM</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .card:hover {
+        box-shadow: none !important;
+        transform: none !important;
+        background-color: inherit !important;
+    }
+</style>
+{% endblock %}

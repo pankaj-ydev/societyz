@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block body %}
+<!-- Bootstrap & Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+<style>
+    body {
+        background-color: #f9fafb;
+    }
+
+    /* Wrapper */
+    .notification-wrapper {
+        max-width: 900px;
+        margin: auto;
+        padding: 2rem 1rem;
+    }
+
+    /* Card Styling */
+    .notification-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        background: #fff;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        border: 1px solid #e5e7eb;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+
+    .notification-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Icon Circle */
+    .notification-icon {
+        flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: #fff;
+    }
+
+    /* Meta Info */
+    .notification-meta {
+        display: inline-block;
+        background-color: #f3f4f6;
+        padding: 0.15rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar Column -->
+        <div class="col-auto px-0">
+            {% include 'include/sidebar.html' %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="col py-4">
+            <div class="notification-wrapper">
+
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="h5 fw-bold text-dark mb-1">
+                            <i class="fa-solid fa-bell text-primary me-2"></i> Notifications
+                        </h2>
+                        <p class="text-muted small mb-0">Latest society updates</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary me-1">Mark All Read</button>
+                        <button class="btn btn-sm btn-outline-secondary">View All</button>
+                    </div>
+                </div>
+
+                <!-- Notification Items -->
+                {% comment %} Repeatable Notification Card {% endcomment %}
+                <div class="mb-3 notification-card">
+                    <div class="notification-icon" style="background-color: #3b82f6;">
+                        <i class="fa-solid fa-calendar"></i>
+                    </div>
+                    <div>
+                        <p class="fw-semibold mb-1">New Year Celebration Event</p>
+                        <p class="mb-1 text-muted small">Join us for the New Year celebration at the community hall!</p>
+                        <span class="notification-meta">2 hours ago</span>
+                        <span class="notification-meta ms-2">- Society Admin</span>
+                    </div>
+                </div>
+
+                <div class="mb-3 notification-card">
+                    <div class="notification-icon" style="background-color: #f59e0b;">
+                        <i class="fa-solid fa-wrench"></i>
+                    </div>
+                    <div>
+                        <p class="fw-semibold mb-1">Water Supply Maintenance</p>
+                        <p class="mb-1 text-muted small">Water will be disrupted tomorrow (10 AM–2 PM). Store water in advance.</p>
+                        <span class="notification-meta">5 hours ago</span>
+                        <span class="notification-meta ms-2">- Maintenance Team</span>
+                    </div>
+                </div>
+
+                <div class="mb-3 notification-card">
+                    <div class="notification-icon" style="background-color: #ef4444;">
+                        <i class="fa-solid fa-shield"></i>
+                    </div>
+                    <div>
+                        <p class="fw-semibold mb-1">Security Update</p>
+                        <p class="mb-1 text-muted small">Visitors must register at the main gate with valid ID.</p>
+                        <span class="notification-meta">1 day ago</span>
+                        <span class="notification-meta ms-2">- Security Head</span>
+                    </div>
+                </div>
+
+                <div class="mb-3 notification-card">
+                    <div class="notification-icon" style="background-color: #16a34a;">
+                        <i class="fa-solid fa-car"></i>
+                    </div>
+                    <div>
+                        <p class="fw-semibold mb-1">Parking Slot Allocation</p>
+                        <p class="mb-1 text-muted small">Building C parking slots updated. Check notice board.</p>
+                        <span class="notification-meta">2 days ago</span>
+                        <span class="notification-meta ms-2">- Society Admin</span>
+                    </div>
+                </div>
+
+                <div class="mb-3 notification-card">
+                    <div class="notification-icon" style="background-color: #9333ea;">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <div>
+                        <p class="fw-semibold mb-1">Monthly Maintenance Due</p>
+                        <p class="mb-1 text-muted small">January fees are due. Pay by Jan 10 to avoid late charges.</p>
+                        <span class="notification-meta">3 days ago</span>
+                        <span class="notification-meta ms-2">- Accounts Department</span>
+                    </div>
+                </div>
+
+                <!-- More Static Example Notifications -->
+                <div class="mb-3 notification-card">
+                    <div class="notification-icon" style="background-color: #2563eb;">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                    <div>
+                        <p class="fw-semibold mb-1">Garden Cleaning Schedule</p>
+                        <p class="mb-1 text-muted small">Garden cleaning will be done this Sunday, please avoid parking nearby.</p>
+                        <span class="notification-meta">4 days ago</span>
+                        <span class="notification-meta ms-2">- Gardening Team</span>
+                    </div>
+                </div>     
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

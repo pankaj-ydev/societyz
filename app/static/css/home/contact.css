@@ -1,0 +1,53 @@
+.contact-section {
+  /* background: linear-gradient(to right, #f0f8ff, #ffffff); */
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.contact-card {
+  border-radius: 1rem;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  background: white;
+}
+
+.contact-header {
+  background: #3a86ff;
+  color: white;
+  padding: 2rem;
+  text-align: center;
+}
+
+.contact-header h2 {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.form-label {
+  font-weight: 600;
+  color: #3a86ff;
+}
+
+.form-control {
+  border-radius: 0.5rem;
+}
+
+.submit-btn {
+  background: #3a86ff;
+  color: white;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.submit-btn:hover {
+  background: #265cbf;
+}
+input:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 1px solid #007bff !important;
+}
