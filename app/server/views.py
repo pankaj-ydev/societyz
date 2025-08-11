@@ -4,22 +4,18 @@ from django.shortcuts import render
 def SocietyZ_FunctionView(request):
     return render(request, 'home/main.html')
 
-<<<<<<< HEAD
-=======
+
 def ContactUser_FunctionView(request):
     return render(request, 'home/contact.html')
 
->>>>>>> 7458227 (second commit)
 def LoginUser_FunctionView(request):
     return render(request, 'auth/login.html')
 
 def SignupUser_FunctionView(request):
     return render(request, 'auth/signup.html')
 
-<<<<<<< HEAD
 def ContactUser_FunctionView(request):
     return render(request, 'home/contact.html')
-=======
 
 def DashBoardUser_FunctionView(request):
     return render(request, 'log/dash.html')
@@ -32,4 +28,15 @@ def EventUser_FunctionView(request):
 
 def NotifyUser_FunctionView(request):
     return render(request, 'log/notify.html')
->>>>>>> 7458227 (second commit)
+
+def MonthlyBillUser_FunctionView(request):
+    return render(request, 'log/monthly_bill.html')
+
+def ServiceRequestUser_FunctionView(request):
+    return render(request, 'log/service.html')
+
+def BuildingManage_FunctionView(request):
+    return render(request, 'home/build.html')
+
+def BuildingDetail_FunctionView(request):
+    return render(request, 'home/details.html')

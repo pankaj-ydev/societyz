@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block body %}
+
+<div class="container-fluid">
+  <div class="row">
+
+    <!-- Sidebar -->
+    <div class="col-auto px-0">
+      {% include 'include/sidebar.html' %}
+    </div>
+
+    <!-- Main Content -->
+    <div class="col px-4 py-4">
+
+      <h2 class="mb-4 fw-bold">Building Rooms Overview</h2>
+
+      <!-- Filter buttons -->
+      <div class="mb-4">
+        <button class="btn btn-outline-primary me-2 filter-btn active" data-filter="all">All</button>
+        <button class="btn btn-outline-success me-2 filter-btn" data-filter="rent">Rent</button>
+        <button class="btn btn-outline-danger me-2 filter-btn" data-filter="sold">Sold</button>
+        <button class="btn btn-outline-warning me-2 filter-btn" data-filter="buy">Buy</button>
+      </div>
+
+      <div class="row g-4">
+
+        <!-- BUILDING A -->
+        <div class="col-md-4">
+          <h4 class="mb-3">Building A</h4>
+          <div class="room-grid">
+            <a href="{% url 'server:status' %}" class="room-box btn btn-success filter-item" data-status="rent">A-101</a>
+            <a href="#" class="room-box btn btn-danger filter-item" data-status="sold">A-102</a>
+            <a href="#" class="room-box btn btn-warning filter-item" data-status="buy">A-103</a>
+            <a href="#" class="room-box btn btn-secondary filter-item" data-status="unknown">A-104</a>
+            <div class="room-box closed" data-status="closed">A-105<br><small>OFF</small></div>
+            <a href="#" class="room-box btn btn-success filter-item" data-status="rent">A-106</a>
+            <a href="#" class="room-box btn btn-danger filter-item" data-status="sold">A-107</a>
+            <a href="#" class="room-box btn btn-warning filter-item" data-status="buy">A-108</a>
+            <a href="#" class="room-box btn btn-secondary filter-item" data-status="unknown">A-109</a>
+            <div class="room-box closed" data-status="closed">A-110<br><small>OFF</small></div>
+          </div>
+        </div>
+
+        <!-- BUILDING B -->
+        <div class="col-md-4">
+          <h4 class="mb-3">Building B</h4>
+          <div class="room-grid">
+            <a href="#" class="room-box btn btn-success filter-item" data-status="rent">B-101</a>
+            <a href="#" class="room-box btn btn-danger filter-item" data-status="sold">B-102</a>
+            <a href="#" class="room-box btn btn-warning filter-item" data-status="buy">B-103</a>
+            <a href="#" class="room-box btn btn-secondary filter-item" data-status="unknown">B-104</a>
+            <div class="room-box closed" data-status="closed">B-105<br><small>OFF</small></div>
+          </div>
+        </div>
+
+        <!-- BUILDING C -->
+        <div class="col-md-4">
+          <h4 class="mb-3">Building C</h4>
+          <div class="room-grid">
+            <a href="#" class="room-box btn btn-success filter-item" data-status="rent">C-101</a>
+            <a href="#" class="room-box btn btn-danger filter-item" data-status="sold">C-102</a>
+            <a href="#" class="room-box btn btn-warning filter-item" data-status="buy">C-103</a>
+            <a href="#" class="room-box btn btn-secondary filter-item" data-status="unknown">C-104</a>
+            <div class="room-box closed" data-status="closed">C-105<br><small>OFF</small></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 60px);
+  gap: 10px;
+}
+.room-box {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s ease-in-out;
+}
+.room-box.btn {
+  color: #fff !important;
+}
+.room-box.closed {
+  background-color: #f8d7da;
+  color: #a00;
+  border: 2px solid #a00;
+  pointer-events: none;
+  flex-direction: column;
+  font-size: 0.8rem;
+}
+.room-box:hover {
+  transform: scale(1.1);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const filterButtons = document.querySelectorAll('.filter-btn');
+  const rooms = document.querySelectorAll('.filter-item, .closed');
+
+  filterButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+
+      rooms.forEach(room => {
+        room.style.display =
+          filter === 'all' || room.dataset.status === filter
+            ? 'flex'
+            : 'none';
+      });
+    });
+  });
+});
+</script>
+
+{% endblock %}

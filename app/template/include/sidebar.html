@@ -45,13 +45,19 @@
             </a>
           </li>
           <li>
-            <a href="" class="nav-link d-flex align-items-center">
-              <i class="bi bi-building-fill me-2"></i> <span class="link-text">Monthly Bills</span>
+            <a href="{% url 'server:bill' %}" class="nav-link d-flex align-items-center">
+              <i class="bi bi-clipboard-fill me-2"></i> <span class="link-text">Monthly Bills</span>
             </a>
           </li>
           <li>
-            <a href="" class="nav-link d-flex align-items-center">
-              <i class="bi bi-building-fill me-2"></i> <span class="link-text">Service Request</span>
+            <a href="{% url 'server:service' %}" class="nav-link d-flex align-items-center">
+              <i class="bi bi-lightning-fill me-2"></i> <span class="link-text">Service Request</span>
+            </a>
+          </li>
+
+          <li>
+            <a href="{% url 'server:society_check' %}" class="nav-link d-flex align-items-center">
+             <i class="bi bi-building-fill me-2"></i> <span class="link-text">Buy Property</span>
             </a>
           </li>
         </ul>

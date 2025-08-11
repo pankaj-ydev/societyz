@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block body %}
+
+<div class="container-fluid">
+  <div class="row">
+
+    <!-- Sidebar Column -->
+    <div class="col-auto px-0">
+      {% include 'include/sidebar.html' %}
+    </div>
+
+    <!-- Main Content Column -->
+    <div class="col pe-5 mt-5">
+
+      <h3 class="mb-4">📄 Monthly Bills</h3>
+
+      <!-- Payment Summary -->
+      <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+          <div class="card text-center p-3">
+            <h6>🏠 Maintenance</h6>
+            <p class="m-0">₹5,500/month</p>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card text-center p-3">
+            <h6>🚗 Parking</h6>
+            <p class="m-0">₹1,200/month</p>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card text-center p-3">
+            <h6>🌊 Water</h6>
+            <p class="m-0">₹800/month</p>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="card text-center p-3">
+            <h6>➕ Others</h6>
+            <p class="m-0">₹1,000/month</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Due -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <strong>Total Due:</strong> ₹8,500
+        </div>
+        <div>
+          <strong>Paid This Year:</strong> ₹95,000
+        </div>
+        <button class="btn btn-dark btn-sm">⬇ Download</button>
+      </div>
+
+      <!-- Bills Table -->
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Recent Bills</h5>
+          <div>
+            <button class="btn btn-outline-secondary btn-sm me-2">All</button>
+            <button class="btn btn-outline-secondary btn-sm me-2">Paid</button>
+            <button class="btn btn-outline-secondary btn-sm me-2">Pending</button>
+            <button class="btn btn-outline-secondary btn-sm">Overdue</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Bill Period</th>
+                <th>Description</th>
+                <th>Amount</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>January 2025</td>
+                <td>Monthly Maintenance + Parking</td>
+                <td>₹8,500</td>
+                <td>Jan 31, 2025</td>
+                <td><span class="badge bg-warning text-dark">Pending</span></td>
+                <td><button class="btn btn-sm btn-primary">Pay Now</button></td>
+              </tr>
+              <tr>
+                <td>December 2024</td>
+                <td>Monthly Maintenance + Water Bill</td>
+                <td>₹7,800</td>
+                <td>Dec 31, 2024</td>
+                <td><span class="badge bg-success">Paid</span></td>
+                <td><button class="btn btn-sm btn-primary">Receipt</button></td>
+              </tr>
+              <tr>
+                <td>November 2024</td>
+                <td>Monthly Maintenance + Festival Fund</td>
+                <td>₹9,200</td>
+                <td>Nov 30, 2024</td>
+                <td><span class="badge bg-success">Paid</span></td>
+                <td><button class="btn btn-sm btn-primary">Receipt</button></td>
+              </tr>
+              <tr>
+                <td>October 2024</td>
+                <td>Monthly Maintenance + Parking</td>
+                <td>₹8,500</td>
+                <td>Oct 31, 2024</td>
+                <td><span class="badge bg-success">Paid</span></td>
+                <td><button class="btn btn-sm btn-primary">Receipt</button></td>
+              </tr>
+              <tr>
+                <td>September 2024</td>
+                <td>Monthly Maintenance + Water Bill</td>
+                <td>₹7,600</td>
+                <td>Sep 30, 2024</td>
+                <td><span class="badge bg-success">Paid</span></td>
+                <td><button class="btn btn-sm btn-primary">Receipt</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- Pagination -->
+        <div class="card-footer d-flex justify-content-between">
+          <span>Showing 5 of 12 bills</span>
+          <nav>
+            <ul class="pagination pagination-sm mb-0">
+              <li class="page-item disabled"><button class="page-link">Previous</button></li>
+              <li class="page-item active"><button class="page-link">1</button></li>
+              <li class="page-item"><button class="page-link">2</button></li>
+              <li class="page-item"><button class="page-link">Next</button></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+
+    </div> <!-- end col main content -->
+  </div> <!-- end row -->
+</div> <!-- end container -->
+
+{% endblock %}

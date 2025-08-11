@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-q%wyq5@czto!)tyj)dx7s*g6%0wog%fyq3*u!qqh4d7-%xvwrt
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -134,3 +134,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Media files (for uploads like images, profile pics)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://acc21d72be6b.ngrok-free.app",  # apna current ngrok link daalo
+]
