@@ -17,4 +17,7 @@ urlpatterns = [
     path('service-request/', views.ServiceRequestUser_FunctionView, name='service'),
     path('society/', views.BuildingManage_FunctionView, name='society_check'),
     path('society/status/', views.BuildingDetail_FunctionView, name='status'),
+
+    path('message/', views.ErrorMessage, name='error'),
+    path('email/', views.test_email),
 ]

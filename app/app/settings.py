@@ -136,5 +136,18 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://acc21d72be6b.ngrok-free.app",  # apna current ngrok link daalo
+    "https://459f0aec43a4.ngrok-free.app",  # apna current ngrok link daalo
 ]
+
+
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'sureshpolai6364@gmail.com'  # tumhara Gmail
+EMAIL_HOST_PASSWORD = 'ypfxylccvvnfjbpj'       # spaces hata ke
+DEFAULT_FROM_EMAIL = 'sureshpolai6364@gmail.com'
+
+
+# I am a Django Python Developer. So tell me, what are you doing right now and where are you from?
+# I am a Python Django developer, also a full-stack developer, but I love programming in Python the most. I am messaging you because I want to learn from your experience. If you ever need help with any project, I am always ready to contribute. Right now, I just want to gain more industry knowledge, so I thought learning through you would be the right approach. I have also developed large-scale projects in the past, and currently, I create projects for college students.
