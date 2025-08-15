@@ -1,5 +1,32 @@
 from django.shortcuts import render, redirect
-from server.models import SocietyProile
+from server.models import SocietyProile, AdminUserProfileRequest, ReferralHistory
+from django.contrib import messages
+from django.contrib.auth.models import User
+
+def UserSignup(request):
+    mobile = request.POST.get('mobile')      # username ke liye
+    gmail = request.POST.get('email')        # email ke liye
+    full_name = request.POST.get('full_name')
+    password1 = request.POST.get('password1')
+    password2 = request.POST.get('password2')
+    
+    if User.objects.filter(username=mobile, email=gmail).exists():
+        return 'exist'
+
+    # Check if passwords not match
+    if password1 != password2:
+        return 'password'
+
+    # User instance create
+    user = User.objects.create(
+        username=mobile,
+        email=gmail,
+        first_name=full_name
+    )
+    user.set_password(password1)
+    user.save()
+
+    return user
 
 def GenerateNewCode():
     """
@@ -17,23 +44,32 @@ def GenerateNewCode():
     return f"SOCIETYZ-{new_number}"
 
 
-def SocietyUser(request):
+def SocietyUser(request, user):
     """
     Signup For The Society User Function Work Here,
     """
     code = GenerateNewCode()
-    password = request.POST.get('Password2')
+    password = request.POST.get('password2')
     room_no = request.POST.get('Room_no')
     total_member = request.POST.get('Total_Member', 1)
 
+    # Count existing members in that room
+    existing_count = SocietyProile.objects.filter(Room_no=room_no).count() + 1
+
+    if existing_count <= 1:
+        AdminUserProfileRequest.objects.create(UserCode=code, Recived='admin')
+    else:
+        AdminUserProfileRequest.objects.create(UserCode=code, Recived='non_admin')
+
     # Save in model
     society_profile = SocietyProile(
-        UserLink=request.user,  # Current logged-in user
+        UserLink=user,  # Current logged-in user
         Code=code,
         Password=password,
         Room_no=room_no,
         Total_Member=total_member,
         User_Category='resident',
+        member_count = existing_count
     )
 
     society_profile.save()
@@ -42,22 +78,29 @@ def SocietyUser(request):
     return redirect('server:error')
 
 
-def NonSocietyUser(request, detail):
+def NonSocietyUser(request, detail, user):
     """
     Signup For The Non - Society User Function Work Here,
     """
     code = GenerateNewCode()
     catUser = 'other'
-    main_address = request.POST.get('Main_Address')
-    user_address = request.POST.get('User_Address')
-    password = request.POST.get('Password2')
+    main_address = request.POST.get('original_address')
+    user_address = request.POST.get('edited_address')
+    password = request.POST.get('password2')
+    ref = request.POST.get('ref') 
+
+    RefUser = SocietyProile.objects.filter(Code=ref).first()
+
+    if not RefUser:
+        request.session['error'] = "Oops! You cannot access the system because you do not have a valid referral."
+        return redirect('server:error')
 
     # Save in model
     if detail == 'non_society_member':
         catUser = 'non_resident'
 
     society_profile = SocietyProile(
-        UserLink=request.user,  # Current logged-in user
+        UserLink=user,  # Current logged-in user
         Code=code,
         Password=password,
         Main_Address=main_address,
@@ -65,8 +108,13 @@ def NonSocietyUser(request, detail):
         Room_no='A-900',
         User_Category=catUser,
     )
-
+    
     society_profile.save()
+
+    ReferralHistory.objects.create(
+        referrer = RefUser,
+        referred_user = society_profile
+    )
 
     request.session['error'] = "Your signup is successful With Referral! Please wait for approval before logging in. You will receive an email once your account is activated."
     return redirect('server:error')

@@ -1,6 +1,9 @@
 from django.shortcuts import render, redirect, HttpResponse
+from django.contrib.auth.models import User
+from django.contrib.auth import authenticate, login
 from server.models import SocietyProile
 from server.management import signup
+from django.contrib import messages
 
 # Create your views here.
 def SocietyZ_FunctionView(request):
@@ -10,24 +13,66 @@ def ContactUser_FunctionView(request):
     return render(request, 'home/contact.html')
 
 def LoginUser_FunctionView(request):
+    if request.method == "POST":
+        mobile_no = request.POST.get('mobile_no')
+        password = request.POST.get('password')
+
+        # Step 1: User authenticate
+        user = authenticate(request, username=mobile_no, password=password)
+        if user is None:
+            messages.error(request, "❌ Invalid mobile number or password.")
+            return render(request, 'auth/login.html')
+
+        try:
+            # Step 2: SocietyProile data fetch
+            profile = SocietyProile.objects.get(UserLink=user)
+        except SocietyProile.DoesNotExist:
+            messages.error(request, "❌ Your profile was not found in our records.")
+            return render(request, 'auth/login.html')
+
+        # Step 3: Approval & Status check
+        if profile.status != 'allowed':
+            messages.error(request, "🚫 Your account status is not 'allowed'. Please contact the society admin for assistance.")
+            return render(request, 'auth/login.html')
+
+        if profile.Approval != 'accepted':
+            if profile.Approval == 'pending':
+                messages.warning(request, "⌛ Your signup request is still pending. You will receive an email once it gets approved.")
+            else:
+                messages.error(request, "❌ Your signup request has been rejected.")
+            return render(request, 'auth/login.html')
+
+        # Step 4: Login allow
+        login(request, user)
+        return redirect('server:dash')  # Replace with your home/dashboard page
+
     return render(request, 'auth/login.html')
 
 def SignupUser_FunctionView(request):
     if request.method == "POST":
 
+        # Saveing Data In User Model, and returing instance of that user
+        user = signup.UserSignup(request=request)
+
+        if user == 'exist':
+            messages.error(request, "Already Register the account with this detail")
+            return redirect('server:signup')
+
+        if user == 'password':
+            # Password mismatch or error
+            messages.error(request, "Passwords do not match!")
+            return redirect('server:signup')
+
         # Verify Signup User Detils, To Login in Our System
         user_category = request.POST.get('User_Category')
         if user_category == 'society_member':
-            signup.SocietyUser(request=request) # Society User
+            return signup.SocietyUser(request=request, user=user) # Society User
 
         elif user_category == 'non_society_member':
-            signup.NonSocietyUser(request=request, detail=user_category) # Non Society User
+            return signup.NonSocietyUser(request=request, detail=user_category, user=user) # Non Society User
         
         else:
-            signup.NonSocietyUser(request=request, detail='other')  # Other Login If SomeCase
-        
-        request.session['error'] = "Oops! We couldn't complete your signup. Please try again in a while."  # Session me save
-        return redirect('server:error') # Not Match In Some Case
+            return signup.NonSocietyUser(request=request, detail='other', user=user)  # Other Login If SomeCase
 
     return render(request, 'auth/signup.html')
 

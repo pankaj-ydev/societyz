@@ -66,22 +66,37 @@
     <div class="collapse navbar-collapse" id="navbarNavDropdown">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0"></ul>
 
-      <ul class="navbar-nav ms-auto align-items-center">
-        <li class="nav-item mx-2">
-          <a class="nav-link" href="{% url 'server:login' %}">Login</a>
-        </li>
-        <li class="nav-item mx-2">
-          <a class="nav-link" href="{% url 'server:dash' %}">Dashboard</a>
-        </li>
-        <li class="nav-item mx-2">
-          <a class="nav-link" href="{% url 'server:contact' %}">Contact</a>
-        </li>
-        <li class="nav-item mx-2">
-          <a class="btn btn-primary fw-semibold shadow-sm" href="{% url 'server:signup' %}">
-            Get started <span class="text-white-50">— it’s free</span>
-          </a>
-        </li>
-      </ul>
+        <ul class="navbar-nav ms-auto align-items-center">
+          
+          {% if "/in/contact/" != request.path %}
+            {% if "/in/dash/" != request.path %}
+              <li class="nav-item mx-2">
+                <a class="nav-link {% if '/contact/' in request.path %}active{% endif %}" href="{% url 'server:contact' %}">Contact</a>
+              </li>
+            {% endif %}
+          {% endif %}
+          
+          {% if not user.is_authenticated %}
+            <li class="nav-item mx-2">
+              <a class="nav-link" href="{% url 'server:login' %}">Login</a>
+            </li>
+            <li class="nav-item mx-2">
+              <a class="btn btn-primary fw-semibold shadow-sm" href="{% url 'server:signup' %}">
+                Get started <span class="text-white-50">— it’s free</span>
+              </a>
+            </li>
+          {% else %}
+              {% if "/in/" == request.path or "/in/contact/" == request.path %}
+                <li class="nav-item mx-2">
+                  <a class="btn btn-primary fw-semibold shadow-sm" href="{% url 'server:dash' %}">
+                    Dashboard <span class="text-white-50">— Verified</span>
+                  </a>
+                </li>
+              {% endif %}
+          {% endif %}
+          
+        </ul>
     </div>
+
   </div>
 </nav>

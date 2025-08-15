@@ -136,7 +136,7 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://459f0aec43a4.ngrok-free.app",  # apna current ngrok link daalo
+    "https://16127ef59b28.ngrok-free.app",  # apna current ngrok link daalo
 ]
 
 
