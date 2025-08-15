@@ -1,7 +1,9 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
-from datetime import datetime, timedelta  # ✅ yahi style ke hisab se fix kiya
+from datetime import datetime, timedelta
+from django.utils.timesince import timesince
+
 
 class SocietyProile(models.Model):
 
@@ -45,6 +47,9 @@ class SocietyProile(models.Model):
     def save(self, *args, **kwargs):
         self.year = datetime.now().year  # ✅ Fixed
         super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"Mobile No : {self.UserLink.username}"
 
 
 class ReferralHistory(models.Model):
@@ -130,3 +135,78 @@ class Visitor(models.Model):
     def last_month(cls):
         thirty_days_ago = timezone.now() - timedelta(days=30)
         return cls.objects.filter(created_datetime__gte=thirty_days_ago)
+
+
+
+class Notification(models.Model):
+    # Option types
+    OPTION_CHOICES = [
+        ("event", "Event"), ("maintenance", "Maintenance"), ("security", "Security"), ("parking", "Parking"), ("gallery", "Gallery"), ("water", "Water Supply"),
+    ]
+
+    # Icon options
+    ICON_CHOICES = [
+        ("calendar", "Calendar"), ("wrench", "Wrench"), ("shield", "Shield"), ("car", "Car"), ("image", "Image"), ("droplet", "Droplet"),
+    ]
+
+    # Color options
+    COLOR_CHOICES = [
+        ("#3b82f6", "Blue"), ("#f59e0b", "Orange"), ("#ef4444", "Red"), ("#10b981", "Green"), ("#6b7280", "Gray"),
+    ]
+
+
+    # Posted by (linked to SocietyProfile)
+    posted_by = models.ForeignKey(SocietyProile, on_delete=models.CASCADE, related_name="notifications")
+
+    # Fields
+    title = models.CharField(max_length=255, default="No Title")
+    message = models.TextField(default="No message provided")
+
+    created_datetime = models.DateTimeField(auto_now_add=True)
+    updated_datetime = models.DateTimeField(auto_now=True)
+    year = models.PositiveIntegerField(default=datetime.now().year)
+
+    # Selected option
+    category_option = models.CharField(max_length=50, choices=OPTION_CHOICES, default="event")
+
+    # Auto UI fields
+    icon_name = models.CharField(max_length=50, choices=ICON_CHOICES, default="calendar", blank=True)
+    icon_color = models.CharField(max_length=20, choices=COLOR_CHOICES, default="#3b82f6", blank=True)
+
+    # Valid until
+    valid_until = models.DateField(null=True, blank=True)
+
+    def save(self, *args, **kwargs):
+        self.year = datetime.now().year
+
+        # Map option -> (icon, color)
+        option_map = {
+            "event": ("calendar", "#3b82f6"),
+            "maintenance": ("wrench", "#f59e0b"),
+            "security": ("shield", "#ef4444"),
+            "parking": ("car", "#10b981"),
+            "gallery": ("image", "#6b7280"),
+            "water": ("droplet", "#f59e0b"),
+        }
+
+        if self.category_option in option_map:
+            self.icon_name, self.icon_color = option_map[self.category_option]
+
+        super().save(*args, **kwargs)
+
+    def time_ago(self):
+        """Returns '2 hours ago', '3 days ago' etc."""
+        return timesince(self.created_datetime) + " ago"
+    
+    def posted_by_role(self):
+        """Returns the User_Society_Category of the poster"""
+        return self.posted_by.User_Society_Category
+    
+    def formatted_date(self):
+        """Returns date in YYYY-MM-DD format"""
+        return self.created_datetime.strftime("%Y-%m-%d")
+
+    def __str__(self):
+        return f"{self.title} - {self.category_option}"
+    
+
