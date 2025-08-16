@@ -47,40 +47,29 @@
             </div>
 
             <!-- 🔔 Notifications -->
+            {% if latest_three %}
             <div class="card mb-4 shadow-sm border-0 w-100">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <strong>Recent Notifications</strong>
                     <a href="#">View all</a>
                 </div>
+    
                 <div class="card-body">
-                    <div class="card mb-3 p-3 bg-light border-0">
-                        <div class="d-flex align-items-center mb-2">
-                            <i class="bi bi-calendar me-2 fs-5"></i>
-                            <strong>Monthly Meeting Scheduled</strong>
-                        </div>
-                        <p class="mb-1">The monthly meeting will be held on 15th August.</p>
-                        <small class="text-muted">2025-08-05</small>
-                    </div>
 
-                    <div class="card mb-3 p-3 bg-light border-0">
-                        <div class="d-flex align-items-center mb-2">
-                            <i class="bi bi-droplet me-2 fs-5"></i>
-                            <strong>Water Supply Notice</strong>
+                    {% for LT in latest_three %}
+                        <div class="card mb-3 p-3 bg-light border-0">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-{{ LT.icon_name }} me-2 fs-5 text-danger"></i>
+                                <strong>{{ LT.title }}</strong>
+                            </div>
+                            <p class="mb-1">{{ LT.message }}</p>
+                            <small class="text-muted">{{ LT.formatted_date }}</small>
                         </div>
-                        <p class="mb-1">Water supply will be interrupted tomorrow from 10 AM to 1 PM.</p>
-                        <small class="text-muted">2025-08-07</small>
-                    </div>
+                    {% endfor %}
 
-                    <div class="card mb-3 p-3 bg-light border-0">
-                        <div class="d-flex align-items-center mb-2">
-                            <i class="bi bi-image me-2 fs-5"></i>
-                            <strong>Society Event Photos Uploaded</strong>
-                        </div>
-                        <p class="mb-1">Check out the latest event photos in the gallery section.</p>
-                        <small class="text-muted">2025-08-08</small>
-                    </div>
                 </div>
             </div>
+            {% endif %}
 
             <!-- 🚪 Visitor Logs -->
             <div class="card shadow-sm border-0 w-100">
@@ -93,7 +82,7 @@
                         <table class="table table-hover align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th>Visitor Name</th>
+                                    <th>Security Name</th>
                                     <th>Purpose</th>
                                     <th>Visit To</th>
                                     <th>Entry Time</th>
@@ -101,27 +90,22 @@
                                 </tr>
                             </thead>
                             <tbody>
+
+                                {% for VD in Visitor_data %}
                                 <tr>
-                                    <td>Ramesh Kumar</td>
-                                    <td>Delivery</td>
-                                    <td>Flat A-102</td>
-                                    <td>10:15 AM</td>
-                                    <td>10:25 AM</td>
+                                    <td>{{ VD.adding_user }}</td>
+                                    <td>{{ VD.purpose }}</td>
+                                    <td>{{ VD.get_room_no }}</td>
+                                    <td>{{ VD.entry_time }}</td>
+
+                                    {% if VD.exit_time == None %}
+                                        <td>-</td>
+                                    {% else %}
+                                        <td>{{ VD.exit_time }}</td>
+                                    {% endif %}
                                 </tr>
-                                <tr>
-                                    <td>Sita Sharma</td>
-                                    <td>Guest</td>
-                                    <td>Flat B-205</td>
-                                    <td>11:30 AM</td>
-                                    <td>-</td>
-                                </tr>
-                                <tr>
-                                    <td>Ajay Singh</td>
-                                    <td>Maintenance</td>
-                                    <td>Flat C-301</td>
-                                    <td>1:00 PM</td>
-                                    <td>1:45 PM</td>
-                                </tr>
+                                {% endfor %}
+
                             </tbody>
                         </table>
                     </div>

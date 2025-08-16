@@ -1,9 +1,10 @@
 from django.shortcuts import render, redirect, HttpResponse
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login
-from server.models import SocietyProile
+from server.models import SocietyProile, Notification, Visitor
 from server.management import signup
 from django.contrib import messages
+from server.management.fun import get_user_access
 
 # Create your views here.
 def SocietyZ_FunctionView(request):
@@ -76,11 +77,37 @@ def SignupUser_FunctionView(request):
 
     return render(request, 'auth/signup.html')
 
+def SignupManagement_Function(request): # Add is Staff Status True For Management After Accepet Request
+    if request.method == "POST":
+        # Saveing Data In User Model, and returing instance of that user
+        user = signup.UserSignup(request=request)
+
+        if user == 'exist':
+            messages.error(request, "Already Register the account with this detail")
+            return redirect('server:signup')
+
+        if user == 'password':
+            # Password mismatch or error
+            messages.error(request, "Passwords do not match!")
+            return redirect('server:signup')
+        
+        return signup.ManagementSignup(request=request, user=user)
+
+    return render(request, 'auth/signup_mang.html')
+
 def ContactUser_FunctionView(request):
     return render(request, 'home/contact.html')
 
 def DashBoardUser_FunctionView(request):
-    return render(request, 'log/dash.html')
+    latest_three = Notification.get_last_three()
+
+    ProfileData = get_user_access(UData=request.user)
+    Visitor_data = Visitor.objects.filter(visitor_name__Room_no=ProfileData.Room_no)[:3]
+    
+    return render(request, 'log/dash.html', {
+        "latest_three" : latest_three,
+        "Visitor_data" : Visitor_data
+    })
 
 def VisitorUser_FunctionView(request):
     return render(request, 'log/visitor.html')

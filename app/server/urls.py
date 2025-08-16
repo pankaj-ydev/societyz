@@ -7,6 +7,7 @@ urlpatterns = [
     path('', views.SocietyZ_FunctionView, name='home'),
     path('login/', views.LoginUser_FunctionView, name='login'),
     path('signup/', views.SignupUser_FunctionView, name='signup'),
+    path('management-signup/', views.SignupManagement_Function),
     path('contact/', views.ContactUser_FunctionView, name='contact'),
 
     path('dash/', views.DashBoardUser_FunctionView, name='dash'),

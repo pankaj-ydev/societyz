@@ -4,6 +4,9 @@ from django.contrib import messages
 from django.contrib.auth.models import User
 
 def UserSignup(request):
+    """
+    Default User Model Signup
+    """
     mobile = request.POST.get('mobile')      # username ke liye
     gmail = request.POST.get('email')        # email ke liye
     full_name = request.POST.get('full_name')
@@ -28,20 +31,29 @@ def UserSignup(request):
 
     return user
 
-def GenerateNewCode():
+def GenerateNewCode(prefix: str = "SOCIETYZ"):
     """
-    Generate a new barcode for user here,
+    Generate a new barcode for user.
+    Prefix defaults to 'SOCIETYZ', but can be overridden.
+    Example:
+        GenerateNewCode() -> SOCIETYZ-6364
+        GenerateNewCode("management") -> MANAGEMENT-6364
     """
+    prefix = prefix.upper().strip()  # Ensure uppercase and no spaces
+
     last_record = SocietyProile.objects.last()
 
     if last_record and last_record.Code:
         old_code = last_record.Code.strip()
-        number_part = old_code.split('-')[1]  
-        new_number = int(number_part) + 1
+        try:
+            number_part = old_code.split('-')[1]
+            new_number = int(number_part) + 1
+        except (IndexError, ValueError):
+            new_number = 6364  # fallback
     else:
         new_number = 6364
 
-    return f"SOCIETYZ-{new_number}"
+    return f"{prefix}-{new_number}"
 
 
 def SocietyUser(request, user):
@@ -76,7 +88,6 @@ def SocietyUser(request, user):
 
     request.session['error'] = "Your signup is successful! Please wait for approval before logging in. You will receive an email once your account is activated."
     return redirect('server:error')
-
 
 def NonSocietyUser(request, detail, user):
     """
@@ -117,4 +128,45 @@ def NonSocietyUser(request, detail, user):
     )
 
     request.session['error'] = "Your signup is successful With Referral! Please wait for approval before logging in. You will receive an email once your account is activated."
+    return redirect('server:error')
+
+def ManagementSignup(request, user):
+    """
+    Management / Service User Signup Page
+    """
+
+    user_Category = request.POST.get('User_Category')
+    User_Req_Cat = request.POST.get('service_type', None)
+    catInData = ''
+
+    if user_Category == 'management':
+        catInData = user_Category
+        code = GenerateNewCode(user_Category)
+    elif user_Category == 'service' and User_Req_Cat:
+        catInData = User_Req_Cat
+        if User_Req_Cat == 'ac': 
+            User_Req_Cat = 'acrepair'
+        code = GenerateNewCode(User_Req_Cat)
+    else:
+        request.session['error'] = 'Oops! Something went wrong during signup. Please contact the management with these details.'
+        return redirect('server:error')
+
+    password = request.POST.get('password2')
+    main_address = request.POST.get('original_address')
+    user_address = request.POST.get('edited_address')
+
+    AdminUserProfileRequest.objects.create(UserCode=code, Recived='admin')
+
+    # Save in model
+    society_profile = SocietyProile(
+        UserLink=user,  # Current logged-in user
+        Code=code,
+        Password=password,
+        Main_Address=main_address,
+        User_Address=user_address,
+        User_Category=catInData,
+    )
+    society_profile.save()
+
+    request.session['error'] = f"Your {user_Category.title()} signup is successful!. Please wait for approval before logging in. You will receive an email once your account is activated."
     return redirect('server:error')

@@ -1,6 +1,96 @@
 from django.contrib import admin
-from server.models import SocietyProile, AdminUserProfileRequest, Visitor
+from .models import (
+    SocietyProile, ReferralHistory, AdminUserProfileRequest, Visitor,
+    Notification, MaintenanceBill, BillPayment, UserBill, UserBillPayment
+)
 
-admin.site.register(SocietyProile)
-admin.site.register(AdminUserProfileRequest)
-admin.site.register(Visitor)
+
+# ---------- Inline Classes ----------
+class BillPaymentInline(admin.TabularInline):
+    model = BillPayment
+    extra = 1
+    readonly_fields = ('created_at', 'updated_at')
+
+
+class UserBillPaymentInline(admin.TabularInline):
+    model = UserBillPayment
+    extra = 1
+    readonly_fields = ('month', 'year', 'created_at', 'updated_at')
+
+
+# ---------- Admin Classes ----------
+@admin.register(SocietyProile)
+class SocietyProileAdmin(admin.ModelAdmin):
+    list_display = ('UserLink', 'Room_no', 'status', 'User_Category', 'User_Society_Category', 'Approval', 'year')
+    list_filter = ('status', 'User_Category', 'User_Society_Category', 'Approval', 'year')
+    search_fields = ('UserLink__username', 'Room_no', 'Code')
+    readonly_fields = ('created_datetime', 'updated_datetime', 'year')
+
+
+@admin.register(ReferralHistory)
+class ReferralHistoryAdmin(admin.ModelAdmin):
+    list_display = ('referrer', 'referred_user', 'created_at')
+    search_fields = ('referrer__UserLink__username', 'referred_user__UserLink__username')
+    list_filter = ('created_at',)
+
+
+@admin.register(AdminUserProfileRequest)
+class AdminUserProfileRequestAdmin(admin.ModelAdmin):
+    list_display = ('UserCode', 'U_Status', 'Recived', 'year', 'created_datetime')
+    list_filter = ('U_Status', 'Recived', 'year')
+    search_fields = ('UserCode',)
+    readonly_fields = ('created_datetime', 'updated_datetime', 'year')
+
+
+@admin.register(Visitor)
+class VisitorAdmin(admin.ModelAdmin):
+    list_display = ('visiting', 'visitor_name', 'purpose', 'status', 'entry_time', 'exit_time', 'year')
+    list_filter = ('status', 'year', 'entry_time')
+    search_fields = ('visiting', 'visitor_name__UserLink__username', 'visitor_name__Room_no')
+    readonly_fields = ('created_datetime', 'updated_datetime', 'year')
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ('title', 'category_option', 'posted_by', 'icon_name', 'icon_color', 'year', 'time_ago_display')
+    list_filter = ('category_option', 'year')
+    search_fields = ('title', 'message', 'posted_by__UserLink__username')
+    readonly_fields = ('created_datetime', 'updated_datetime', 'year')
+
+    def time_ago_display(self, obj):
+        return obj.time_ago()
+    time_ago_display.short_description = "Time Ago"
+
+
+@admin.register(MaintenanceBill)
+class MaintenanceBillAdmin(admin.ModelAdmin):
+    list_display = ('title', 'user', 'price', 'duration_type', 'last_date', 'year_created')
+    list_filter = ('duration_type', 'created_at')
+    search_fields = ('title', 'user__username')
+    readonly_fields = ('created_at', 'updated_at')
+    inlines = [BillPaymentInline]
+
+
+@admin.register(BillPayment)
+class BillPaymentAdmin(admin.ModelAdmin):
+    list_display = ('bill', 'amount_paid', 'payment_date', 'payment_method', 'created_at')
+    list_filter = ('payment_method', 'payment_date')
+    search_fields = ('bill__user__username',)
+    readonly_fields = ('created_at', 'updated_at')
+
+
+@admin.register(UserBill)
+class UserBillAdmin(admin.ModelAdmin):
+    list_display = ('user', 'amount', 'start_date', 'end_date', 'status', 'year')
+    list_filter = ('status', 'year', 'start_date')
+    search_fields = ('user__username',)
+    readonly_fields = ('created_datetime', 'updated_datetime', 'year')
+    inlines = [UserBillPaymentInline]
+
+
+@admin.register(UserBillPayment)
+class UserBillPaymentAdmin(admin.ModelAdmin):
+    list_display = ('bill', 'month', 'year', 'amount_paid', 'is_paid', 'payment_method')
+    list_filter = ('is_paid', 'payment_method', 'month', 'year')
+    search_fields = ('bill__user__username',)
+    readonly_fields = ('month', 'year', 'created_at', 'updated_at')
