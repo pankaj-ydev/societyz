@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from server.models import SocietyProile, AdminUserProfileRequest, ReferralHistory
+from server.models import SocietyProfile, AdminUserProfileRequest, ReferralHistory
 from django.contrib import messages
 from django.contrib.auth.models import User
 
@@ -41,7 +41,7 @@ def GenerateNewCode(prefix: str = "SOCIETYZ"):
     """
     prefix = prefix.upper().strip()  # Ensure uppercase and no spaces
 
-    last_record = SocietyProile.objects.last()
+    last_record = SocietyProfile.objects.last()
 
     if last_record and last_record.Code:
         old_code = last_record.Code.strip()
@@ -66,7 +66,7 @@ def SocietyUser(request, user):
     total_member = request.POST.get('Total_Member', 1)
 
     # Count existing members in that room
-    existing_count = SocietyProile.objects.filter(Room_no=room_no).count() + 1
+    existing_count = SocietyProfile.objects.filter(Room_no=room_no).count() + 1
 
     if existing_count <= 1:
         AdminUserProfileRequest.objects.create(UserCode=code, Recived='admin')
@@ -74,7 +74,7 @@ def SocietyUser(request, user):
         AdminUserProfileRequest.objects.create(UserCode=code, Recived='non_admin')
 
     # Save in model
-    society_profile = SocietyProile(
+    society_profile = SocietyProfile(
         UserLink=user,  # Current logged-in user
         Code=code,
         Password=password,
@@ -100,7 +100,7 @@ def NonSocietyUser(request, detail, user):
     password = request.POST.get('password2')
     ref = request.POST.get('ref') 
 
-    RefUser = SocietyProile.objects.filter(Code=ref).first()
+    RefUser = SocietyProfile.objects.filter(Code=ref).first()
 
     if not RefUser:
         request.session['error'] = "Oops! You cannot access the system because you do not have a valid referral."
@@ -110,7 +110,7 @@ def NonSocietyUser(request, detail, user):
     if detail == 'non_society_member':
         catUser = 'non_resident'
 
-    society_profile = SocietyProile(
+    society_profile = SocietyProfile(
         UserLink=user,  # Current logged-in user
         Code=code,
         Password=password,
@@ -158,7 +158,7 @@ def ManagementSignup(request, user):
     AdminUserProfileRequest.objects.create(UserCode=code, Recived='admin')
 
     # Save in model
-    society_profile = SocietyProile(
+    society_profile = SocietyProfile(
         UserLink=user,  # Current logged-in user
         Code=code,
         Password=password,

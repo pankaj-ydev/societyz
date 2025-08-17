@@ -1,4 +1,4 @@
-from server.models import SocietyProile
+from server.models import SocietyProfile
 
 def get_user_access(UData):
-    return SocietyProile.objects.filter(UserLink=UData).first() or None
+    return SocietyProfile.objects.filter(UserLink=UData).first() or None

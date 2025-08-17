@@ -1,6 +1,16 @@
 {% extends 'base.html' %}
-
 {% block body %}
+
+<!-- AOS CSS -->
+<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+<style>
+    .badge {
+        font-size: 0.75rem;   /* chhota text */
+        padding: 0.35em 0.5em; /* chhota height/width */
+    }
+</style>
+
 <div class="container-fluid">
     <div class="row">
         
@@ -10,158 +20,141 @@
         </div>
 
         <!-- Main Content -->
-        <div class="col pe-5 mt-4">
+        <div class="col pe-5 mt-4" data-aos="fade-up">
             <h4 class="mb-1 fw-bold">Visitor Logs</h4>
             <p class="text-muted">Track all visitor entries and exits to your building</p>
 
             <!-- Filter Buttons -->
-            <div class="d-flex gap-2 mb-3">
-                <button class="btn btn-dark">All Visits</button>
-                <button class="btn btn-outline-secondary">Today</button>
-                <button class="btn btn-outline-secondary">This Week</button>
-                <button class="btn btn-outline-secondary">This Month</button>
-                <div class="ms-auto d-flex gap-2">
-                    <div class="input-group">
-                        <input type="text" class="form-control" placeholder="Search visitor...">
+            <form method="POST" action="{% url 'server:visitor' %}" data-aos="zoom-in">
+                {% csrf_token %}
+                <div class="d-flex gap-2 mb-3">
+                    <!-- Filter Buttons -->
+                    <button type="submit" name="filter" value="all"
+                        class="btn {% if selected_filter == 'all' or not selected_filter %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+                        All Visits
+                    </button>
+                    <button type="submit" name="filter" value="today"
+                        class="btn {% if selected_filter == 'today' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+                        Today
+                    </button>
+                    <button type="submit" name="filter" value="week"
+                        class="btn {% if selected_filter == 'week' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+                        This Week
+                    </button>
+                    <button type="submit" name="filter" value="month"
+                        class="btn {% if selected_filter == 'month' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+                        This Month
+                    </button>
+
+                    <!-- Search -->
+                    <div class="ms-auto d-flex gap-2">
+                        <div class="input-group">
+                            <input type="text" name="search" class="form-control"
+                                placeholder="Search visitor..."
+                                value="{{ search }}">
+                        </div>
+                        <button type="submit" class="btn btn-outline-secondary">Search</button>
                     </div>
-                    <button class="btn btn-outline-secondary">Filter</button>
                 </div>
-            </div>
+            </form>
 
             <!-- Stats Cards -->
             <div class="row mb-3">
-                <div class="col">
-                    <div class="card text-center">
+                <div class="col" data-aos="zoom-in">
+                    <div class="card text-center shadow-sm rounded-3">
                         <div class="card-body">
                             <div>Today's Visitors</div>
-                            <h5>12</h5>
+                            <h5>{{ visitor_today }}</h5>
                         </div>
                     </div>
                 </div>
-                <div class="col">
-                    <div class="card text-center">
+                <div class="col" data-aos="zoom-in" data-aos-delay="100">
+                    <div class="card text-center shadow-sm rounded-3">
                         <div class="card-body">
                             <div>Currently Inside</div>
-                            <h5>5</h5>
+                            <h5>{{ currently_inside }}</h5>
                         </div>
                     </div>
                 </div>
-                <div class="col">
-                    <div class="card text-center">
+                <div class="col" data-aos="zoom-in" data-aos-delay="200">
+                    <div class="card text-center shadow-sm rounded-3">
                         <div class="card-body">
                             <div>This Week</div>
-                            <h5>47</h5>
+                            <h5>{{ this_week }}</h5>
                         </div>
                     </div>
                 </div>
-                <div class="col">
-                    <div class="card text-center">
+                <div class="col" data-aos="zoom-in" data-aos-delay="300">
+                    <div class="card text-center shadow-sm rounded-3">
                         <div class="card-body">
                             <div>This Month</div>
-                            <h5>183</h5>
+                            <h5>{{ this_month }}</h5>
                         </div>
                     </div>
                 </div>
             </div>
-
+            
             <!-- Visitor Table -->
-            <div class="card">
-                <div class="card-header">Recent Visitor Activity</div>
+            <div class="card shadow-sm rounded-3" data-aos="fade-up">
+                <div class="card-header fw-bold">Recent Visitor Activity</div>
                 <div class="card-body p-0">
                     <table class="table table-hover table-responsive mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th>Visitor Name</th>
-                                <th>Visiting</th>
-                                <th>Unit</th>
-                                <th>Purpose</th>
-                                <th>Entry Time</th>
-                                <th>Exit Time</th>
-                                <th>Status</th>
+                                <th style="width:23%">Visiting Name</th>
+                                <th style="width:20%">Security</th>
+                                <th style="width:7%">Unit</th>
+                                <th style="width:20%">Purpose</th>
+                                <th style="width:10%">Entry Time</th>
+                                <th style="width:10%">Exit Time</th>
+                                <th style="width:8%">Status</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- Static Sample Data -->
-                            <tr>
-                                <td>
-                                    <div><strong>Rajesh Kumar</strong></div>
-                                    <div class="text-muted" style="font-size: 12px;">+91 98765 43210</div>
-                                </td>
-                                <td>Priya Sharma</td>
-                                <td>B-204</td>
-                                <td>Personal Visit</td>
-                                <td>2:30 PM</td>
-                                <td>-</td>
-                                <td><span class="badge bg-primary">Inside</span></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div><strong>Amazon Delivery</strong></div>
-                                    <div class="text-muted" style="font-size: 12px;">+91 87654 32109</div>
-                                </td>
-                                <td>Amit Patel</td>
-                                <td>A-101</td>
-                                <td>Package Delivery</td>
-                                <td>1:45 PM</td>
-                                <td>2:05 PM</td>
-                                <td><span class="badge bg-secondary">Exited</span></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div><strong>Suresh Electrician</strong></div>
-                                    <div class="text-muted" style="font-size: 12px;">+91 76543 21098</div>
-                                </td>
-                                <td>Neha Singh</td>
-                                <td>C-305</td>
-                                <td>Electrical Work</td>
-                                <td>12:15 PM</td>
-                                <td>-</td>
-                                <td><span class="badge bg-primary">Inside</span></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div><strong>Meera Gupta</strong></div>
-                                    <div class="text-muted" style="font-size: 12px;">+91 65432 10987</div>
-                                </td>
-                                <td>Ravi Kumar</td>
-                                <td>A-203</td>
-                                <td>Family Visit</td>
-                                <td>11:30 AM</td>
-                                <td>1:20 PM</td>
-                                <td><span class="badge bg-secondary">Exited</span></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div><strong>Zomato Delivery</strong></div>
-                                    <div class="text-muted" style="font-size: 12px;">+91 54321 09876</div>
-                                </td>
-                                <td>Sanjay Verma</td>
-                                <td>B-202</td>
-                                <td>Food Delivery</td>
-                                <td>10:45 AM</td>
-                                <td>10:52 AM</td>
-                                <td><span class="badge bg-secondary">Exited</span></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div><strong>Dr. Anil Sharma</strong></div>
-                                    <div class="text-muted" style="font-size: 12px;">+91 43210 98765</div>
-                                </td>
-                                <td>Lakshmi Iyer</td>
-                                <td>C-401</td>
-                                <td>Medical Visit</td>
-                                <td>9:30 AM</td>
-                                <td>10:15 AM</td>
-                                <td><span class="badge bg-secondary">Exited</span></td>
-                            </tr>
+                            {% if Visitor_data %}
+                                {% for VD in Visitor_data %}
+                                    <tr>
+                                        <td><strong>{{ VD.visiting }}</strong></td>
+                                        <td>{{ VD.adding_user }}</td>
+                                        <td>{{ VD.get_room_no }}</td>
+                                        <td>{{ VD.purpose|truncatewords:3 }}</td>
+                                        <td>{{ VD.get_entry_time }}</td>
+                                        <td>{{ VD.get_exit_time }}</td>
+                                        <td>
+                                            {% if VD.status == 'inside' %}
+                                                <span class="badge bg-primary px-2 py-1">Inside</span>
+                                            {% elif VD.status == 'exited' %}
+                                                <span class="badge bg-secondary px-2 py-1">Exited</span>
+                                            {% else %}
+                                                <span class="badge bg-danger px-2 py-1">Other</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No visitors found</td>
+                                </tr>
+                            {% endif %}
                         </tbody>
                     </table>
                 </div>
             </div>
 
         </div>
-
     </div>
 </div>
+
+<!-- AOS JS -->
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+      AOS.init({
+          duration: 1400,   // animation speed
+          once: true        // ek baar chale scroll pe
+      });
+  });
+</script>
 
 {% endblock %}

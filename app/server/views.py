@@ -1,10 +1,14 @@
 from django.shortcuts import render, redirect, HttpResponse
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login
-from server.models import SocietyProile, Notification, Visitor
+from server.models import SocietyProfile, Notification, Visitor, MaintenanceBill
 from server.management import signup
 from django.contrib import messages
 from server.management.fun import get_user_access
+from datetime import datetime
+from django.contrib.auth import logout
+from django.db.models import Q
+
 
 # Create your views here.
 def SocietyZ_FunctionView(request):
@@ -25,9 +29,9 @@ def LoginUser_FunctionView(request):
             return render(request, 'auth/login.html')
 
         try:
-            # Step 2: SocietyProile data fetch
-            profile = SocietyProile.objects.get(UserLink=user)
-        except SocietyProile.DoesNotExist:
+            # Step 2: SocietyProfile data fetch
+            profile = SocietyProfile.objects.get(UserLink=user)
+        except SocietyProfile.DoesNotExist:
             messages.error(request, "❌ Your profile was not found in our records.")
             return render(request, 'auth/login.html')
 
@@ -95,28 +99,119 @@ def SignupManagement_Function(request): # Add is Staff Status True For Managemen
 
     return render(request, 'auth/signup_mang.html')
 
+def logout_confirm(request):
+    if request.method == "POST":
+        logout(request)
+        return redirect("server:home")
+    return render(request, "auth/logout_confirm.html")
+
 def ContactUser_FunctionView(request):
     return render(request, 'home/contact.html')
 
 def DashBoardUser_FunctionView(request):
+    # List 3 Notifcation
     latest_three = Notification.get_last_three()
 
+    # get user and filter in visitor
     ProfileData = get_user_access(UData=request.user)
-    Visitor_data = Visitor.objects.filter(visitor_name__Room_no=ProfileData.Room_no)[:3]
+    userName = ProfileData.UserLink.get_full_name
+    Visitor_data = Visitor.objects.filter(visitor_name__Room_no__iexact=ProfileData.Room_no.title().strip(), visitor_name=ProfileData)
+
+    # count total visitor today
+    visitor_today = sum(Visitor_data.today())
+    total_price = 0
+
+    # Get the bill price
+    bill_details = MaintenanceBill.objects.all()
+    if bill_details:
+        total_price = sum([int(i.price) for i in bill_details])
+
+    # next month finding
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    current_month_index = datetime.now().month - 1  # 0-based index
+    next_month = months[(current_month_index + 1) % 12]
     
     return render(request, 'log/dash.html', {
         "latest_three" : latest_three,
-        "Visitor_data" : Visitor_data
+        "Visitor_data" : Visitor_data,
+        "userName" : userName,
+        "visitor_today" : visitor_today,
+        "total_price" : total_price,
+        "next_month" : next_month
     })
 
 def VisitorUser_FunctionView(request):
-    return render(request, 'log/visitor.html')
+    # User profile data
+    ProfileData = get_user_access(UData=request.user)
+
+    # Base queryset - sirf current user ke visitors
+    Visitor_data = Visitor.objects.filter(
+        visitor_name__Room_no__iexact=ProfileData.Room_no.title().strip(),
+        visitor_name=ProfileData
+    )
+
+    filter_type = None
+    search_query = ""
+    status_filter = None
+
+    if request.method == "POST":
+        filter_type = request.POST.get("filter")   # all, today, week, month
+        search_query = request.POST.get("search", "").strip()  # text search (empty if nothing)
+        status_filter = request.POST.get("status") # inside, exited, other
+
+        # 🔹 Date Filters
+        if filter_type == "today":
+            Visitor_data = Visitor_data.today()
+        elif filter_type == "week":
+            Visitor_data = Visitor_data.last_week()
+        elif filter_type == "month":
+            Visitor_data = Visitor_data.last_month()
+        # else all -> no filter
+
+        # 🔹 Status Filter
+        if status_filter and status_filter.lower() in ["inside", "exited", "other"]:
+            Visitor_data = Visitor_data.filter(status__iexact=status_filter)
+
+        # 🔹 Search Filter
+        if search_query:  # sirf jab empty nahi ho
+            Visitor_data = Visitor_data.filter(
+                Q(visiting__icontains=search_query) | 
+                Q(adding_user__icontains=search_query) |
+                Q(status__icontains=search_query)
+            )
+
+    # 🔹 Base stats
+    base_queryset = Visitor.objects.filter(
+        visitor_name__Room_no__iexact=ProfileData.Room_no.title().strip(),
+        visitor_name=ProfileData
+    )
+    visitor_today = base_queryset.today().count()
+    currently_inside = base_queryset.filter(Q(status__iexact="inside") | Q(status__iexact="other")).count()
+    this_week = base_queryset.last_week().count()
+    this_month = base_queryset.last_month().count()
+
+    return render(request, 'log/visitor.html', {
+        "Visitor_data": Visitor_data,
+        "visitor_today": visitor_today,
+        "currently_inside": currently_inside,
+        "this_week": this_week,
+        "this_month": this_month,
+        "selected_filter": filter_type or "all",   # agar None ho toh all maan lo
+        "selected_status": status_filter or "",
+        "search": search_query,
+    })
 
 def EventUser_FunctionView(request):
     return render(request, 'log/event.html')
 
 def NotifyUser_FunctionView(request):
-    return render(request, 'log/notify.html')
+
+    # get all the records for notifications
+    Notify = Notification.objects.all()
+    
+    return render(request, 'log/notify.html', {
+        "Notify" : Notify
+    })
 
 def MonthlyBillUser_FunctionView(request):
     return render(request, 'log/monthly_bill.html')

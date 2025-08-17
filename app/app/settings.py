@@ -63,6 +63,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+
+                'server.navbar.get_user_information',
             ],
         },
     },
@@ -135,7 +137,7 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://07f32a6845ef.ngrok-free.app",  # apna current ngrok link daalo
+    "https://fbea66607cf5.ngrok-free.app",  # apna current ngrok link daalo
 ]
 
 

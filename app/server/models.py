@@ -6,7 +6,7 @@ from django.utils.timesince import timesince
 from datetime import date
 
 
-class SocietyProile(models.Model):
+class SocietyProfile(models.Model):
 
     # User Basic Details
     UserLink = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -68,13 +68,13 @@ class SocietyProile(models.Model):
 
 class ReferralHistory(models.Model):
     referrer = models.ForeignKey(
-        SocietyProile,
+        SocietyProfile,
         on_delete=models.SET_NULL,
         null=True,
         related_name='referrals_made'
     )
     referred_user = models.ForeignKey(
-        SocietyProile,
+        SocietyProfile,
         on_delete=models.CASCADE,
         related_name='referred_entry'
     )
@@ -104,9 +104,23 @@ class AdminUserProfileRequest(models.Model):
         super().save(*args, **kwargs)
 
 
+# Visitor More Inherit For Filter, after filter
+class VisitorQuerySet(models.QuerySet):
+    def today(self):
+        today = timezone.now().date()
+        return self.filter(created_datetime__date=today)
+
+    def last_week(self):
+        seven_days_ago = timezone.now() - timedelta(days=7)
+        return self.filter(created_datetime__gte=seven_days_ago)
+
+    def last_month(self):
+        thirty_days_ago = timezone.now() - timedelta(days=30)
+        return self.filter(created_datetime__gte=thirty_days_ago)
+
 class Visitor(models.Model):
     # Link to Society Profile (visitor is visiting this user)
-    visitor_name = models.ForeignKey(SocietyProile, on_delete=models.CASCADE, related_name='visitors')
+    visitor_name = models.ForeignKey(SocietyProfile, on_delete=models.CASCADE, related_name='visitors')
     adding_user = models.CharField(max_length=500, default='SOCIETYZ-None-101')
 
     visiting = models.CharField(max_length=255, default='None')  # Name of person being visited
@@ -124,6 +138,8 @@ class Visitor(models.Model):
     updated_datetime = models.DateTimeField(auto_now=True)      # Last update
     year = models.PositiveIntegerField(default=datetime.now().year)  # ✅ Fixed
 
+    objects = VisitorQuerySet.as_manager()
+
     def save(self, *args, **kwargs):
         self.year = datetime.now().year  # ✅ Fixed
         super().save(*args, **kwargs)
@@ -131,9 +147,22 @@ class Visitor(models.Model):
     def __str__(self):
         return f"Visitor {self.visiting} ({self.status})"
     
+    # Sirf Entry time format
+    def get_entry_time(self):
+        if self.entry_time:
+            return self.entry_time.strftime("%I:%M %p")  # e.g. 03:42 PM
+        return ""
+
+    # Sirf Exit time format
+    def get_exit_time(self):
+        if self.exit_time:
+            return self.exit_time.strftime("%I:%M %p")  # e.g. 07:15 AM
+        return ""
+
     # 🔹 Method to get room number from SocietyProfile
     def get_room_no(self):
         return self.visitor_name.Room_no.title()
+        
 
     @classmethod
     def today(cls):
@@ -170,7 +199,7 @@ class Notification(models.Model):
 
 
     # Posted by (linked to SocietyProfile)
-    posted_by = models.ForeignKey(SocietyProile, on_delete=models.CASCADE, related_name="notifications")
+    posted_by = models.ForeignKey(SocietyProfile, on_delete=models.CASCADE, related_name="notifications")
 
     # Fields
     title = models.CharField(max_length=255, default="No Title")
@@ -217,8 +246,19 @@ class Notification(models.Model):
         return timesince(self.created_datetime) + " ago"
     
     def posted_by_role(self):
-        """Returns the User_Society_Category of the poster"""
-        return self.posted_by.User_Society_Category
+        """Return display name of User_Society_Category with custom labels"""
+        role = self.posted_by.User_Society_Category
+
+        if role == "society_user":
+            return "Society Member"
+        elif role == "non_society_user":
+            return "Non-Society User"
+        elif role == "admin":
+            return "Admin"
+        elif role == "head":
+            return "Head"
+        return role  # fallback agar koi aur value ho
+
     
     def formatted_date(self):
         """Returns date in YYYY-MM-DD format"""

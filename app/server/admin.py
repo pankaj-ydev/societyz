@@ -1,25 +1,12 @@
 from django.contrib import admin
 from .models import (
-    SocietyProile, ReferralHistory, AdminUserProfileRequest, Visitor,
+    SocietyProfile, ReferralHistory, AdminUserProfileRequest, Visitor,
     Notification, MaintenanceBill, BillPayment, UserBill, UserBillPayment
 )
 
 
-# ---------- Inline Classes ----------
-class BillPaymentInline(admin.TabularInline):
-    model = BillPayment
-    extra = 1
-    readonly_fields = ('created_at', 'updated_at')
-
-
-class UserBillPaymentInline(admin.TabularInline):
-    model = UserBillPayment
-    extra = 1
-    readonly_fields = ('month', 'year', 'created_at', 'updated_at')
-
-
 # ---------- Admin Classes ----------
-@admin.register(SocietyProile)
+@admin.register(SocietyProfile)
 class SocietyProileAdmin(admin.ModelAdmin):
     list_display = ('UserLink', 'Room_no', 'status', 'User_Category', 'User_Society_Category', 'Approval', 'year')
     list_filter = ('status', 'User_Category', 'User_Society_Category', 'Approval', 'year')
@@ -62,14 +49,13 @@ class NotificationAdmin(admin.ModelAdmin):
     time_ago_display.short_description = "Time Ago"
 
 
+# --------- Maintenance Bill Admin ---------
 @admin.register(MaintenanceBill)
 class MaintenanceBillAdmin(admin.ModelAdmin):
     list_display = ('title', 'user', 'price', 'duration_type', 'last_date', 'year_created')
     list_filter = ('duration_type', 'created_at')
     search_fields = ('title', 'user__username')
     readonly_fields = ('created_at', 'updated_at')
-    inlines = [BillPaymentInline]
-
 
 @admin.register(BillPayment)
 class BillPaymentAdmin(admin.ModelAdmin):
@@ -79,13 +65,13 @@ class BillPaymentAdmin(admin.ModelAdmin):
     readonly_fields = ('created_at', 'updated_at')
 
 
+# --------- User Bill Admin ---------
 @admin.register(UserBill)
 class UserBillAdmin(admin.ModelAdmin):
     list_display = ('user', 'amount', 'start_date', 'end_date', 'status', 'year')
     list_filter = ('status', 'year', 'start_date')
     search_fields = ('user__username',)
     readonly_fields = ('created_datetime', 'updated_datetime', 'year')
-    inlines = [UserBillPaymentInline]
 
 
 @admin.register(UserBillPayment)

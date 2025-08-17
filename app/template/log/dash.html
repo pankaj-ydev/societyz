@@ -1,6 +1,11 @@
 {% extends 'base.html' %}
-
+{% load custom_filters %}
 {% block body %}
+
+
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+
 <div class="container-fluid">
     <div class="row">
 
@@ -10,37 +15,55 @@
         </div>
 
         <!-- Main Content Column -->
-        <div class="col pe-5 mb-5"> <!-- pe-4 = right padding, ps-4 = left padding -->
+        <div class="col pe-5 mb-5 main-content">
             
             <!-- Welcome Section -->
-            <h2 class="mb-2 mt-5">Welcome back, John Doe! 👋</h2>
-            <p class="text-muted">Here's what's happening in your society today.</p>
+            <h2 class="mb-2 mt-5 fw-bold display-6" data-aos="fade-down" data-aos-delay="50"style="letter-spacing: 0.5px; font-weight: 800;">
+                Welcome back, {{ userName }}! 👋
+            </h2>
+
+            <p class="text-muted" data-aos="fade-down" data-aos-delay="150">Here's what's happening in your society today.</p>
 
             <!-- 📊 Stats Row -->
-            <div class="row g-3 mb-4">
-                <div class="col-md-4">
-                    <div class="card shadow-sm border-0 h-100">
-                        <div class="card-body">
-                            <h5 class="card-title">Visitors Today</h5>
-                            <p class="display-6 fw-bold">15</p>
+            <div class="row g-4 mb-4">
+                <!-- Visitors Today -->
+                <div class="col-md-4" data-aos="zoom-in-up" data-aos-delay="100">
+                    <div class="card border rounded-3 h-100">
+                        <div class="card-body d-flex flex-column align-items-start">
+                            <div class="d-flex align-items-center justify-content-between w-100">
+                                <h6 class="text-muted fw-semibold mb-0">Visitors Today</h6>
+                                <i class="bi bi-people-fill text-primary fs-3"></i>
+                            </div>
+                            <h2 class="fw-bold mt-3 text-primary">{{ visitor_today|indian_comma }}</h2>
+                            <p class="small text-muted mb-0">+12% since yesterday</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-md-4">
-                    <div class="card shadow-sm border-0 h-100">
-                        <div class="card-body">
-                            <h5 class="card-title">Pending Requests</h5>
-                            <p class="display-6 fw-bold">4</p>
+                <!-- Pending Requests -->
+                <div class="col-md-4" data-aos="zoom-in-up" data-aos-delay="250">
+                    <div class="card border rounded-3 h-100">
+                        <div class="card-body d-flex flex-column align-items-start">
+                            <div class="d-flex align-items-center justify-content-between w-100">
+                                <h6 class="text-muted fw-semibold mb-0">Pending Requests</h6>
+                                <i class="bi bi-hourglass-split text-warning fs-3"></i>
+                            </div>
+                            <h2 class="fw-bold mt-3 text-warning">4</h2>
+                            <p class="small text-muted mb-0">2 approvals required</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-md-4">
-                    <div class="card shadow-sm border-0 h-100">
-                        <div class="card-body">
-                            <h5 class="card-title">Monthly Bills</h5>
-                            <p class="display-6 fw-bold">₹5,230</p>
+                <!-- Monthly Bills -->
+                <div class="col-md-4" data-aos="zoom-in-up" data-aos-delay="400">
+                    <div class="card border rounded-3 h-100">
+                        <div class="card-body d-flex flex-column align-items-start">
+                            <div class="d-flex align-items-center justify-content-between w-100">
+                                <h6 class="text-muted fw-semibold mb-0">Monthly Bills</h6>
+                                <i class="bi bi-currency-rupee text-success fs-3"></i>
+                            </div>
+                            <h2 class="fw-bold mt-3 text-success">₹{{ total_price|indian_comma }}</h2>
+                            <p class="small text-muted mb-0">Due on 5th {{ next_month }}</p>
                         </div>
                     </div>
                 </div>
@@ -48,32 +71,49 @@
 
             <!-- 🔔 Notifications -->
             {% if latest_three %}
-            <div class="card mb-4 shadow-sm border-0 w-100">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <strong>Recent Notifications</strong>
-                    <a href="#">View all</a>
+            <div class="card mb-4 border-0 shadow-sm rounded-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom">
+                    <strong class="fs-5">Recent Notifications</strong>
+                    <a href="#" class="text-decoration-none small text-primary">View all</a>
                 </div>
-    
-                <div class="card-body">
 
+                <div class="card-body">
                     {% for LT in latest_three %}
-                        <div class="card mb-3 p-3 bg-light border-0">
-                            <div class="d-flex align-items-center mb-2">
-                                <i class="bi bi-{{ LT.icon_name }} me-2 fs-5 text-danger"></i>
-                                <strong>{{ LT.title }}</strong>
+                        <div class="d-flex mb-4"
+                            {% if forloop.counter0|divisibleby:2 %}
+                                data-aos="zoom-in-left"
+                            {% else %}
+                                data-aos="zoom-in-right"
+                            {% endif %}
+                            data-aos-delay="{{ forloop.counter0|add:1|mul:250 }}"
+                        >
+                            <!-- Icon Circle -->
+                            <div class="flex-shrink-0 me-3">
+                                <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center" 
+                                    style="width: 45px; height: 45px;">
+                                    <i class="bi bi-{{ LT.icon_name }} fs-5" style="color:#6f42c1;"></i>
+                                </div>
                             </div>
-                            <p class="mb-1">{{ LT.message }}</p>
-                            <small class="text-muted">{{ LT.formatted_date }}</small>
+
+                            <!-- Notification Content -->
+                            <div class="p-3 bg-light rounded-3 shadow-sm flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <strong class="text-dark">{{ LT.title }}</strong>
+                                    <small class="text-muted">{{ LT.formatted_date }}</small>
+                                </div>
+                                <p class="mb-0 text-secondary small">{{ LT.message }}</p>
+                            </div>
                         </div>
                     {% endfor %}
-
                 </div>
             </div>
             {% endif %}
 
+
+
             <!-- 🚪 Visitor Logs -->
-            <div class="card shadow-sm border-0 w-100">
-                <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="card border rounded-3" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-header d-flex justify-content-between align-items-center bg-white">
                     <strong>Recent Visitor Logs</strong>
                     <a href="#">View all</a>
                 </div>
@@ -90,22 +130,26 @@
                                 </tr>
                             </thead>
                             <tbody>
-
                                 {% for VD in Visitor_data %}
-                                <tr>
-                                    <td>{{ VD.adding_user }}</td>
-                                    <td>{{ VD.purpose }}</td>
-                                    <td>{{ VD.get_room_no }}</td>
-                                    <td>{{ VD.entry_time }}</td>
-
-                                    {% if VD.exit_time == None %}
-                                        <td>-</td>
-                                    {% else %}
-                                        <td>{{ VD.exit_time }}</td>
-                                    {% endif %}
-                                </tr>
+                                    <tr 
+                                        {% if forloop.counter0|divisibleby:2 %}
+                                            data-aos="fade-left"
+                                        {% else %}
+                                            data-aos="fade-right"
+                                        {% endif %}
+                                        data-aos-delay="{{ forloop.counter0|add:200 }}"
+                                    >
+                                        <td>{{ VD.adding_user }}</td>
+                                        <td>{{ VD.purpose|truncatewords:3 }}</td>
+                                        <td>{{ VD.get_room_no }}</td>
+                                        <td>{{ VD.entry_time }}</td>
+                                        {% if VD.exit_time == None %}
+                                            <td>-</td>
+                                        {% else %}
+                                            <td>{{ VD.exit_time }}</td>
+                                        {% endif %}
+                                    </tr>
                                 {% endfor %}
-
                             </tbody>
                         </table>
                     </div>
@@ -118,10 +162,27 @@
 </div>
 
 <style>
-    .card:hover {
+    .main-content .card {
+        transition: none !important;
+        box-shadow: none !important;
+        background-color: #fff;
+    }
+    .main-content .card:hover {
         box-shadow: none !important;
         transform: none !important;
-        background-color: inherit !important;
+        background-color: #fff !important;
     }
 </style>
+
+<!-- AOS CSS + JS -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({
+    duration: 1000,
+    once: true,
+    offset: 80,
+    easing: 'ease-in-out'
+  });
+</script>
 {% endblock %}

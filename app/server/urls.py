@@ -8,6 +8,7 @@ urlpatterns = [
     path('login/', views.LoginUser_FunctionView, name='login'),
     path('signup/', views.SignupUser_FunctionView, name='signup'),
     path('management-signup/', views.SignupManagement_Function),
+    path("logout/", views.logout_confirm, name="logout"),
     path('contact/', views.ContactUser_FunctionView, name='contact'),
 
     path('dash/', views.DashBoardUser_FunctionView, name='dash'),
