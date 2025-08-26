@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'server',
+    'dev',
 ]
 
 MIDDLEWARE = [
@@ -137,7 +138,7 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://fbea66607cf5.ngrok-free.app",  # apna current ngrok link daalo
+    "https://37df2f57baf2.ngrok-free.app",  # apna current ngrok link daalo
 ]
 
 

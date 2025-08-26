@@ -28,6 +28,7 @@
             <form method="POST" action="{% url 'server:visitor' %}" data-aos="zoom-in">
                 {% csrf_token %}
                 <div class="d-flex gap-2 mb-3">
+                    
                     <!-- Filter Buttons -->
                     <button type="submit" name="filter" value="all"
                         class="btn {% if selected_filter == 'all' or not selected_filter %}btn-dark{% else %}btn-outline-secondary{% endif %}">
@@ -151,7 +152,7 @@
 <script>
   document.addEventListener("DOMContentLoaded", function () {
       AOS.init({
-          duration: 1400,   // animation speed
+          duration: 1300,   // animation speed
           once: true        // ek baar chale scroll pe
       });
   });

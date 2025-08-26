@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect, HttpResponse
+from django.shortcuts import render, redirect, HttpResponse, get_object_or_404
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login
 from server.models import SocietyProfile, Notification, Visitor, MaintenanceBill
@@ -8,6 +8,8 @@ from server.management.fun import get_user_access
 from datetime import datetime
 from django.contrib.auth import logout
 from django.db.models import Q
+from server.models import RoomListing
+from django.utils.timezone import now
 
 
 # Create your views here.
@@ -214,16 +216,46 @@ def NotifyUser_FunctionView(request):
     })
 
 def MonthlyBillUser_FunctionView(request):
+    
     return render(request, 'log/monthly_bill.html')
 
 def ServiceRequestUser_FunctionView(request):
     return render(request, 'log/service.html')
 
-def BuildingManage_FunctionView(request):
-    return render(request, 'home/build.html')
+def _build_grid(prefix: str, start: int, end: int):
+    """
+    Create a full grid for a building prefix (A/B/C).
+    If a room exists in DB -> use its status.
+    If missing -> treat as 'off' (inactive).
+    """
+    qs = RoomListing.objects.filter(room_no__startswith=f"{prefix}-").values("room_no", "status")
+    status_map = {row["room_no"]: row["status"] for row in qs}
 
-def BuildingDetail_FunctionView(request):
-    return render(request, 'home/details.html')
+    grid = []
+    for num in range(start, end + 1):
+        room_code = f"{prefix}-{num}"
+        status = status_map.get(room_code, "off")  # default OFF if not present
+        grid.append({"code": room_code, "status": status})
+    return grid
+
+def BuildingManage_FunctionView(request):
+    context = {
+        "rooms_a": _build_grid("A", 101, 150),
+        "rooms_b": _build_grid("B", 201, 250),
+        "rooms_c": _build_grid("C", 301, 350),
+    }
+    return render(request, "home/build.html", context)
+
+def BuildingDetail_FunctionView(request, room_no):
+    # ab room_no ke basis pe fetch hoga
+    room = get_object_or_404(RoomListing, room_no=room_no)
+
+    context = {
+        "room": room,
+        "last_updated": now().strftime("%b %d, %Y"),
+    }
+    return render(request, "home/details.html", context)
+
 
 def ErrorMessage(request):
     error = request.session.get('error', None)

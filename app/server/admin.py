@@ -1,7 +1,7 @@
 from django.contrib import admin
 from .models import (
     SocietyProfile, ReferralHistory, AdminUserProfileRequest, Visitor,
-    Notification, MaintenanceBill, BillPayment, UserBill, UserBillPayment
+    Notification, MaintenanceBill, BillPayment, UserBill, UserBillPayment, RoomListing
 )
 
 
@@ -80,3 +80,38 @@ class UserBillPaymentAdmin(admin.ModelAdmin):
     list_filter = ('is_paid', 'payment_method', 'month', 'year')
     search_fields = ('bill__user__username',)
     readonly_fields = ('month', 'year', 'created_at', 'updated_at')
+
+
+@admin.register(RoomListing)
+class RoomListingAdmin(admin.ModelAdmin):
+    list_display = (
+        "room_no",
+        "status",
+        "rent_price",
+        "sale_price",
+        "area_sqft",
+        "bedrooms",
+        "facing",
+        "society",        # ✅ show society name (from SocietyProfile.__str__)
+        "updated_at",
+    )
+    list_filter = (
+        "status",
+        "building",
+        "bedrooms",
+        "facing",
+        "society",
+        "available_from",
+        "created_at",
+    )
+    search_fields = (
+        "room_no",
+        "building",
+        "bedrooms",
+        "society__UserLink__username",   # ✅ SocietyProfile → UserLink → username
+        "society__Code",                 # ✅ SocietyProfile ka Code field
+        "description",
+    )
+    readonly_fields = ("created_at", "updated_at")
+    ordering = ("-created_at",)
+    list_per_page = 25

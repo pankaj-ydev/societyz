@@ -180,7 +180,6 @@ class Visitor(models.Model):
         return cls.objects.filter(created_datetime__gte=thirty_days_ago)
 
 
-
 class Notification(models.Model):
     # Option types
     OPTION_CHOICES = [
@@ -267,7 +266,6 @@ class Notification(models.Model):
     def __str__(self):
         return f"{self.title} - {self.category_option}"
     
-
 
 class MaintenanceBill(models.Model):
     DURATION_CHOICES = [
@@ -365,3 +363,103 @@ class UserBillPayment(models.Model):
     def __str__(self):
         status = "Paid" if self.is_paid else "Pending"
         return f"{self.bill.user.username} - {self.month}/{self.year} - {status}"
+
+
+class RoomListing(models.Model):
+    STATUS_CHOICES = [
+        ('rent', 'For Rent'),
+        ('sold', 'Sold'),
+        ('buy', 'Available to Buy'),
+        ('other', 'Other/Reserved'),
+        ('off', 'Inactive/Off'),
+    ]
+
+    building = models.CharField(max_length=50, default="Building A", blank=True)
+    room_no = models.CharField(max_length=20, default="A-0000", blank=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='other')  # rent
+
+    rent_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    sale_price = models.DecimalField(max_digits=15, decimal_places=2, null=True, blank=True)
+    area_sqft = models.PositiveIntegerField(default=0)  # Example: 650 sqft
+    bedrooms = models.CharField(max_length=50, default="1 BHK")
+    description = models.TextField(blank=True, null=True)
+
+    preferred_tenant = models.CharField(max_length=200, blank=True, null=True) # Family / Working professionals
+    available_from = models.DateField(null=True, blank=True) # 2025-08-01
+    facing = models.CharField(max_length=50, blank=True, null=True) # North
+    floor = models.PositiveIntegerField(default=1) # 1
+
+    # ✅ Link to society
+    society = models.ForeignKey(SocietyProfile, on_delete=models.CASCADE, related_name="listings")
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        # Agar user ne floor explicitly nahi diya
+        if not self.floor and self.room_no:
+            self.floor = self.get_floor_from_room(self.room_no)
+        super().save(*args, **kwargs)
+
+    def get_floor_from_room(self, room_no: str) -> int:
+        # Sirf digits nikalna (e.g., A-102 -> 102)
+        numeric_part = int(''.join(filter(str.isdigit, room_no)))
+
+        # Last 2 digit lena (kyunki 101 -> 1, 102 -> 2, etc.)
+        room_suffix = numeric_part % 100  # e.g. 102 -> 2, 115 -> 15
+
+        if room_suffix == 0:  # edge case, jaise 200
+            room_suffix = 100
+
+        # Floor calculate karna
+        floor = (room_suffix - 1) // 5 + 1
+        return floor
+
+    def __str__(self):
+        if self.society.UserLink.first_name:
+            return f"{self.society.UserLink.username} - {self.society.UserLink.first_name}"
+        return f"{self.society.UserLink.username}"
+
+    def get_parking_price(self, price: int | None = None) -> int:
+        return price if (price is not None and price > 0) else 1200
+
+    def get_maintenance_price(self):
+        Mn = MaintenanceBill.objects.all().order_by("price")  # price ke hisaab se sort
+        total = sum([i.price for i in Mn])
+        return total
+
+
+# class RoomRequest(models.Model):
+#     REQUEST_TYPE_CHOICES = [
+#         ('rent', 'Request to Rent'),
+#         ('visit', 'Request Visit'),
+#         ('buy', 'Request to Buy'),
+#     ]
+
+#     REQUEST_STATUS_CHOICES = [
+#         ('pending', 'Pending'),
+#         ('approved', 'Approved'),
+#         ('rejected', 'Rejected'),
+#     ]
+
+#     listing = models.ForeignKey(RoomListing, on_delete=models.CASCADE, related_name="requests")
+
+#     request_type = models.CharField(max_length=10, choices=REQUEST_TYPE_CHOICES)
+#     status = models.CharField(max_length=10, choices=REQUEST_STATUS_CHOICES, default='pending')
+
+#     # 🔹 Extra Fields for Contact
+#     mobile_number = models.CharField(max_length=15)  # Compulsory
+#     email = models.EmailField(blank=True, null=True)  # Optional
+#     desc = models.TextField(default='No Descriptions')
+
+#     # 🔹 Location
+#     current_location = models.CharField(max_length=255, blank=True, null=True)  
+#     # Example: "Mumbai, Maharashtra" ya "Lat: 19.07, Lng: 72.87"
+
+#     # 🔹 User login status
+#     is_logged_in = models.BooleanField(default=True)  
+
+#     created_at = models.DateTimeField(auto_now_add=True)
+
+#     def __str__(self):
+#         return f"{self.user.username} -> {self.listing.room_no} ({self.request_type})"

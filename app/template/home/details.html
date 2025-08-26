@@ -1,121 +1,155 @@
 {% extends 'base.html' %}
+{% load static %}
+
 {% block body %}
+<!-- ✅ AOS CSS -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
 <div class="container-fluid">
   <div class="row">
-
-    <!-- Sidebar Column -->
+    
+    <!-- Sidebar -->
     <div class="col-auto px-0">
       {% include 'include/sidebar.html' %}
     </div>
 
     <!-- Main Content -->
-    <div class="col pe-5 mt-5">
-
+    <div class="col pe-5 mt-5 mb-5" data-aos="fade-left" data-aos-delay="200">
+      
       <!-- Back link -->
-      <a href="{% url 'server:society_check' %}" class="btn mb-3">&larr; Back to Buildings</a>
+      <a href="{% url 'server:society_check' %}" class="btn btn-light mb-3" data-aos="zoom-in">
+        <i class="bi bi-arrow-left"></i> Back to Buildings
+      </a>
 
-      <div class="card shadow-sm">
+      <div class="card shadow-sm rounded-3" data-aos="zoom-in-up" data-aos-delay="150">
         <div class="card-body">
+          
           <!-- Header -->
-          <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="d-flex justify-content-between align-items-start mb-3" data-aos="fade-down">
             <div>
               <h3 class="mb-1">Room Details</h3>
-              <div class="text-muted">Building <strong>A</strong> • Room <strong>A-125</strong></div>
-            </div>
-            <div class="text-end">
-              <!-- Status badge -->
-              <div>
-                <!-- Change badge class according to status: bg-success (rent), bg-warning (buy), bg-danger (sold), bg-secondary/outline for unknown -->
-                <span class="badge bg-success fs-6">For Rent</span>
+              <div class="text-muted">
+                Building <strong>{{ room.building }}</strong> • Room <strong>{{ room.room_no }}</strong>
               </div>
-              <small class="text-muted d-block mt-1">Last updated: Jul 25, 2025</small>
+            </div>
+            <div class="text-end" data-aos="zoom-in" data-aos-delay="200">
+              {% if room.status == "rent" %}
+                <span class="badge bg-success fs-6">For Rent</span>
+              {% elif room.status == "buy" %}
+                <span class="badge bg-warning fs-6">Available to Buy</span>
+              {% elif room.status == "sold" %}
+                <span class="badge bg-danger fs-6">Sold</span>
+              {% elif room.status == "off" %}
+                <span class="badge bg-dark fs-6">Inactive</span>
+              {% else %}
+                <span class="badge bg-secondary fs-6">Other</span>
+              {% endif %}
+              <small class="text-muted d-block mt-1">
+                Last updated: {{ room.updated_at|date:"M d, Y" }}
+              </small>
             </div>
           </div>
 
-          <hr>
+          <hr data-aos="fade-zoom-in">
 
           <div class="row g-3">
-            <!-- Left column: main info -->
-            <div class="col-md-7">
+            <!-- Left column -->
+            <div class="col-md-7" data-aos="fade-right">
               <h5 class="mb-2">Overview</h5>
 
               <div class="row mb-2">
-                <div class="col-6">
-                  <small class="text-muted">Price</small>
-                  <div class="fw-bold fs-5">₹ 18,500 / month</div>
+                <div class="col-6" data-aos="fade-up" data-aos-delay="100">
+                  <small class="text-muted">Rent Price</small>
+                  <div class="fw-bold fs-5">
+                    {% if room.rent_price %} ₹ {{ room.rent_price }} / month {% else %} - {% endif %}
+                  </div>
                 </div>
-                <div class="col-6">
+                <div class="col-6" data-aos="fade-up" data-aos-delay="200">
                   <small class="text-muted">Sale Price</small>
-                  <div class="fw-bold fs-5">₹ 45,00,000</div>
+                  <div class="fw-bold fs-5">
+                    {% if room.sale_price %} ₹ {{ room.sale_price }} {% else %} - {% endif %}
+                  </div>
                 </div>
               </div>
 
               <div class="row mb-3">
-                <div class="col-6">
+                <div class="col-6" data-aos="fade-up" data-aos-delay="300">
                   <small class="text-muted">Area</small>
-                  <div>650 sq.ft</div>
+                  <div>{{ room.area_sqft }} sq.ft</div>
                 </div>
-                <div class="col-6">
+                <div class="col-6" data-aos="fade-up" data-aos-delay="400">
                   <small class="text-muted">Bedrooms</small>
-                  <div>1 BHK</div>
+                  <div>{{ room.bedrooms }}</div>
                 </div>
               </div>
 
-              <h6 class="mb-2">Description</h6>
-              <p class="text-muted">Bright 1BHK with balcony, near lift, parking available. Recently painted and fitted with modular kitchen. Good ventilation and close to society garden.</p>
+              {% if room.description %}
+              <h6 class="mb-2" data-aos="fade-left">Description</h6>
+              <p class="text-muted" data-aos="fade-up">{{ room.description }}</p>
+              {% endif %}
 
-              <h6 class="mb-2">Notes</h6>
-              <ul>
-                <li>Maintenance: ₹2,000/month (separate)</li>
-                <li>Parking: Available (₹1,200/month)</li>
-                <li>Preferred tenant: Family / Working professionals</li>
+              <h6 class="mb-2" data-aos="fade-left">Notes</h6>
+              <ul data-aos="fade-up" data-aos-delay="100">
+                {% if room.get_maintenance_price %}
+                  <li>Maintenance: ₹{{ room.get_maintenance_price }}/month</li>
+                {% endif %}
+                <li>Parking: Available (₹{{ room.get_parking_price }})</li>
+                {% if room.preferred_tenant %}
+                  <li>Preferred tenant: {{ room.preferred_tenant }}</li>
+                {% endif %}
               </ul>
-
             </div>
 
-            <!-- Right column: owner/tenant + actions -->
-            <div class="col-md-5">
-              <div class="card mb-3">
+            <!-- Right column -->
+            <div class="col-md-5" data-aos="fade-left">
+              
+              <!-- Owner Info -->
+              <div class="card mb-3" data-aos="zoom-in" data-aos-delay="200">
                 <div class="card-body">
                   <h6 class="card-title mb-2">Owner / Current Tenant</h6>
-                  <p class="mb-1"><strong>Mr. Rajesh Kumar</strong></p>
-                  <p class="mb-1 text-muted">Owner</p>
-                  <p class="mb-1"><i class="bi bi-telephone me-2"></i> +91 98XXXXXX45</p>
-                  <p class="mb-0"><i class="bi bi-envelope me-2"></i> rajesh@example.com</p>
+                  <p class="mb-1"><strong>{{ room.society.UserLink.first_name }} {{ room.society.UserLink.last_name }}</strong></p>
+                  <p class="mb-1 text-muted">{{ room.society.User_Category|title }}</p>
+                  <p class="mb-1"><i class="bi bi-telephone me-2"></i> {{ room.society.UserLink.username }}</p>
+                  <p class="mb-0"><i class="bi bi-envelope me-2"></i> {{ room.society.UserLink.email }}</p>
                 </div>
               </div>
 
-              <div class="mb-3">
+              <!-- Actions -->
+              <div class="mb-3" data-aos="fade-up" data-aos-delay="300">
                 <h6 class="mb-2">Status & Actions</h6>
-
-                <!-- Example: if status = rent -->
                 <div class="d-grid gap-2">
-                  <a href="#" class="btn btn-primary">Request to Rent</a>
-                  <a href="#" class="btn btn-outline-primary">Request Visit</a>
-                  <a href="#" class="btn btn-warning">Request to Buy</a>
-                </div>
-
-                <small class="text-muted d-block mt-2">Or mark as <strong>Sold</strong> once transaction completes.</small>
-                <div class="mt-2">
-                  <button class="btn btn-danger btn-sm">Mark as Sold</button>
+                  {% if room.status == "rent" %}
+                    <a href="#" class="btn btn-primary">Request to Rent</a>
+                    <a href="#" class="btn btn-outline-primary">Request Visit</a>
+                    <a href="#" class="btn btn-warning">Request to Buy</a>
+                  {% elif room.status == "buy" %}
+                    <a href="#" class="btn btn-warning">Request to Buy</a>
+                    <a href="#" class="btn btn-outline-primary">Request Visit</a>
+                  {% elif room.status == "sold" %}
+                    <button class="btn btn-secondary" disabled>Already Sold</button>
+                  {% elif room.status == "off" %}
+                    <button class="btn btn-secondary" disabled>Unavailable</button>
+                  {% else %}
+                    <a href="#" class="btn btn-outline-dark">Contact Admin</a>
+                  {% endif %}
                 </div>
               </div>
 
-              <div class="card">
+              <!-- Quick Info -->
+              <div class="card" data-aos="zoom-in-up" data-aos-delay="400">
                 <div class="card-body">
                   <h6 class="card-title mb-2">Quick Info</h6>
                   <div class="d-flex justify-content-between">
                     <small class="text-muted">Available From</small>
-                    <small class="">Aug 1, 2025</small>
+                    <small>{{ room.available_from|date:"M d, Y" }}</small>
                   </div>
                   <div class="d-flex justify-content-between">
                     <small class="text-muted">Facing</small>
-                    <small class="">North</small>
+                    <small>{{ room.facing|default:"-" }}</small>
                   </div>
                   <div class="d-flex justify-content-between">
                     <small class="text-muted">Floor</small>
-                    <small class="">5th</small>
+                    <small>{{ room.floor }}th</small>
                   </div>
                 </div>
               </div>
@@ -123,36 +157,38 @@
             </div>
           </div>
 
-          <hr>
+          <hr data-aos="fade-zoom-in">
 
-          <!-- Footer actions -->
-          <div class="d-flex justify-content-between align-items-center">
-            <div class="text-muted">Listing ID: <strong>#A125</strong></div>
+          <!-- Footer -->
+          <div class="d-flex justify-content-between align-items-center" data-aos="fade-up">
+            <div class="text-muted">Listing ID: <strong>#{{ room.room_no }}</strong></div>
             <div>
-              <a href="#" class="btn btn-outline-secondary me-2">Download Lease (PDF)</a>
-              <a href="#" class="btn btn-outline-dark">Contact Admin</a>
+              <a href="#" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-file-earmark-pdf"></i> Download Lease
+              </a>
+              <a href="#" class="btn btn-outline-dark">
+                <i class="bi bi-headset"></i> Contact Admin
+              </a>
             </div>
           </div>
 
         </div>
       </div>
 
-      <!-- If room was Closed, example of disabled actions block (copy/paste if needed) -->
-      <!--
-      <div class="alert alert-danger mt-3">This room is currently OFF (closed/unavailable).</div>
-      <div class="d-grid gap-2">
-        <button class="btn btn-secondary" disabled>Request to Rent</button>
-        <button class="btn btn-secondary" disabled>Request to Buy</button>
-      </div>
-      -->
-
     </div>
   </div>
 </div>
 
-<style>
-.card .card-body h3 { margin-bottom: 0; }
-.badge { font-size: 0.95rem; padding: 0.45rem 0.6rem; }
-</style>
+<!-- ✅ AOS JS -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({
+    duration: 1200,   // Animation duration
+    once: true       // Animate only once
+  });
+</script>
 
+<style>
+  .badge { font-size: 0.95rem; padding: 0.45rem 0.6rem; }
+</style>
 {% endblock %}

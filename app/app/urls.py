@@ -26,6 +26,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', lambda request: HttpResponseRedirect('/in/')),  
     path('in/', include('server.urls')),
+    path('management/', include('dev.urls')),
 ]
 
 

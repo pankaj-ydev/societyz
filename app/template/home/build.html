@@ -1,67 +1,93 @@
 {% extends 'base.html' %}
 {% block body %}
 
+<!-- ✅ AOS CSS -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
 <div class="container-fluid">
   <div class="row">
-
+    
     <!-- Sidebar -->
     <div class="col-auto px-0">
       {% include 'include/sidebar.html' %}
     </div>
-
     <!-- Main Content -->
-    <div class="col px-4 py-4">
+    <div class="col ps-1 pe-3 py-4 overflow-auto" data-aos="fade-up">
 
-      <h2 class="mb-4 fw-bold">Building Rooms Overview</h2>
+      <h2 class="mb-4 fw-bold mt-3" data-aos="fade-down">Building Rooms Overview</h2>
 
       <!-- Filter buttons -->
-      <div class="mb-4">
-        <button class="btn btn-outline-primary me-2 filter-btn active" data-filter="all">All</button>
-        <button class="btn btn-outline-success me-2 filter-btn" data-filter="rent">Rent</button>
-        <button class="btn btn-outline-danger me-2 filter-btn" data-filter="sold">Sold</button>
-        <button class="btn btn-outline-warning me-2 filter-btn" data-filter="buy">Buy</button>
+      <div class="mb-4 d-flex flex-wrap gap-2" data-aos="zoom-in">
+        <button class="btn btn-outline-primary filter-btn active" data-filter="all">All</button>
+        <button class="btn btn-outline-success filter-btn" data-filter="rent">Rent</button>
+        <button class="btn btn-outline-danger filter-btn" data-filter="sold">Sold</button>
+        <button class="btn btn-outline-warning filter-btn" data-filter="buy">Buy</button>
+        <button class="btn btn-outline-secondary filter-btn" data-filter="other">Other</button>
+        <button class="btn btn-outline-dark filter-btn" data-filter="off">Inactive</button>
       </div>
 
-      <div class="row g-4">
+      <div class="row g-4 mb-3">
 
         <!-- BUILDING A -->
-        <div class="col-md-4">
+        <div class="col-md-4" data-aos="fade-up">
           <h4 class="mb-3">Building A</h4>
           <div class="room-grid">
-            <a href="{% url 'server:status' %}" class="room-box btn btn-success filter-item" data-status="rent">A-101</a>
-            <a href="#" class="room-box btn btn-danger filter-item" data-status="sold">A-102</a>
-            <a href="#" class="room-box btn btn-warning filter-item" data-status="buy">A-103</a>
-            <a href="#" class="room-box btn btn-secondary filter-item" data-status="unknown">A-104</a>
-            <div class="room-box closed" data-status="closed">A-105<br><small>OFF</small></div>
-            <a href="#" class="room-box btn btn-success filter-item" data-status="rent">A-106</a>
-            <a href="#" class="room-box btn btn-danger filter-item" data-status="sold">A-107</a>
-            <a href="#" class="room-box btn btn-warning filter-item" data-status="buy">A-108</a>
-            <a href="#" class="room-box btn btn-secondary filter-item" data-status="unknown">A-109</a>
-            <div class="room-box closed" data-status="closed">A-110<br><small>OFF</small></div>
+            {% for r in rooms_a %}
+              {% if r.status == 'off' %}
+                <div class="room-box status-off" data-status="off" data-aos="zoom-in">
+                  {{ r.code }}<br><small>OFF</small>
+                </div>
+              {% else %}
+                <a href="{% url 'server:room_status' r.code %}" 
+                   class="room-box status-{{ r.status }} filter-item" 
+                   data-status="{{ r.status }}"
+                   data-aos="zoom-in">
+                  {{ r.code }}
+                </a>
+              {% endif %}
+            {% endfor %}
           </div>
         </div>
 
         <!-- BUILDING B -->
-        <div class="col-md-4">
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="150">
           <h4 class="mb-3">Building B</h4>
           <div class="room-grid">
-            <a href="#" class="room-box btn btn-success filter-item" data-status="rent">B-101</a>
-            <a href="#" class="room-box btn btn-danger filter-item" data-status="sold">B-102</a>
-            <a href="#" class="room-box btn btn-warning filter-item" data-status="buy">B-103</a>
-            <a href="#" class="room-box btn btn-secondary filter-item" data-status="unknown">B-104</a>
-            <div class="room-box closed" data-status="closed">B-105<br><small>OFF</small></div>
+            {% for r in rooms_b %}
+              {% if r.status == 'off' %}
+                <div class="room-box status-off" data-status="off" data-aos="zoom-in">
+                  {{ r.code }}<br><small>OFF</small>
+                </div>
+              {% else %}
+                <a href="{% url 'server:room_status' r.code %}" 
+                   class="room-box status-{{ r.status }} filter-item" 
+                   data-status="{{ r.status }}"
+                   data-aos="zoom-in">
+                  {{ r.code }}
+                </a>
+              {% endif %}
+            {% endfor %}
           </div>
         </div>
 
         <!-- BUILDING C -->
-        <div class="col-md-4">
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
           <h4 class="mb-3">Building C</h4>
           <div class="room-grid">
-            <a href="#" class="room-box btn btn-success filter-item" data-status="rent">C-101</a>
-            <a href="#" class="room-box btn btn-danger filter-item" data-status="sold">C-102</a>
-            <a href="#" class="room-box btn btn-warning filter-item" data-status="buy">C-103</a>
-            <a href="#" class="room-box btn btn-secondary filter-item" data-status="unknown">C-104</a>
-            <div class="room-box closed" data-status="closed">C-105<br><small>OFF</small></div>
+            {% for r in rooms_c %}
+              {% if r.status == 'off' %}
+                <div class="room-box status-off" data-status="off" data-aos="zoom-in">
+                  {{ r.code }}<br><small>OFF</small>
+                </div>
+              {% else %}
+                <a href="{% url 'server:room_status' r.code %}" 
+                   class="room-box status-{{ r.status }} filter-item" 
+                   data-status="{{ r.status }}"
+                   data-aos="zoom-in">
+                  {{ r.code }}
+                </a>
+              {% endif %}
+            {% endfor %}
           </div>
         </div>
 
@@ -71,43 +97,68 @@
 </div>
 
 <style>
+/* ✅ Prevent unwanted horizontal scroll */
+html, body {
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+/* ✅ Sidebar adjustment */
+.col-auto {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* ✅ Grid Layout - responsive */
 .room-grid {
   display: grid;
-  grid-template-columns: repeat(5, 60px);
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 12px;
 }
+
+/* ✅ Room Boxes */
 .room-box {
-  width: 60px;
-  height: 60px;
-  border-radius: 8px;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
   display: flex;
   justify-content: center;
   align-items: center;
-  cursor: pointer;
-  font-weight: 600;
   text-decoration: none;
-  transition: transform 0.2s ease-in-out;
-}
-.room-box.btn {
+  font-weight: 600;
+  font-size: .95rem;
+  transition: transform .2s ease-in-out, box-shadow .2s ease-in-out;
   color: #fff !important;
-}
-.room-box.closed {
-  background-color: #f8d7da;
-  color: #a00;
-  border: 2px solid #a00;
-  pointer-events: none;
-  flex-direction: column;
-  font-size: 0.8rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,.08);
 }
 .room-box:hover {
-  transform: scale(1.1);
+  transform: scale(1.08);
+  box-shadow: 0 6px 16px rgba(0,0,0,.12);
+}
+
+/* ✅ Status Colors */
+.status-rent   { background: #2eac6d; }
+.status-sold   { background: #dc3545; }
+.status-buy    { background: #f0ad4e; color:#212529 !important; }
+.status-other  { background: #6c757d; }
+.status-off {
+  background: #f1f3f5;
+  color: #7b7f83 !important;
+  border: 2px dashed #ced4da;
+  pointer-events: none;
+  flex-direction: column;
+  font-size: .8rem;
 }
 </style>
 
+<!-- ✅ JS -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+  // Filter system
   const filterButtons = document.querySelectorAll('.filter-btn');
-  const rooms = document.querySelectorAll('.filter-item, .closed');
+  const rooms = document.querySelectorAll('.room-box, .status-off');
 
   filterButtons.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -116,12 +167,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const filter = btn.dataset.filter;
 
       rooms.forEach(room => {
-        room.style.display =
-          filter === 'all' || room.dataset.status === filter
-            ? 'flex'
-            : 'none';
+        const status = room.dataset.status || 'off';
+        room.style.display = (filter === 'all' || status === filter) ? 'flex' : 'none';
       });
     });
+  });
+
+  // AOS init
+  AOS.init({
+    duration: 1200,
+    once: true
   });
 });
 </script>

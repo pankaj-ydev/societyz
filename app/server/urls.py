@@ -18,7 +18,7 @@ urlpatterns = [
     path('monthly-bill/', views.MonthlyBillUser_FunctionView, name='bill'),
     path('service-request/', views.ServiceRequestUser_FunctionView, name='service'),
     path('society/', views.BuildingManage_FunctionView, name='society_check'),
-    path('society/status/', views.BuildingDetail_FunctionView, name='status'),
+    path('society/status/<str:room_no>/', views.BuildingDetail_FunctionView, name='room_status'),
 
     path('message/', views.ErrorMessage, name='error'),
     path('email/', views.test_email),
