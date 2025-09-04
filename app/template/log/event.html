@@ -1,22 +1,29 @@
 {% extends 'base.html' %}
-
 {% load static %}
 
+{% block body %}
+<!-- AOS CSS -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
 <style>
-    .card-hover-effect {
+    body {
+        background-color: #f9fafb;
+    }
+.card-hover-effect {
     transition: all 0.2s ease-in-out;
 }
-
 .card-hover-effect:hover {
-    transform: scale(1.01); /* Slight scale */
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); /* Smooth shadow */
+    transform: scale(1.01);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+.date-box {
+    min-width: 70px;
 }
 </style>
 
-{% block body %}
 <div class="container-fluid">
     <div class="row">
-
+        
         <!-- Sidebar -->
         <div class="col-auto px-0">
             {% include 'include/sidebar.html' %}
@@ -24,48 +31,86 @@
 
         <!-- Main Content -->
         <div class="col py-4 ps-1 pe-5">
-            <h2 class="fw-bold mb-3">Society Events</h2>
-            <p class="text-muted mb-4">Manage and view all society events and activities</p>
+            <h2 class="fw-bold mb-3" data-aos="fade-right">Society Events</h2>
+            <p class="text-muted mb-4" data-aos="fade-right" data-aos-delay="100">
+                Manage and view all society events and activities
+            </p>
 
-            <!-- Buttons -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div>
-                    <button class="btn btn-dark me-2">All Events</button>
-                    <button class="btn btn-outline-secondary me-2">Upcoming</button>
-                    <button class="btn btn-outline-secondary">Past Events</button>
-                </div>
-                <div>
-                    <button class="btn btn-dark">+ Create Event</button>
-                </div>
+            <!-- Filter + Create Event -->
+            <div class="d-flex justify-content-between align-items-center mb-4" data-aos="fade-up">
+                <form method="POST" class="d-flex flex-wrap gap-2">
+                    {% csrf_token %}
+                    <button type="submit" name="filter_type" value="all"
+                        class="btn {% if active_filter == 'all' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+                        All Events
+                    </button>
+                    <button type="submit" name="filter_type" value="current"
+                        class="btn {% if active_filter == 'current' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+                        Upcoming
+                    </button>
+                    <button type="submit" name="filter_type" value="past"
+                        class="btn {% if active_filter == 'past' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+                        Past Events
+                    </button>
+                    <button type="submit" name="filter_type" value="future"
+                        class="btn {% if active_filter == 'future' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+                        Future
+                    </button>
+                </form>
+                <a href="" class="btn btn-dark">+ Create Event</a>
             </div>
 
-            <!-- Static Event Cards -->
-            <div class="card mb-3 card-hover-effect">
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-2 text-center bg-dark text-white rounded py-2 d-flex flex-column align-items-center justify-content-center ms-2">
-                            <h4 class="m-0 fw-bold">29</h4>
-                            <small>JUL</small>
-                        </div>
-                        <div class="col">
-                            <h5 class="fw-semibold">Annual Society Meeting</h5>
-                            <p class="text-muted mb-1">Discuss annual budget, maintenance issues, and upcoming projects for the society.</p>
-                            <div class="text-muted small d-flex align-items-center gap-3">
-                                <span><i class="fa fa-clock me-1"></i> 6:00 PM - 8:00 PM</span>
-                                <span><i class="fa fa-map-marker-alt me-1"></i> Community Hall</span>
+            <!-- Event Cards -->
+            {% if events %}
+                {% for event in events %}
+                <div class="card mb-3 card-hover-effect" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1 }}00">
+                    <div class="card-body">
+                        <div class="row">
+                            <!-- Date Box -->
+                            <div class="col-2 col-md-1 text-center bg-dark text-white rounded py-2 d-flex flex-column align-items-center justify-content-center ms-2 date-box">
+                                <h4 class="m-0 fw-bold">{{ event.date|date:"d" }}</h4>
+                                <small>{{ event.date|date:"M" }}</small>
                             </div>
-                        </div>
-                        <div class="col-auto d-flex align-items-start">
-                            <span class="badge bg-secondary mt-1">Mandatory</span>
+
+                            <!-- Event Details -->
+                            <div class="col">
+                                <h5 class="fw-semibold mb-1">{{ event.title }}</h5>
+                                <p class="text-muted small mb-2">{{ event.description|default:"No description available" }}</p>
+                                <div class="text-muted small d-flex flex-wrap align-items-center gap-3">
+                                    {% if event.start_time and event.end_time %}
+                                        <span><i class="fa fa-clock me-1"></i> {{ event.start_time }} - {{ event.end_time }}</span>
+                                    {% endif %}
+                                    {% if event.location %}
+                                        <span><i class="fa fa-map-marker-alt me-1"></i> {{ event.location }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Badge -->
+                            <div class="col-auto d-flex align-items-start">
+                                {% if event.is_mandatory %}
+                                    <span class="badge bg-secondary mt-1">Mandatory</span>
+                                {% else %}
+                                    <span class="badge bg-success mt-1">Optional</span>
+                                {% endif %}
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Add more static cards below if needed -->
-
+                {% endfor %}
+            {% else %}
+                <p class="text-muted" data-aos="fade-in">No events found for this filter.</p>
+            {% endif %}
         </div>
-
     </div>
 </div>
+
+<!-- AOS JS -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({
+    duration: 1200,
+    once: true,
+  });
+</script>
 {% endblock %}

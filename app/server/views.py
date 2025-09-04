@@ -1,8 +1,8 @@
 from django.shortcuts import render, redirect, HttpResponse, get_object_or_404
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login
-from server.models import SocietyProfile, Notification, Visitor, MaintenanceBill
-from server.management import signup
+from server.models import SocietyProfile, Notification, Visitor, MaintenanceBill, EventLog, UserBill, UserBillPayment
+from server.management import signup, build
 from django.contrib import messages
 from server.management.fun import get_user_access
 from datetime import datetime
@@ -10,6 +10,11 @@ from django.contrib.auth import logout
 from django.db.models import Q
 from server.models import RoomListing
 from django.utils.timezone import now
+from datetime import timedelta
+from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
+from datetime import date
+import calendar
 
 
 # Create your views here.
@@ -204,45 +209,112 @@ def VisitorUser_FunctionView(request):
     })
 
 def EventUser_FunctionView(request):
-    return render(request, 'log/event.html')
+    today = now().date()
+    two_weeks_later = today + timedelta(weeks=2)
+
+    if request.method == "POST":
+        filter_type = request.POST.get("filter_type", "all")
+        # Session me save karo
+        request.session["event_filter"] = filter_type
+        return redirect(request.path)  # clean redirect (no params)
+
+    # GET request ke liye session se filter uthao
+    filter_type = request.session.get("event_filter", "all")
+
+    # Events filter logic
+    if filter_type == "past":
+        events = EventLog.objects.filter(date__lt=today)
+    elif filter_type == "current":
+        events = EventLog.objects.filter(date__gte=today, date__lte=two_weeks_later)
+    elif filter_type == "future":
+        events = EventLog.objects.filter(date__gt=two_weeks_later)
+    else:  # all
+        events = EventLog.objects.all()
+
+    context = {
+        "events": events,
+        "active_filter": filter_type,
+    }
+    return render(request, 'log/event.html', context)
 
 def NotifyUser_FunctionView(request):
-
-    # get all the records for notifications
-    Notify = Notification.objects.all()
-    
+    Notify = reversed(Notification.objects.all())
     return render(request, 'log/notify.html', {
         "Notify" : Notify
     })
 
+@login_required
 def MonthlyBillUser_FunctionView(request):
-    
-    return render(request, 'log/monthly_bill.html')
+    user = request.user
+
+    # 1) Maintenance Bills (fixed charges, always show)
+    maintenance_bills = MaintenanceBill.objects.all().order_by("created_at")
+
+    # 2) User-specific bills grouped by month/year
+    raw_bills = (
+        UserBill.objects.filter(user=user)
+        .values("start_date__year", "start_date__month")
+        .annotate(total_amount=Sum("amount"))
+        .order_by("-start_date__year", "-start_date__month")
+    )
+
+    user_bills = []
+    for bill in raw_bills:
+        year = bill["start_date__year"]
+        month_num = bill["start_date__month"]
+        month_name = calendar.month_name[month_num]
+
+        # Get all bills for this month for breakdown in modal
+        detailed_bills = UserBill.objects.filter(
+            user=user,
+            start_date__year=year,
+            start_date__month=month_num
+        )
+
+        # Detect status (if all paid → paid, if any overdue → overdue, else pending)
+        if all(b.status == "paid" for b in detailed_bills):
+            status = "paid"
+        elif any(b.status == "overdue" for b in detailed_bills):
+            status = "overdue"
+        else:
+            status = "pending"
+
+        user_bills.append({
+            "month": month_name,
+            "year": year,
+            "total_amount": bill["total_amount"],
+            "status": status,
+            "details": detailed_bills,
+            "id": f"{year}{month_num}"  # unique id for modal
+        })
+
+    # 3) Totals
+    total_due = (
+        UserBill.objects.filter(user=user, status="pending")
+        .aggregate(total=Sum("amount"))["total"] or 0
+    )
+    paid_this_year = (
+        UserBillPayment.objects.filter(
+            bill__user=user, is_paid=True, year=date.today().year
+        ).aggregate(total=Sum("amount_paid"))["total"] or 0
+    )
+
+    context = {
+        "maintenance_bills": maintenance_bills,
+        "user_bills": user_bills,
+        "total_due": total_due,
+        "paid_this_year": paid_this_year,
+    }
+    return render(request, "log/monthly_bill.html", context)
 
 def ServiceRequestUser_FunctionView(request):
-    return render(request, 'log/service.html')
-
-def _build_grid(prefix: str, start: int, end: int):
-    """
-    Create a full grid for a building prefix (A/B/C).
-    If a room exists in DB -> use its status.
-    If missing -> treat as 'off' (inactive).
-    """
-    qs = RoomListing.objects.filter(room_no__startswith=f"{prefix}-").values("room_no", "status")
-    status_map = {row["room_no"]: row["status"] for row in qs}
-
-    grid = []
-    for num in range(start, end + 1):
-        room_code = f"{prefix}-{num}"
-        status = status_map.get(room_code, "off")  # default OFF if not present
-        grid.append({"code": room_code, "status": status})
-    return grid
+    return render(request, "log/service.html")
 
 def BuildingManage_FunctionView(request):
     context = {
-        "rooms_a": _build_grid("A", 101, 150),
-        "rooms_b": _build_grid("B", 201, 250),
-        "rooms_c": _build_grid("C", 301, 350),
+        "rooms_a": build._build_grid("A", 101, 150),
+        "rooms_b": build._build_grid("B", 201, 250),
+        "rooms_c": build._build_grid("C", 301, 350),
     }
     return render(request, "home/build.html", context)
 
@@ -255,7 +327,6 @@ def BuildingDetail_FunctionView(request, room_no):
         "last_updated": now().strftime("%b %d, %Y"),
     }
     return render(request, "home/details.html", context)
-
 
 def ErrorMessage(request):
     error = request.session.get('error', None)
@@ -274,6 +345,8 @@ def ErrorMessage(request):
     })
 
 
+# Email Verify Test
+# ------------------------------------------------------------------------------------------
 from django.core.mail import send_mail
 from django.conf import settings
 

@@ -1,10 +1,11 @@
+from django.utils.timezone import now
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
 from datetime import datetime, timedelta
 from django.utils.timesince import timesince
 from datetime import date
-
+from django.core.exceptions import ValidationError
 
 class SocietyProfile(models.Model):
 
@@ -284,10 +285,14 @@ class MaintenanceBill(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)  # auto set on creation
     updated_at = models.DateTimeField(auto_now=True)      # auto set on update
 
-    def save(self, *args, **kwargs):
-        # Agar 'some_days' hai toh last_date required
+    def clean(self):
+        # validation called by full_clean()
         if self.duration_type == 'some_days' and not self.last_date:
-            raise ValueError("Last date is required when duration type is 'Some Days'.")
+            raise ValidationError({'last_date': "Last date is required when duration type is 'Some Days'."})
+
+    def save(self, *args, **kwargs):
+        # call full_clean so admin/forms and programmatic saves validate consistently
+        self.full_clean()
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -295,7 +300,8 @@ class MaintenanceBill(models.Model):
 
     @property
     def year_created(self):
-        return self.created_at.strftime("%Y")
+        # return integer year (or str if you prefer)
+        return self.created_at.year
 
 
 class BillPayment(models.Model):
@@ -320,6 +326,7 @@ class UserBill(models.Model):
     ]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="bills_userBill")
+    title = models.CharField(max_length=500, default="Default Bills")
     amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)  
     start_date = models.DateField(default=date.today)  # ✅ Default current date, manual override allowed
     end_date = models.DateField(blank=True, null=True)
@@ -463,3 +470,33 @@ class RoomListing(models.Model):
 
 #     def __str__(self):
 #         return f"{self.user.username} -> {self.listing.room_no} ({self.request_type})"
+
+
+class EventLog(models.Model):
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True, null=True)
+    date = models.DateField() # "29 JUL"
+    start_time = models.TimeField() # "6:00 PM - 8:00 PM"
+    end_time = models.TimeField()
+    location = models.CharField(max_length=200, blank=True, null=True) # "Community Hall"
+    is_mandatory = models.BooleanField(default=False) # Mandatory / Optional
+
+    created_at = models.DateTimeField(auto_now_add=True)  # When added
+    updated_at = models.DateTimeField(auto_now=True)      # Last updated
+
+    class Meta:
+        ordering = ['date', 'start_time']
+
+    def __str__(self):
+        return f"{self.title} ({self.date})"
+    
+    def get_event_status(self):
+        today = now().date()
+        two_weeks_later = today + timedelta(weeks=2)
+
+        if self.date < today:
+            return "Past"
+        elif today <= self.date <= two_weeks_later:
+            return "Current"
+        else:
+            return "Future"

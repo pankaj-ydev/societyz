@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
     'server',
     'dev',
 ]
@@ -138,7 +139,7 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://37df2f57baf2.ngrok-free.app",  # apna current ngrok link daalo
+    "https://d2bd255ad091.ngrok-free.app",  # apna current ngrok link daalo
 ]
 
 
@@ -150,6 +151,3 @@ EMAIL_HOST_USER = 'sureshpolai6364@gmail.com'  # tumhara Gmail
 EMAIL_HOST_PASSWORD = 'ypfxylccvvnfjbpj'       # spaces hata ke
 DEFAULT_FROM_EMAIL = 'sureshpolai6364@gmail.com'
 
-
-# I am a Django Python Developer. So tell me, what are you doing right now and where are you from?
-# I am a Python Django developer, also a full-stack developer, but I love programming in Python the most. I am messaging you because I want to learn from your experience. If you ever need help with any project, I am always ready to contribute. Right now, I just want to gain more industry knowledge, so I thought learning through you would be the right approach. I have also developed large-scale projects in the past, and currently, I create projects for college students.

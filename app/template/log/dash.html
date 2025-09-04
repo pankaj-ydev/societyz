@@ -4,7 +4,11 @@
 
 
 <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-
+<style>
+    body {
+        background-color: #f9fafb;
+    }
+</style>
 
 <div class="container-fluid">
     <div class="row">
@@ -74,7 +78,7 @@
             <div class="card mb-4 border-0 shadow-sm rounded-3" data-aos="fade-up" data-aos-delay="100">
                 <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom">
                     <strong class="fs-5">Recent Notifications</strong>
-                    <a href="#" class="text-decoration-none small text-primary">View all</a>
+                    <a href="{% url 'server:notify' %}" class="text-decoration-none small text-primary">View all</a>
                 </div>
 
                 <div class="card-body">
@@ -115,7 +119,7 @@
             <div class="card border rounded-3" data-aos="fade-up" data-aos-delay="200">
                 <div class="card-header d-flex justify-content-between align-items-center bg-white">
                     <strong>Recent Visitor Logs</strong>
-                    <a href="#">View all</a>
+                    <a href="{% url 'server:visitor' %}">View all</a>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">

@@ -1,141 +1,144 @@
 {% extends 'base.html' %}
+{% load humanize %}
 {% block body %}
+
+<style>
+  body { background-color: #f9fafb; }
+  .bill-box { transition: 0.3s; border-radius: 15px; }
+  .bill-box:hover { transform: translateY(-5px); box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
+  .status-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+  }
+</style>
+
+<!-- AOS -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>AOS.init();</script>
 
 <div class="container-fluid">
   <div class="row">
 
-    <!-- Sidebar Column -->
+    <!-- Sidebar -->
     <div class="col-auto px-0">
       {% include 'include/sidebar.html' %}
     </div>
 
-    <!-- Main Content Column -->
+    <!-- Main -->
     <div class="col pe-5 mt-5">
 
-      <h3 class="mb-4">📄 Monthly Bills</h3>
+      <h3 class="mb-4" data-aos="fade-right">📄 Monthly Bills</h3>
 
       <!-- Payment Summary -->
       <div class="row mb-4">
-        <div class="col-md-3 mb-3">
-          <div class="card text-center p-3">
-            <h6>🏠 Maintenance</h6>
-            <p class="m-0">₹5,500/month</p>
+        {% for bill in maintenance_bills %}
+          <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-3" data-aos="zoom-in" data-aos-delay="{{ forloop.counter0 }}00">
+            <div class="card text-center p-3 shadow-sm h-100">
+              <h6>{{ bill.title }}</h6>
+              <p class="m-0 fw-bold">₹{{ bill.price|floatformat:0|intcomma }}/month</p>
+              <small class="text-muted">{{ bill.description }}</small>
+            </div>
           </div>
-        </div>
-        <div class="col-md-3 mb-3">
-          <div class="card text-center p-3">
-            <h6>🚗 Parking</h6>
-            <p class="m-0">₹1,200/month</p>
+        {% empty %}
+          <div class="col-12">
+            <div class="alert alert-info">No Maintenance Bills Defined</div>
           </div>
-        </div>
-        <div class="col-md-3 mb-3">
-          <div class="card text-center p-3">
-            <h6>🌊 Water</h6>
-            <p class="m-0">₹800/month</p>
-          </div>
-        </div>
-        <div class="col-md-3 mb-3">
-          <div class="card text-center p-3">
-            <h6>➕ Others</h6>
-            <p class="m-0">₹1,000/month</p>
-          </div>
-        </div>
+        {% endfor %}
       </div>
 
-      <!-- Total Due -->
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-          <strong>Total Due:</strong> ₹8,500
-        </div>
-        <div>
-          <strong>Paid This Year:</strong> ₹95,000
-        </div>
-        <button class="btn btn-dark btn-sm">⬇ Download</button>
+      <!-- Totals -->
+      <div class="d-flex justify-content-between align-items-center mb-4 px-2" data-aos="fade-up">
+        <div><strong>Total Due:</strong> ₹{{ total_due|floatformat:0|intcomma }}</div>
+        <div><strong>Paid This Year:</strong> ₹{{ paid_this_year|floatformat:0|intcomma }}</div>
       </div>
 
-      <!-- Bills Table -->
-      <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">Recent Bills</h5>
-          <div>
-            <button class="btn btn-outline-secondary btn-sm me-2">All</button>
-            <button class="btn btn-outline-secondary btn-sm me-2">Paid</button>
-            <button class="btn btn-outline-secondary btn-sm me-2">Pending</button>
-            <button class="btn btn-outline-secondary btn-sm">Overdue</button>
+      <!-- Monthly Bills -->
+      <div class="row">
+        {% for m in user_bills %}
+          <div class="col-12 col-md-6 col-lg-4 mb-4" data-aos="flip-left" data-aos-delay="{{ forloop.counter0 }}00">
+            <div class="card shadow-sm text-center p-4 bill-box h-100">
+
+              <h5 class="mb-2">{{ m.month }} {{ m.year }}</h5>
+              <h6 class="mb-3 text-muted">Total: ₹{{ m.total_amount|floatformat:0|intcomma }}</h6>
+
+              {% if m.status == "paid" %}
+                <span class="status-badge bg-success text-white">Paid</span><br>
+                <button class="btn btn-outline-primary btn-sm mt-2" data-bs-toggle="modal" data-bs-target="#billModal{{ m.id }}">View Receipt</button>
+              {% elif m.status == "pending" %}
+                <span class="status-badge bg-warning text-dark">Pending</span><br>
+                <button class="btn btn-primary btn-sm mt-2" data-bs-toggle="modal" data-bs-target="#billModal{{ m.id }}">Pay Now</button>
+              {% elif m.status == "overdue" %}
+                <span class="status-badge bg-danger text-white">Overdue</span><br>
+                <button class="btn btn-primary btn-sm mt-2" data-bs-toggle="modal" data-bs-target="#billModal{{ m.id }}">Pay Now</button>
+              {% endif %}
+            </div>
           </div>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-bordered mb-0">
-            <thead class="table-light">
-              <tr>
-                <th>Bill Period</th>
-                <th>Description</th>
-                <th>Amount</th>
-                <th>Due Date</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>January 2025</td>
-                <td>Monthly Maintenance + Parking</td>
-                <td>₹8,500</td>
-                <td>Jan 31, 2025</td>
-                <td><span class="badge bg-warning text-dark">Pending</span></td>
-                <td><button class="btn btn-sm btn-primary">Pay Now</button></td>
-              </tr>
-              <tr>
-                <td>December 2024</td>
-                <td>Monthly Maintenance + Water Bill</td>
-                <td>₹7,800</td>
-                <td>Dec 31, 2024</td>
-                <td><span class="badge bg-success">Paid</span></td>
-                <td><button class="btn btn-sm btn-primary">Receipt</button></td>
-              </tr>
-              <tr>
-                <td>November 2024</td>
-                <td>Monthly Maintenance + Festival Fund</td>
-                <td>₹9,200</td>
-                <td>Nov 30, 2024</td>
-                <td><span class="badge bg-success">Paid</span></td>
-                <td><button class="btn btn-sm btn-primary">Receipt</button></td>
-              </tr>
-              <tr>
-                <td>October 2024</td>
-                <td>Monthly Maintenance + Parking</td>
-                <td>₹8,500</td>
-                <td>Oct 31, 2024</td>
-                <td><span class="badge bg-success">Paid</span></td>
-                <td><button class="btn btn-sm btn-primary">Receipt</button></td>
-              </tr>
-              <tr>
-                <td>September 2024</td>
-                <td>Monthly Maintenance + Water Bill</td>
-                <td>₹7,600</td>
-                <td>Sep 30, 2024</td>
-                <td><span class="badge bg-success">Paid</span></td>
-                <td><button class="btn btn-sm btn-primary">Receipt</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <!-- Pagination -->
-        <div class="card-footer d-flex justify-content-between">
-          <span>Showing 5 of 12 bills</span>
-          <nav>
-            <ul class="pagination pagination-sm mb-0">
-              <li class="page-item disabled"><button class="page-link">Previous</button></li>
-              <li class="page-item active"><button class="page-link">1</button></li>
-              <li class="page-item"><button class="page-link">2</button></li>
-              <li class="page-item"><button class="page-link">Next</button></li>
-            </ul>
-          </nav>
-        </div>
+
+          <!-- Modal for month details -->
+          <div class="modal fade" id="billModal{{ m.id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title">{{ m.month }} {{ m.year }} – Bill Details</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                  <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Title</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for b in m.details %}
+                        <tr>
+                          <td>{{ b.title }}</td>
+                          <td>₹{{ b.amount|floatformat:0|intcomma }}</td>
+                          <td>
+                            {% if b.status == "paid" %}
+                              <span class="badge bg-success">Paid</span>
+                            {% elif b.status == "pending" %}
+                              <span class="badge bg-warning text-dark">Pending</span>
+                            {% elif b.status == "overdue" %}
+                              <span class="badge bg-danger">Overdue</span>
+                            {% else %}
+                              <span class="badge bg-secondary">Cancelled</span>
+                            {% endif %}
+                          </td>
+                        </tr>
+                      {% empty %}
+                        <tr>
+                          <td colspan="3" class="text-center">No bills found</td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+                <div class="modal-footer">
+                  {% if m.status != "paid" %}
+                    <button class="btn btn-primary">Confirm Payment</button>
+                  {% else %}
+                    <button class="btn btn-outline-primary">Download Receipt</button>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-12">
+            <div class="alert alert-info">No monthly bills available.</div>
+          </div>
+        {% endfor %}
       </div>
 
-    </div> <!-- end col main content -->
-  </div> <!-- end row -->
-</div> <!-- end container -->
+    </div>
+  </div>
+</div>
 
 {% endblock %}

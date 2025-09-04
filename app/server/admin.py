@@ -1,7 +1,7 @@
 from django.contrib import admin
 from .models import (
     SocietyProfile, ReferralHistory, AdminUserProfileRequest, Visitor,
-    Notification, MaintenanceBill, BillPayment, UserBill, UserBillPayment, RoomListing
+    Notification, MaintenanceBill, BillPayment, UserBill, UserBillPayment, RoomListing, EventLog
 )
 
 
@@ -84,34 +84,17 @@ class UserBillPaymentAdmin(admin.ModelAdmin):
 
 @admin.register(RoomListing)
 class RoomListingAdmin(admin.ModelAdmin):
-    list_display = (
-        "room_no",
-        "status",
-        "rent_price",
-        "sale_price",
-        "area_sqft",
-        "bedrooms",
-        "facing",
-        "society",        # ✅ show society name (from SocietyProfile.__str__)
-        "updated_at",
-    )
-    list_filter = (
-        "status",
-        "building",
-        "bedrooms",
-        "facing",
-        "society",
-        "available_from",
-        "created_at",
-    )
-    search_fields = (
-        "room_no",
-        "building",
-        "bedrooms",
-        "society__UserLink__username",   # ✅ SocietyProfile → UserLink → username
-        "society__Code",                 # ✅ SocietyProfile ka Code field
-        "description",
-    )
+    list_display = ("room_no", "status", "rent_price", "sale_price", "area_sqft", "bedrooms", "facing", "society", "updated_at",)
+    list_filter = ("status", "building", "bedrooms", "facing", "society", "available_from", "created_at",)
+    search_fields = ("room_no", "building", "bedrooms", "society__UserLink__username", "society__Code", "description",)
     readonly_fields = ("created_at", "updated_at")
     ordering = ("-created_at",)
     list_per_page = 25
+
+@admin.register(EventLog)
+class EventLogAdmin(admin.ModelAdmin):
+    list_display = ("title", "date", "start_time", "end_time", "location", "is_mandatory")
+    list_filter = ("is_mandatory", "date", "location")
+    search_fields = ("title", "description", "location")
+    ordering = ("-date", "start_time")
+    list_editable = ("is_mandatory",)
