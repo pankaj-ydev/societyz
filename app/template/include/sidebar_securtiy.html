@@ -1,0 +1,66 @@
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/home/sidebar.css' %}">
+
+<div class="container-fluid">
+  <div class="row">
+    <!-- Sidebar -->
+    <div id="sidebar" class="col-auto px-0 transition-sidebar">
+      <div class="d-flex flex-column flex-shrink-0 p-3 bg-white border-end" style="height: 100vh; position: sticky; top: 0;">
+        
+        <!-- Toggle -->
+        <div class="text-end mb-3">
+          <i id="sidebarToggle" class="bi bi-three-dots-vertical" style="cursor:pointer;"></i>
+        </div>
+
+        <!-- Profile -->
+        <div class="d-flex align-items-center mb-4 pb-3 border-bottom profile-section">
+          {% if UserProfileImg == None %}
+            <img src="https://i.pravatar.cc/48" class="rounded-circle me-2 profile-img" width="48" height="48" alt="User">
+          {% else %}
+            <img src="/media/{{ UserProfileImg }}" class="rounded-circle me-2 profile-img" width="48" height="48" alt="User">
+          {% endif %}
+          <div class="profile-info">
+            <div class="fw-bold">{{ Nameofuser }}</div>
+            <div class="text-muted small">{{ UserCatInSociety }} - {{ UserRoomNo }}</div>
+          </div>
+        </div>
+
+        <!-- Nav -->
+        <ul class="nav nav-pills flex-column mb-auto gap-1">
+
+        <li>
+          <a href="{% url 'management:generate_bills_page' %}" 
+            class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'generate_bills_page' %}active{% endif %}">
+            <i class="bi bi-receipt-cutoff me-2"></i> <span class="link-text">Bill Gen</span>
+          </a>
+        </li>
+
+        <li>
+          <a href="{% url 'management:listing_create' %}" 
+            class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'listing_create' %}active{% endif %}">
+            <i class="bi bi-door-open-fill me-2"></i> <span class="link-text">Room</span>
+          </a>
+        </li>
+
+        <li>
+          <a href="{% url 'management:fix_price' %}" 
+            class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'fix_price' %}active{% endif %}">
+            <i class="bi bi-cash-coin me-2"></i> <span class="link-text">Fix Price</span>
+          </a>
+        </li>
+
+        </ul>
+
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col p-4">
+      {% block body %}
+      {% endblock %}
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/home/sidebar.js' %}"></script>

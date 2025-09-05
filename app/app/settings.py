@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.humanize',
     'server',
     'dev',
+    'security',
 ]
 
 MIDDLEWARE = [

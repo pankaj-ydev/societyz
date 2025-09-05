@@ -264,14 +264,14 @@ def MonthlyBillUser_FunctionView(request):
         month_num = bill["start_date__month"]
         month_name = calendar.month_name[month_num]
 
-        # Get all bills for this month for breakdown in modal
+        # Get all bills for this month
         detailed_bills = UserBill.objects.filter(
             user=user,
             start_date__year=year,
             start_date__month=month_num
         )
 
-        # Detect status (if all paid → paid, if any overdue → overdue, else pending)
+        # Detect status
         if all(b.status == "paid" for b in detailed_bills):
             status = "paid"
         elif any(b.status == "overdue" for b in detailed_bills):
@@ -285,7 +285,7 @@ def MonthlyBillUser_FunctionView(request):
             "total_amount": bill["total_amount"],
             "status": status,
             "details": detailed_bills,
-            "id": f"{year}{month_num}"  # unique id for modal
+            "id": f"{year}{month_num}"
         })
 
     # 3) Totals
@@ -306,6 +306,7 @@ def MonthlyBillUser_FunctionView(request):
         "paid_this_year": paid_this_year,
     }
     return render(request, "log/monthly_bill.html", context)
+
 
 def ServiceRequestUser_FunctionView(request):
     return render(request, "log/service.html")

@@ -1,47 +1,74 @@
 {% extends 'base.html' %}
 
 {% block body %}
-<div class="container py-5">
 
-    <!-- ✅ Success / Error Notifications -->
-    {% if messages %}
-    <div class="mb-4">
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow rounded-3 px-4 py-3" role="alert" style="font-size: 15px;">
-                ✅ <strong>{{ message.tags|title }}:</strong> {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+<!-- AOS CSS -->
+<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+<style>
+    body {
+        background-color: #f9fafb;
+    }
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.35em 0.5em;
+    }
+    .form-label {
+        font-size: 14px;
+        color: #444;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- Sidebar -->
+        <div class="col-auto px-0">
+            {% include "include/sidebar_securtiy.html" %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="col pe-5 mt-5" data-aos="fade-up">
+
+            <!-- Heading -->
+            <h4 class="fw-bold mb-1">Add Room Listing</h4>
+            <p class="text-muted mb-4">Fill in details to create a new room listing</p>
+
+            <!-- ✅ Success / Error Notifications -->
+            {% if messages %}
+            <div class="mb-4" data-aos="zoom-in">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow rounded-3 px-4 py-3" role="alert" style="font-size: 15px;">
+                        ✅ <strong>{{ message.tags|title }}:</strong> {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
             </div>
-        {% endfor %}
-    </div>
-    {% endif %}
+            {% endif %}
 
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
-                
+            <!-- Card -->
+            <div class="card border-0 shadow-sm rounded-3 overflow-hidden mb-5" data-aos="fade-up">
+
                 <!-- Header -->
                 <div class="card-header text-center py-4" style="background: linear-gradient(135deg, #007bff, #00c6ff); box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
-                    <h3 class="mb-0 text-white fw-bold">
-                        🏠 Add Room Listing
-                    </h3>
-                    <p class="text-white-50 mb-0 small">Fill in details to create a new room listing</p>
+                    <h5 class="mb-0 text-white fw-bold">🏠 Add Room Listing</h5>
                 </div>
 
+                <!-- Form -->
                 <div class="card-body p-4" style="background: #fafafa;">
-
                     <form method="post">
                         {% csrf_token %}
 
                         <!-- Building + Room No -->
                         <div class="row mb-3">
-                            <div class="col-md-6">
+                            <div class="col-md-6" data-aos="fade-right">
                                 <label class="form-label fw-semibold">🏢 Building</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light">🏢</span>
                                     <input type="text" name="building" class="form-control" placeholder="Building A" required>
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-6" data-aos="fade-left">
                                 <label class="form-label fw-semibold">🔢 Room No</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light">#</span>
@@ -51,7 +78,7 @@
                         </div>
 
                         <!-- Status -->
-                        <div class="mb-3">
+                        <div class="mb-3" data-aos="zoom-in">
                             <label class="form-label fw-semibold">📌 Status</label>
                             <select name="status" class="form-select" required>
                                 <option value="rent">For Rent</option>
@@ -62,24 +89,25 @@
                             </select>
                         </div>
 
-                        <div class="mb-3">
+                        <!-- Preferred Tenant -->
+                        <div class="mb-3" data-aos="zoom-in" data-aos-delay="100">
                             <label class="form-label fw-semibold">📌 Preferred Tenant</label>
                             <div class="input-group">
-                                <span class="input-group-text bg-light">#</span>
+                                <span class="input-group-text bg-light">👤</span>
                                 <input type="text" name="preferred_tenant" class="form-control" placeholder="Family / Working professionals" required>
                             </div>
                         </div>
 
                         <!-- Pricing -->
                         <div class="row mb-3">
-                            <div class="col-md-6">
+                            <div class="col-md-6" data-aos="fade-right">
                                 <label class="form-label fw-semibold">💰 Rent Price</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light">₹</span>
                                     <input type="number" step="0.01" name="rent_price" class="form-control" placeholder="Ex: 12000">
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-6" data-aos="fade-left">
                                 <label class="form-label fw-semibold">🏷️ Sale Price</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light">₹</span>
@@ -90,23 +118,23 @@
 
                         <!-- Area + Bedrooms -->
                         <div class="row mb-3">
-                            <div class="col-md-6">
+                            <div class="col-md-6" data-aos="fade-right">
                                 <label class="form-label fw-semibold">📐 Area (sqft)</label>
                                 <input type="number" name="area_sqft" class="form-control" placeholder="Ex: 650">
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-6" data-aos="fade-left">
                                 <label class="form-label fw-semibold">🛏 Bedrooms</label>
                                 <input type="text" name="bedrooms" class="form-control" placeholder="Ex: 2 BHK">
                             </div>
                         </div>
 
-                        <!-- 📅 Available From + 🧭 Facing -->
+                        <!-- Available From + Facing -->
                         <div class="row mb-3">
-                            <div class="col-md-6">
+                            <div class="col-md-6" data-aos="fade-right">
                                 <label class="form-label fw-semibold">📅 Available From</label>
                                 <input type="date" name="available_from" class="form-control">
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-6" data-aos="fade-left">
                                 <label class="form-label fw-semibold">🧭 Facing</label>
                                 <select name="facing" class="form-select">
                                     <option value="">-- Select Facing --</option>
@@ -123,13 +151,13 @@
                         </div>
 
                         <!-- Description -->
-                        <div class="mb-3">
+                        <div class="mb-3" data-aos="zoom-in">
                             <label class="form-label fw-semibold">📝 Description</label>
                             <textarea name="description" rows="3" class="form-control" placeholder="Add some details..."></textarea>
                         </div>
 
                         <!-- Society Dropdown -->
-                        <div class="mb-4">
+                        <div class="mb-4" data-aos="zoom-in" data-aos-delay="200">
                             <label class="form-label fw-semibold">🏢 Society</label>
                             <select name="society" class="form-select" required>
                                 {% for s in societies %}
@@ -139,7 +167,7 @@
                         </div>
 
                         <!-- Submit -->
-                        <div class="d-grid">
+                        <div class="d-grid" data-aos="fade-up">
                             <button type="submit" class="btn btn-lg rounded-pill fw-semibold text-white shadow" 
                                     style="background: linear-gradient(135deg, #28a745, #6cc070); transition: all 0.3s;">
                                 🚀 Save Listing
@@ -149,7 +177,20 @@
                     </form>
                 </div>
             </div>
+
         </div>
     </div>
 </div>
+
+<!-- AOS JS -->
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+      AOS.init({
+          duration: 1200,
+          once: true
+      });
+  });
+</script>
+
 {% endblock %}

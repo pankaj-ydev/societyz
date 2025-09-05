@@ -8,14 +8,13 @@
   .bill-box:hover { transform: translateY(-5px); box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
   .status-badge {
     display: inline-block;
-    padding: 5px 12px;
+    padding: 6px 14px;
     border-radius: 20px;
     font-size: 0.85rem;
     margin-bottom: 10px;
   }
 </style>
 
-<!-- AOS -->
 <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script>AOS.init();</script>
@@ -28,18 +27,35 @@
       {% include 'include/sidebar.html' %}
     </div>
 
-    <!-- Main -->
+    <!-- Main Content -->
     <div class="col pe-5 mt-5">
 
-      <h3 class="mb-4" data-aos="fade-right">📄 Monthly Bills</h3>
+      <h3 class="mb-4 fw-bold" data-aos="fade-right">📄 Monthly Bills</h3>
 
-      <!-- Payment Summary -->
+      <!-- Totals -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-4" data-aos="zoom-in">
+          <div class="card p-3 shadow-sm text-center h-100 border-0">
+            <h6>Total Due</h6>
+            <h4 class="text-danger fw-bold">₹{{ total_due|floatformat:0|intcomma }}</h4>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4" data-aos="zoom-in">
+          <div class="card p-3 shadow-sm text-center h-100 border-0">
+            <h6>Paid This Year</h6>
+            <h4 class="text-success fw-bold">₹{{ paid_this_year|floatformat:0|intcomma }}</h4>
+          </div>
+        </div>
+      </div>
+
+      <!-- Maintenance Bills -->
+      <h5 class="mb-3" data-aos="fade-left">🏢 Maintenance Charges</h5>
       <div class="row mb-4">
         {% for bill in maintenance_bills %}
           <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-3" data-aos="zoom-in" data-aos-delay="{{ forloop.counter0 }}00">
-            <div class="card text-center p-3 shadow-sm h-100">
-              <h6>{{ bill.title }}</h6>
-              <p class="m-0 fw-bold">₹{{ bill.price|floatformat:0|intcomma }}/month</p>
+            <div class="card text-center p-3 shadow-sm h-100 border-0">
+              <h6 class="fw-bold">{{ bill.title }}</h6>
+              <p class="m-0 text-primary fw-bold">₹{{ bill.price|floatformat:0|intcomma }}/month</p>
               <small class="text-muted">{{ bill.description }}</small>
             </div>
           </div>
@@ -50,17 +66,12 @@
         {% endfor %}
       </div>
 
-      <!-- Totals -->
-      <div class="d-flex justify-content-between align-items-center mb-4 px-2" data-aos="fade-up">
-        <div><strong>Total Due:</strong> ₹{{ total_due|floatformat:0|intcomma }}</div>
-        <div><strong>Paid This Year:</strong> ₹{{ paid_this_year|floatformat:0|intcomma }}</div>
-      </div>
-
-      <!-- Monthly Bills -->
+      <!-- User Bills -->
+      <h5 class="mb-3" data-aos="fade-left">🧾 Generated Monthly Bills</h5>
       <div class="row">
         {% for m in user_bills %}
           <div class="col-12 col-md-6 col-lg-4 mb-4" data-aos="flip-left" data-aos-delay="{{ forloop.counter0 }}00">
-            <div class="card shadow-sm text-center p-4 bill-box h-100">
+            <div class="card shadow-sm text-center p-4 bill-box h-100 border-0">
 
               <h5 class="mb-2">{{ m.month }} {{ m.year }}</h5>
               <h6 class="mb-3 text-muted">Total: ₹{{ m.total_amount|floatformat:0|intcomma }}</h6>
@@ -82,7 +93,7 @@
           <div class="modal fade" id="billModal{{ m.id }}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered">
               <div class="modal-content">
-                <div class="modal-header">
+                <div class="modal-header bg-light">
                   <h5 class="modal-title">{{ m.month }} {{ m.year }} – Bill Details</h5>
                   <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
@@ -136,9 +147,7 @@
           </div>
         {% endfor %}
       </div>
-
     </div>
   </div>
 </div>
-
 {% endblock %}

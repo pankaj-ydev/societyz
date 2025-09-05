@@ -274,10 +274,18 @@ class MaintenanceBill(models.Model):
         ('some_days', 'Some Days'),
     ]
 
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('paid', 'Paid'),
+        ('overdue', 'Overdue'),
+        ('cancelled', 'Cancelled'),
+    ]
+
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="maintenance_bills")
     title = models.CharField(max_length=255, default="🏠 Maintenance")
     price = models.DecimalField(max_digits=10, decimal_places=2, default=5500.00)
     description = models.TextField(default="Monthly Society Maintenance Charge")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
 
     duration_type = models.CharField(max_length=20, choices=DURATION_CHOICES, default='lifetime')
     last_date = models.DateField(null=True, blank=True, help_text="Required if duration type is 'Some Days'")
@@ -305,17 +313,24 @@ class MaintenanceBill(models.Model):
 
 
 class BillPayment(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('paid', 'Paid'),
+        ('overdue', 'Overdue'),
+        ('cancelled', 'Cancelled'),
+    ]
+
     bill = models.ForeignKey(MaintenanceBill, on_delete=models.CASCADE, related_name="payments_maintenance")
     amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     payment_date = models.DateField(default=timezone.now)
-    payment_method = models.CharField(max_length=50, default="Cash")  # or UPI, Bank Transfer etc.
+    payment_method = models.CharField(max_length=50, default="Cash")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")  # ✅ नया field
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"Payment of ₹{self.amount_paid} for {self.bill} on {self.payment_date}"
-
+        return f"Payment of ₹{self.amount_paid} ({self.status}) for {self.bill} on {self.payment_date}"
 
 class UserBill(models.Model):
     STATUS_CHOICES = [

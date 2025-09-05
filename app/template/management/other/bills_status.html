@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block body %}
+
+<!-- AOS CSS -->
+<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+<style>
+    body {
+        background-color: #f9fafb;
+    }
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.35em 0.5em;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        
+        <!-- Sidebar -->
+        <div class="col-auto px-0">
+            {% include "include/sidebar_securtiy.html" %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="col pe-5 mt-5" data-aos="fade-up">
+            <h4 class="mb-1 fw-bold">Bill Generation Report</h4>
+            <p class="text-muted">Automatic bills and payment records generated on scheduled dates</p>
+
+            {% if error %}
+                <div class="alert alert-danger" data-aos="zoom-in">{{ error }}</div>
+            {% endif %}
+
+            <!-- Stats Cards -->
+            <div class="row mb-3">
+                <div class="col" data-aos="zoom-in">
+                    <div class="card text-center shadow-sm rounded-3">
+                        <div class="card-body">
+                            <div>Total UserBill Payments</div>
+                            <h5>{{ userbill_payments_created }}</h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col" data-aos="zoom-in" data-aos-delay="100">
+                    <div class="card text-center shadow-sm rounded-3">
+                        <div class="card-body">
+                            <div>Skipped UserBills</div>
+                            <h5 class="text-warning">{{ skipped_userbill }}</h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col" data-aos="zoom-in" data-aos-delay="200">
+                    <div class="card text-center shadow-sm rounded-3">
+                        <div class="card-body">
+                            <div>Expired UserBills</div>
+                            <h5 class="text-danger">{{ expired_userbill }}</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report Table -->
+            <div class="card shadow-sm rounded-3 mb-4" data-aos="fade-up">
+                <div class="card-header fw-bold">UserBill → UserBillPayment</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item text-success">
+                        <b>Payments Created:</b> {{ userbill_payments_created }}
+                    </li>
+                    <li class="list-group-item text-warning">
+                        <b>Skipped (Already Exists):</b> {{ skipped_userbill }}
+                    </li>
+                    <li class="list-group-item text-danger">
+                        <b>Expired Bills:</b> {{ expired_userbill }}
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card shadow-sm rounded-3" data-aos="fade-up">
+                <div class="card-header fw-bold">MaintenanceBill → BillPayment</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item text-success">
+                        <b>Payments Created:</b> {{ maintenance_payments_created }}
+                    </li>
+                    <li class="list-group-item text-warning">
+                        <b>Skipped (Already Exists):</b> {{ skipped_maintenance }}
+                    </li>
+                    <li class="list-group-item text-danger">
+                        <b>Expired Bills:</b> {{ expired_maintenance }}
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AOS JS -->
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+      AOS.init({
+          duration: 1300,
+          once: true
+      });
+  });
+</script>
+
+{% endblock %}
