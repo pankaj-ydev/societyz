@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, HttpResponse, get_object_or_404
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login
-from server.models import SocietyProfile, Notification, Visitor, MaintenanceBill, EventLog, UserBill, UserBillPayment
+from server.models import SocietyProfile, Notification, Visitor, MaintenanceBill, EventLog, UserBill, UserBillPayment, BillPayment
 from server.management import signup, build
 from django.contrib import messages
 from server.management.fun import get_user_access
@@ -129,7 +129,7 @@ def DashBoardUser_FunctionView(request):
     total_price = 0
 
     # Get the bill price
-    bill_details = MaintenanceBill.objects.all()
+    bill_details = BillPayment.objects.filter()
     if bill_details:
         total_price = sum([int(i.price) for i in bill_details])
 

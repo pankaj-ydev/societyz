@@ -36,60 +36,75 @@ def generate_monthly_bills_page(request):
         "expired_maintenance": 0,
     }
 
-    # ✅ Sirf 5th ko chale
-    if today.day != 5:
-        context["error"] = "Aaj 5 tareek nahi hai, bills generate nahi hue."
-        return render(request, "management/other/bills_status.html", context)
+    # 🔹 Get all resident users
+    resident_users = SocietyProfile.objects.filter(User_Category='resident')
 
     # 🔹 1) UserBill → UserBillPayment
-    for ubill in UserBill.objects.all():
-        # Agar end_date set hai aur expire ho gaya
-        if ubill.end_date and today > ubill.end_date:
-            context["expired_userbill"] += 1
-            continue
+    for resident in resident_users:
+        user = resident.UserLink
+        user_bills = UserBill.objects.filter(user=user)
 
-        # Check agar is month ka payment already bana hai
-        already_exists = UserBillPayment.objects.filter(
-            bill=ubill,
-            month=today.month,
-            year=today.year
-        ).exists()
+        for ubill in user_bills:
+            # Expired check
+            if ubill.end_date and today > ubill.end_date:
+                context["expired_userbill"] += 1
+                continue
 
-        if not already_exists:
-            UserBillPayment.objects.create(
+            # Check if this month payment exists
+            already_exists = UserBillPayment.objects.filter(
                 bill=ubill,
-                amount_paid=ubill.amount,   # ✅ UserBill ka amount use karo
-                payment_method="UPI",
-                is_paid=False,
-                payment_date=None
-            )
-            context["userbill_payments_created"] += 1
-        else:
-            context["skipped_userbill"] += 1
+                month=today.month,
+                year=today.year
+            ).exists()
+
+            if not already_exists:
+                UserBillPayment.objects.create(
+                    bill=ubill,
+                    month=today.month,
+                    year=today.year,
+                    amount_paid=ubill.amount,
+                    payment_method="UPI",
+                    is_paid=False,
+                    payment_date=None
+                )
+                context["userbill_payments_created"] += 1
+            else:
+                context["skipped_userbill"] += 1
 
     # 🔹 2) MaintenanceBill → BillPayment
-    for mbill in MaintenanceBill.objects.all():
-        if mbill.duration_type == "some_days" and mbill.last_date and today > mbill.last_date:
-            context["expired_maintenance"] += 1
-            continue
+    for resident in resident_users:
+        user = resident.UserLink
+        maint_bills = MaintenanceBill.objects.filter(user=user)
 
-        already_exists = BillPayment.objects.filter(
-            bill=mbill,
-            payment_date__year=today.year,
-            payment_date__month=today.month
-        ).exists()
+        for mbill in maint_bills:
+            # Expired check for some_days
+            if mbill.duration_type == "some_days" and mbill.last_date and today > mbill.last_date:
+                context["expired_maintenance"] += 1
+                continue
 
-        if not already_exists:
-            BillPayment.objects.create(
+            # Check if payment already exists for this resident & bill
+            already_exists = BillPayment.objects.filter(
                 bill=mbill,
-                amount_paid=mbill.price,   # ✅ MaintenanceBill ka price
-                payment_date=timezone.now().date(),
-                payment_method="UPI",
-                status="pending"
-            )
-            context["maintenance_payments_created"] += 1
-        else:
-            context["skipped_maintenance"] += 1
+                user_info=resident,
+                payment_date__month=today.month,
+                payment_date__year=today.year
+            ).exists()
+
+            if not already_exists:
+                BillPayment.objects.create(
+                    bill=mbill,
+                    user_info=resident,  # 🔹 Set SocietyProfile instance
+                    amount_paid=mbill.price,
+                    payment_date=timezone.now().date(),
+                    payment_method="UPI",
+                    status="pending"
+                )
+                context["maintenance_payments_created"] += 1
+            else:
+                context["skipped_maintenance"] += 1
+
+    # 🔹 No general error stop needed
+    # Function always runs and only creates missing payments
 
     return render(request, "management/other/bills_status.html", context)
 

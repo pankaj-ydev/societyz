@@ -321,6 +321,7 @@ class BillPayment(models.Model):
     ]
 
     bill = models.ForeignKey(MaintenanceBill, on_delete=models.CASCADE, related_name="payments_maintenance")
+    user_info = models.ForeignKey(SocietyProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name="user_info_payments_maintenance")
     amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     payment_date = models.DateField(default=timezone.now)
     payment_method = models.CharField(max_length=50, default="Cash")
