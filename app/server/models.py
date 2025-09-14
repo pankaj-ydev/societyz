@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from django.utils.timesince import timesince
 from datetime import date
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 class SocietyProfile(models.Model):
 
@@ -66,7 +67,6 @@ class SocietyProfile(models.Model):
     def __str__(self):
         return f"Mobile No : {self.UserLink.username}"
 
-
 class ReferralHistory(models.Model):
     referrer = models.ForeignKey(
         SocietyProfile,
@@ -83,7 +83,6 @@ class ReferralHistory(models.Model):
 
     def __str__(self):
         return f"{self.referrer} referred {self.referred_user}"
-
 
 class AdminUserProfileRequest(models.Model):
 
@@ -103,7 +102,6 @@ class AdminUserProfileRequest(models.Model):
     def save(self, *args, **kwargs):
         self.year = datetime.now().year  # ✅ Fixed
         super().save(*args, **kwargs)
-
 
 # Visitor More Inherit For Filter, after filter
 class VisitorQuerySet(models.QuerySet):
@@ -179,7 +177,6 @@ class Visitor(models.Model):
     def last_month(cls):
         thirty_days_ago = timezone.now() - timedelta(days=30)
         return cls.objects.filter(created_datetime__gte=thirty_days_ago)
-
 
 class Notification(models.Model):
     # Option types
@@ -267,7 +264,6 @@ class Notification(models.Model):
     def __str__(self):
         return f"{self.title} - {self.category_option}"
     
-
 class MaintenanceBill(models.Model):
     DURATION_CHOICES = [
         ('lifetime', 'Lifetime'),
@@ -310,7 +306,6 @@ class MaintenanceBill(models.Model):
     def year_created(self):
         # return integer year (or str if you prefer)
         return self.created_at.year
-
 
 class BillPayment(models.Model):
     STATUS_CHOICES = [
@@ -359,7 +354,6 @@ class UserBill(models.Model):
     def __str__(self):
         return f"{self.user.username} - {self.amount} ({self.status})"
 
-
 class UserBillPayment(models.Model):
     bill = models.ForeignKey(UserBill, on_delete=models.CASCADE, related_name="payments_userBill")
     month = models.PositiveSmallIntegerField(editable=False, default=date.today().month)  # 1=Jan, 2=Feb...
@@ -386,7 +380,6 @@ class UserBillPayment(models.Model):
     def __str__(self):
         status = "Paid" if self.is_paid else "Pending"
         return f"{self.bill.user.username} - {self.month}/{self.year} - {status}"
-
 
 class RoomListing(models.Model):
     STATUS_CHOICES = [
@@ -516,3 +509,36 @@ class EventLog(models.Model):
             return "Current"
         else:
             return "Future"
+
+
+class ServiceRequest(models.Model):
+
+    users = models.ForeignKey(SocietyProfile, on_delete=models.CASCADE, related_name="service_user")
+    service = models.ForeignKey(SocietyProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name="service_provider")
+    
+    # get service category
+    # ⚡️ E, 🔧 P, ❄️ A, 🎨 Plum, 🧹 Cl, 🔨 Car
+    setUserCategory = [
+        ('security', 'security'),
+        ('electrician', 'electrician'),
+        ('plumber', 'plumber'),
+        ('ac', 'ac'),
+        ('painter', 'painter'),
+        ('cleaning', 'cleaning'),
+        ('carpenter', 'carpenter'),
+    ]
+
+    category = models.CharField(max_length=20, choices=setUserCategory, default='security')
+    on_date = models.DateField(null=True, blank=True, help_text="Optional: Choose the date when you need the service")
+
+    setStatus = [
+        ("pending", "pending"),
+        ("cancel", "cancel"),
+        ("completed", "completed"),
+        ("progress", "progress")
+    ]
+    status = models.CharField(max_length=20, choices=setStatus, default="pending")
+    ServiceStar = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(0), MaxValueValidator(5)])
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)

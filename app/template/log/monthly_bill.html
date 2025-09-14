@@ -6,13 +6,7 @@
   body { background-color: #f9fafb; }
   .bill-box { transition: 0.3s; border-radius: 15px; }
   .bill-box:hover { transform: translateY(-5px); box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
-  .status-badge {
-    display: inline-block;
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    margin-bottom: 10px;
-  }
+  .status-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; margin-bottom: 10px; }
 </style>
 
 <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
@@ -78,7 +72,7 @@
 
               {% if m.status == "paid" %}
                 <span class="status-badge bg-success text-white">Paid</span><br>
-                <button class="btn btn-outline-primary btn-sm mt-2" data-bs-toggle="modal" data-bs-target="#billModal{{ m.id }}">View Receipt</button>
+                <button class="btn btn-primary btn-sm mt-2" data-bs-toggle="modal" data-bs-target="#billModal{{ m.id }}">View Now</button>
               {% elif m.status == "pending" %}
                 <span class="status-badge bg-warning text-dark">Pending</span><br>
                 <button class="btn btn-primary btn-sm mt-2" data-bs-toggle="modal" data-bs-target="#billModal{{ m.id }}">Pay Now</button>
@@ -104,6 +98,7 @@
                         <th>Title</th>
                         <th>Amount</th>
                         <th>Status</th>
+                        <th>Latest Payment</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -122,10 +117,17 @@
                               <span class="badge bg-secondary">Cancelled</span>
                             {% endif %}
                           </td>
+                          <td>
+                            {% if b.latest_payment_date %}
+                              {{ b.latest_payment_date|date:"d M Y" }}
+                            {% else %}
+                              -
+                            {% endif %}
+                          </td>
                         </tr>
                       {% empty %}
                         <tr>
-                          <td colspan="3" class="text-center">No bills found</td>
+                          <td colspan="4" class="text-center">No bills found</td>
                         </tr>
                       {% endfor %}
                     </tbody>
@@ -150,4 +152,5 @@
     </div>
   </div>
 </div>
+
 {% endblock %}

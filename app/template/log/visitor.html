@@ -105,10 +105,11 @@
                     <table class="table table-hover table-responsive mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th style="width:23%">Visiting Name</th>
-                                <th style="width:20%">Security</th>
-                                <th style="width:7%">Unit</th>
+                                <th style="width:20%">Visiting Name</th>
+                                <th style="width:15%">Security</th>
+                                <!-- <th style="width:7%">Unit</th> -->
                                 <th style="width:20%">Purpose</th>
+                                <th style="width:10%">Date</th> <!-- New Column -->
                                 <th style="width:10%">Entry Time</th>
                                 <th style="width:10%">Exit Time</th>
                                 <th style="width:8%">Status</th>
@@ -120,8 +121,9 @@
                                     <tr>
                                         <td><strong>{{ VD.visiting }}</strong></td>
                                         <td>{{ VD.adding_user }}</td>
-                                        <td>{{ VD.get_room_no }}</td>
+                                        <!-- <td>{{ VD.get_room_no }}</td> -->
                                         <td>{{ VD.purpose|truncatewords:3 }}</td>
+                                        <td>{{ VD.created_datetime|date:"M d, Y" }}</td> <!-- formatted date -->
                                         <td>{{ VD.get_entry_time }}</td>
                                         <td>{{ VD.get_exit_time }}</td>
                                         <td>
@@ -137,10 +139,12 @@
                                 {% endfor %}
                             {% else %}
                                 <tr>
-                                    <td colspan="7" class="text-center text-muted">No visitors found</td>
+                                    <td colspan="8" class="text-center text-muted">No visitors found</td>
                                 </tr>
                             {% endif %}
                         </tbody>
+
+
                     </table>
                 </div>
             </div>

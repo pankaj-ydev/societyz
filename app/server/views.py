@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, HttpResponse, get_object_or_404
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login
 from server.models import SocietyProfile, Notification, Visitor, MaintenanceBill, EventLog, UserBill, UserBillPayment, BillPayment
-from server.management import signup, build
+from server.management import signup, build, dash
 from django.contrib import messages
 from server.management.fun import get_user_access
 from datetime import datetime
@@ -12,7 +12,7 @@ from server.models import RoomListing
 from django.utils.timezone import now
 from datetime import timedelta
 from django.contrib.auth.decorators import login_required
-from django.db.models import Sum
+from django.db.models import Sum, F
 from datetime import date
 import calendar
 
@@ -115,37 +115,40 @@ def logout_confirm(request):
 def ContactUser_FunctionView(request):
     return render(request, 'home/contact.html')
 
+
+@login_required
 def DashBoardUser_FunctionView(request):
-    # List 3 Notifcation
-    latest_three = Notification.get_last_three()
-
-    # get user and filter in visitor
     ProfileData = get_user_access(UData=request.user)
-    userName = ProfileData.UserLink.get_full_name
-    Visitor_data = Visitor.objects.filter(visitor_name__Room_no__iexact=ProfileData.Room_no.title().strip(), visitor_name=ProfileData)
+    userName = ProfileData.UserLink.get_full_name()
 
-    # count total visitor today
+    # Visitors
+    Visitor_data = Visitor.objects.filter(
+        visitor_name__Room_no__iexact=ProfileData.Room_no.title().strip(),
+        visitor_name=ProfileData
+    )
     visitor_today = sum(Visitor_data.today())
-    total_price = 0
 
-    # Get the bill price
-    bill_details = BillPayment.objects.filter()
-    if bill_details:
-        total_price = sum([int(i.price) for i in bill_details])
+    # # Get pending totals
+    # pending_totals = dash.get_pending_total_for_user(request.user)
 
-    # next month finding
-    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    current_month_index = datetime.now().month - 1  # 0-based index
-    next_month = months[(current_month_index + 1) % 12]
-    
+    # # Next month
+    # today = now().date()
+    # months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    #           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    # next_month = months[today.month % 12]
+
+    user = request.user
+    total_due = (BillPayment.objects.filter(bill__user=user, status="pending").aggregate(total=Sum("amount_paid"))["total"] or 0)
+    not_paid = (UserBillPayment.objects.filter(bill__user=user, is_paid=False).aggregate(total=Sum("amount_paid"))["total"] or 0)
+
     return render(request, 'log/dash.html', {
-        "latest_three" : latest_three,
-        "Visitor_data" : Visitor_data,
-        "userName" : userName,
-        "visitor_today" : visitor_today,
-        "total_price" : total_price,
-        "next_month" : next_month
+        "latest_three": Notification.get_last_three(),
+        "Visitor_data": Visitor_data,
+        "userName": userName,
+        "visitor_today": visitor_today,
+        "total_pending": total_due + not_paid,
     })
+
 
 def VisitorUser_FunctionView(request):
     # User profile data
@@ -247,10 +250,10 @@ def NotifyUser_FunctionView(request):
 def MonthlyBillUser_FunctionView(request):
     user = request.user
 
-    # 1) Maintenance Bills (fixed charges, always show)
+    # Maintenance Bills
     maintenance_bills = MaintenanceBill.objects.all().order_by("created_at")
 
-    # 2) User-specific bills grouped by month/year
+    # User-specific bills grouped by month/year
     raw_bills = (
         UserBill.objects.filter(user=user)
         .values("start_date__year", "start_date__month")
@@ -259,52 +262,56 @@ def MonthlyBillUser_FunctionView(request):
     )
 
     user_bills = []
-    for bill in raw_bills:
-        year = bill["start_date__year"]
-        month_num = bill["start_date__month"]
+
+    for bill_group in raw_bills:
+        year = bill_group["start_date__year"]
+        month_num = bill_group["start_date__month"]
         month_name = calendar.month_name[month_num]
 
-        # Get all bills for this month
-        detailed_bills = UserBill.objects.filter(
-            user=user,
-            start_date__year=year,
-            start_date__month=month_num
-        )
+        detailed_bills = UserBill.objects.filter(user=user, start_date__year=year, start_date__month=month_num)
 
-        # Detect status
-        if all(b.status == "paid" for b in detailed_bills):
-            status = "paid"
-        elif any(b.status == "overdue" for b in detailed_bills):
-            status = "overdue"
-        else:
-            status = "pending"
+        # Default month status
+        month_status = "paid"
+        for dbill in detailed_bills:
+            payments = dbill.payments_userBill.all()
+            latest_payment = payments.order_by("-updated_at").first()
+            dbill.latest_payment_date = latest_payment.updated_at if latest_payment else None
+
+            # Determine individual bill status
+            if not payments.exists():
+                if dbill.status.lower() == "overdue":
+                    month_status = "overdue"
+                else:
+                    month_status = "pending"
+            elif payments.filter(is_paid=False).exists():
+                month_status = "pending"
 
         user_bills.append({
             "month": month_name,
             "year": year,
-            "total_amount": bill["total_amount"],
-            "status": status,
+            "total_amount": bill_group["total_amount"],
+            "status": month_status,
             "details": detailed_bills,
             "id": f"{year}{month_num}"
         })
 
-    # 3) Totals
-    total_due = (
-        UserBill.objects.filter(user=user, status="pending")
-        .aggregate(total=Sum("amount"))["total"] or 0
-    )
-    paid_this_year = (
-        UserBillPayment.objects.filter(
-            bill__user=user, is_paid=True, year=date.today().year
-        ).aggregate(total=Sum("amount_paid"))["total"] or 0
-    )
+    # Totals
+    total_due = UserBillPayment.objects.filter(bill__user=user, is_paid=False).aggregate(total=Sum("amount_paid"))["total"] or 0
+    not_paid = BillPayment.objects.filter(bill__user=user, status="pending").aggregate(total=Sum("amount_paid"))["total"] or 0
+    paid_this_year = UserBillPayment.objects.filter(bill__user=user, is_paid=True).aggregate(total=Sum("amount_paid"))["total"] or 0
+
+    print("Debug 1")
+    for i in user_bills:
+        for j in i['details']:
+            print(j.status)
 
     context = {
         "maintenance_bills": maintenance_bills,
         "user_bills": user_bills,
-        "total_due": total_due,
+        "total_due": total_due + not_paid,
         "paid_this_year": paid_this_year,
     }
+
     return render(request, "log/monthly_bill.html", context)
 
 

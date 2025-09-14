@@ -73,14 +73,22 @@ class UserBillAdmin(admin.ModelAdmin):
     search_fields = ('user__username',)
     readonly_fields = ('created_datetime', 'updated_datetime', 'year')
 
-
 @admin.register(UserBillPayment)
 class UserBillPaymentAdmin(admin.ModelAdmin):
-    list_display = ('bill', 'month', 'year', 'amount_paid', 'is_paid', 'payment_method')
-    list_filter = ('is_paid', 'payment_method', 'month', 'year')
-    search_fields = ('bill__user__username',)
-    readonly_fields = ('month', 'year', 'created_at', 'updated_at')
+    # Agar bill_title UserBillPayment me directly nahi hai, method bana ke call karte hain
+    list_display = ('bill_title', 'month', 'amount_paid', 'is_paid', 'payment_method')
+    list_filter = ('is_paid', 'payment_method', 'month', 'amount_paid')  # Filter sidebar
+    search_fields = ('bill__user__username', 'bill__title')  # Search by user & bill title
+    readonly_fields = ('month', 'created_at', 'updated_at')
+    # list_per_page = 20  # Pagination: 20 records per page
 
+    # Method to show bill title
+    def bill_title(self, obj):
+        return obj.bill.title  # assuming ForeignKey 'bill' has 'title' field
+    bill_title.short_description = 'Bill Title'
+
+    # Optional: Add ordering by amount_paid or month
+    ordering = ('-month',)  # latest month first
 
 @admin.register(RoomListing)
 class RoomListingAdmin(admin.ModelAdmin):
