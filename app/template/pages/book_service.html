@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block body %}
+
+<style>
+  body { background-color: #f9fafb; }
+
+  /* Premium Button Styling */
+  .btn-premium {
+    padding: 0.55rem 1.4rem;
+    font-size: 0.95rem;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease-in-out;
+  }
+
+  .btn-premium-primary {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    border: none;
+  }
+
+  .btn-premium-primary:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+  }
+
+  .btn-premium-secondary {
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+  }
+
+  .btn-premium-secondary:hover {
+    background: #e5e7eb;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(107, 114, 128, 0.2);
+  }
+</style>
+
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+<div class="container-fluid">
+  <div class="row">
+
+    <!-- Sidebar -->
+    <div class="col-auto px-0">
+      {% include 'include/sidebar.html' %}
+    </div>
+
+    <!-- Main Content -->
+    <div class="col pe-5 mt-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+          <div class="card shadow-lg rounded-4" data-aos="fade-up">
+            <div class="card-body p-5">
+
+              <h2 class="fw-bold mb-4 text-center" data-aos="fade-down">📋 Book Service Request</h2>
+              <p class="text-muted text-center mb-4" data-aos="fade-down" data-aos-delay="100">
+                Fill in the details below to request <strong>{{ category|title }}</strong> service.
+              </p>
+
+              <form method="post" data-aos="zoom-in" novalidate>
+                {% csrf_token %}
+
+                <!-- Category (readonly) -->
+                <div class="mb-3">
+                  <label class="form-label">Service Category</label>
+                  <input type="text" class="form-control" value="{{ category|title }}" readonly>
+                  <input type="hidden" name="category" value="{{ category }}">
+                </div>
+
+                <!-- Date -->
+                <div class="mb-3">
+                  <label for="on_date" class="form-label">Preferred Date</label>
+                  <input type="date" id="on_date" name="on_date" class="form-control">
+                  <div class="form-text">Optional: Choose the date when you need the service</div>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-3">
+                  <label for="description" class="form-label">Description</label>
+                  <textarea id="description" name="description" rows="4" class="form-control" placeholder="Describe your issue or service request..."></textarea>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-between mt-4">
+                  <!-- Back Button -->
+                  <a href="{% url 'server:service' %}" class="btn btn-premium btn-premium-secondary">⬅ Back</a>
+                  
+                  <!-- Submit Button -->
+                  <button type="submit" class="btn btn-premium btn-premium-primary">Submit Request</button>
+                </div>
+
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init();
+</script>
+
+{% endblock %}

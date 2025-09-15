@@ -10,13 +10,14 @@ urlpatterns = [
     path('management-signup/', views.SignupManagement_Function),
     path("logout/", views.logout_confirm, name="logout"),
     path('contact/', views.ContactUser_FunctionView, name='contact'),
+    path("request-service/", views.request_service, name="request_service"),
 
     path('dash/', views.DashBoardUser_FunctionView, name='dash'),
     path('visitor/', views.VisitorUser_FunctionView, name='visitor'),
     path('event/', views.EventUser_FunctionView, name='event'),
     path('notification/', views.NotifyUser_FunctionView, name='notify'),
     path('monthly-bill/', views.MonthlyBillUser_FunctionView, name='bill'),
-    path('service-request/', views.ServiceRequestUser_FunctionView, name='service'),
+    path('service-page/', views.ServiceRequestUser_FunctionView, name='service'),
     path('society/', views.BuildingManage_FunctionView, name='society_check'),
     path('society/status/<str:room_no>/', views.BuildingDetail_FunctionView, name='room_status'),
 

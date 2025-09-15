@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, HttpResponse, get_object_or_404
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login
-from server.models import SocietyProfile, Notification, Visitor, MaintenanceBill, EventLog, UserBill, UserBillPayment, BillPayment
+from server.models import SocietyProfile, Notification, Visitor, MaintenanceBill, EventLog, UserBill, UserBillPayment, BillPayment, ServiceRequest
 from server.management import signup, build, dash
 from django.contrib import messages
 from server.management.fun import get_user_access
@@ -15,6 +15,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Sum, F
 from datetime import date
 import calendar
+from django.utils import timezone
 
 
 # Create your views here.
@@ -149,7 +150,7 @@ def DashBoardUser_FunctionView(request):
         "total_pending": total_due + not_paid,
     })
 
-
+@login_required
 def VisitorUser_FunctionView(request):
     # User profile data
     ProfileData = get_user_access(UData=request.user)
@@ -211,6 +212,7 @@ def VisitorUser_FunctionView(request):
         "search": search_query,
     })
 
+@login_required
 def EventUser_FunctionView(request):
     today = now().date()
     two_weeks_later = today + timedelta(weeks=2)
@@ -240,6 +242,7 @@ def EventUser_FunctionView(request):
     }
     return render(request, 'log/event.html', context)
 
+@login_required
 def NotifyUser_FunctionView(request):
     Notify = reversed(Notification.objects.all())
     return render(request, 'log/notify.html', {
@@ -253,7 +256,7 @@ def MonthlyBillUser_FunctionView(request):
     # Maintenance Bills
     maintenance_bills = MaintenanceBill.objects.all().order_by("created_at")
 
-    # User-specific bills grouped by month/year
+    # ✅ Group by month/year from UserBill (base bill table)
     raw_bills = (
         UserBill.objects.filter(user=user)
         .values("start_date__year", "start_date__month")
@@ -268,42 +271,51 @@ def MonthlyBillUser_FunctionView(request):
         month_num = bill_group["start_date__month"]
         month_name = calendar.month_name[month_num]
 
-        detailed_bills = UserBill.objects.filter(user=user, start_date__year=year, start_date__month=month_num)
+        # ✅ Get UserBillPayment for this month/year
+        detailed_bills = (
+            UserBillPayment.objects.filter(bill__user=user, year=year, month=month_num)
+            .select_related("bill")
+        )
 
         # Default month status
         month_status = "paid"
+
         for dbill in detailed_bills:
-            payments = dbill.payments_userBill.all()
-            latest_payment = payments.order_by("-updated_at").first()
+            latest_payment = (
+                UserBillPayment.objects.filter(bill=dbill.bill, year=year, month=month_num)
+                .order_by("-updated_at")
+                .first()
+            )
             dbill.latest_payment_date = latest_payment.updated_at if latest_payment else None
 
-            # Determine individual bill status
-            if not payments.exists():
-                if dbill.status.lower() == "overdue":
+            if not dbill.is_paid:
+                if dbill.bill.status.lower() == "overdue":
                     month_status = "overdue"
                 else:
                     month_status = "pending"
-            elif payments.filter(is_paid=False).exists():
-                month_status = "pending"
 
         user_bills.append({
             "month": month_name,
             "year": year,
-            "total_amount": bill_group["total_amount"],
+            "total_amount": bill_group["total_amount"] or 0,
             "status": month_status,
             "details": detailed_bills,
             "id": f"{year}{month_num}"
         })
 
     # Totals
-    total_due = UserBillPayment.objects.filter(bill__user=user, is_paid=False).aggregate(total=Sum("amount_paid"))["total"] or 0
-    not_paid = BillPayment.objects.filter(bill__user=user, status="pending").aggregate(total=Sum("amount_paid"))["total"] or 0
-    paid_this_year = UserBillPayment.objects.filter(bill__user=user, is_paid=True).aggregate(total=Sum("amount_paid"))["total"] or 0
-
-    print("Debug 1")
-    for i in user_bills:
-        for j in i['details']:
-            print(j.status)
+    total_due = (
+        UserBillPayment.objects.filter(bill__user=user, is_paid=False)
+        .aggregate(total=Sum("amount_paid"))["total"] or 0
+    )
+    not_paid = (
+        BillPayment.objects.filter(bill__user=user, status="pending")
+        .aggregate(total=Sum("amount_paid"))["total"] or 0
+    )
+    paid_this_year = (
+        UserBillPayment.objects.filter(bill__user=user, is_paid=True, year=date.today().year)
+        .aggregate(total=Sum("amount_paid"))["total"] or 0
+    )
 
     context = {
         "maintenance_bills": maintenance_bills,
@@ -314,10 +326,73 @@ def MonthlyBillUser_FunctionView(request):
 
     return render(request, "log/monthly_bill.html", context)
 
-
+@login_required
 def ServiceRequestUser_FunctionView(request):
-    return render(request, "log/service.html")
+    # --- Agar POST request aayi hai (user ne koi service select kiya hai) ---
+    if request.method == "POST":
+        service_type = request.POST.get("service_type")
+        if service_type:
+            # session me save kar dete hain
+            request.session["selected_service"] = service_type
+            return redirect("server:request_service") 
 
+    # --- Service Requests (latest first) ---
+    service_requests = ServiceRequest.objects.all().order_by("-created_at")
+
+    # --- Stats count ---
+    stats = {
+        "pending": ServiceRequest.objects.filter(status="pending").count(),
+        "progress": ServiceRequest.objects.filter(status="progress").count(),
+        "completed": ServiceRequest.objects.filter(status="completed").count(),
+    }
+
+    # --- Available services list (template loop ke liye) ---
+    services = [
+        {"key": "electrician", "label": "Electrician", "icon": "⚡️"},
+        {"key": "plumber", "label": "Plumber", "icon": "🔧"},
+        {"key": "ac", "label": "AC Repair", "icon": "❄️"},
+        {"key": "painter", "label": "Painter", "icon": "🎨"},
+        {"key": "cleaning", "label": "Cleaning", "icon": "🧹"},
+        {"key": "carpenter", "label": "Carpenter", "icon": "🔨"},
+    ]
+
+    context = {
+        "service_requests": service_requests,
+        "stats": stats,
+        "services": services,
+    }
+    return render(request, "log/service.html", context)
+
+@login_required
+def request_service(request):
+    category = request.session.get("selected_service", None)
+
+    if request.method == "POST" and category:
+        try:
+            user_profile = SocietyProfile.objects.get(UserLink=request.user)
+        except SocietyProfile.DoesNotExist:
+            messages.error(request, "User profile not found.")
+            return redirect("server:service")
+
+        # date nikalna
+        date_str = request.POST.get("on_date")
+        if date_str:
+            on_date = datetime.strptime(date_str, "%Y-%m-%d").date()  # form se aa rahi YYYY-MM-DD
+        else:
+            on_date = timezone.now().date()  # current date
+
+        service_request = ServiceRequest.objects.create(
+            users=user_profile,
+            category=request.POST.get("category"),
+            on_date=on_date,
+            description=request.POST.get("description"),
+            status="pending",
+        )
+        return redirect("server:service")
+
+    return render(request, "pages/book_service.html", {"category": category})
+
+@login_required
 def BuildingManage_FunctionView(request):
     context = {
         "rooms_a": build._build_grid("A", 101, 150),
@@ -326,6 +401,7 @@ def BuildingManage_FunctionView(request):
     }
     return render(request, "home/build.html", context)
 
+@login_required
 def BuildingDetail_FunctionView(request, room_no):
     # ab room_no ke basis pe fetch hoga
     room = get_object_or_404(RoomListing, room_no=room_no)

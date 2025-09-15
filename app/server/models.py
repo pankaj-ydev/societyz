@@ -539,6 +539,7 @@ class ServiceRequest(models.Model):
     ]
     status = models.CharField(max_length=20, choices=setStatus, default="pending")
     ServiceStar = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(0), MaxValueValidator(5)])
+    description = models.TextField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

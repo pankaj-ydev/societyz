@@ -2,11 +2,22 @@
 {% load custom_filters %}
 {% block body %}
 
-
+<!-- AOS CSS -->
 <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
 <style>
     body {
         background-color: #f9fafb;
+    }
+    .main-content .card {
+        transition: none !important;
+        box-shadow: none !important;
+        background-color: #fff;
+    }
+    .main-content .card:hover {
+        box-shadow: none !important;
+        transform: none !important;
+        background-color: #fff !important;
     }
 </style>
 
@@ -21,17 +32,29 @@
         <!-- Main Content Column -->
         <div class="col pe-5 mb-5 main-content">
             
-            <!-- Welcome Section -->
-            <h2 class="mb-2 mt-5 fw-bold display-6" data-aos="fade-down" data-aos-delay="50"style="letter-spacing: 0.5px; font-weight: 800;">
+            <!-- 👋 Welcome Section -->
+            <h2 class="mb-2 mt-5 fw-bold display-6"
+                data-aos="fade-down"
+                data-aos-delay="100"
+                data-aos-duration="1200"
+                style="letter-spacing: 0.5px; font-weight: 800;">
                 Welcome back, {{ userName }}! 👋
             </h2>
 
-            <p class="text-muted" data-aos="fade-down" data-aos-delay="150">Here's what's happening in your society today.</p>
+            <p class="text-muted"
+               data-aos="fade-up"
+               data-aos-delay="200"
+               data-aos-duration="1000">
+               Here's what's happening in your society today.
+            </p>
 
             <!-- 📊 Stats Row -->
             <div class="row g-4 mb-4">
                 <!-- Visitors Today -->
-                <div class="col-md-4" data-aos="zoom-in-up" data-aos-delay="100">
+                <div class="col-md-4"
+                     data-aos="flip-up"
+                     data-aos-delay="100"
+                     data-aos-duration="1000">
                     <div class="card border rounded-3 h-100">
                         <div class="card-body d-flex flex-column align-items-start">
                             <div class="d-flex align-items-center justify-content-between w-100">
@@ -45,7 +68,10 @@
                 </div>
 
                 <!-- Pending Requests -->
-                <div class="col-md-4" data-aos="zoom-in-up" data-aos-delay="250">
+                <div class="col-md-4"
+                     data-aos="flip-up"
+                     data-aos-delay="200"
+                     data-aos-duration="1000">
                     <div class="card border rounded-3 h-100">
                         <div class="card-body d-flex flex-column align-items-start">
                             <div class="d-flex align-items-center justify-content-between w-100">
@@ -59,7 +85,10 @@
                 </div>
 
                 <!-- Monthly Bills -->
-                <div class="col-md-4" data-aos="zoom-in-up" data-aos-delay="400">
+                <div class="col-md-4"
+                     data-aos="flip-up"
+                     data-aos-delay="300"
+                     data-aos-duration="1000">
                     <div class="card border rounded-3 h-100">
                         <div class="card-body d-flex flex-column align-items-start">
                             <div class="d-flex align-items-center justify-content-between w-100">
@@ -75,7 +104,10 @@
 
             <!-- 🔔 Notifications -->
             {% if latest_three %}
-            <div class="card mb-4 border-0 shadow-sm rounded-3" data-aos="fade-up" data-aos-delay="100">
+            <div class="card mb-4 border-0 shadow-sm rounded-3"
+                 data-aos="fade-up"
+                 data-aos-delay="200"
+                 data-aos-duration="1000">
                 <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom">
                     <strong class="fs-5">Recent Notifications</strong>
                     <a href="{% url 'server:notify' %}" class="text-decoration-none small text-primary">View all</a>
@@ -85,11 +117,12 @@
                     {% for LT in latest_three %}
                         <div class="d-flex mb-4"
                             {% if forloop.counter0|divisibleby:2 %}
-                                data-aos="zoom-in-left"
+                                data-aos="fade-right"
                             {% else %}
-                                data-aos="zoom-in-right"
+                                data-aos="fade-left"
                             {% endif %}
-                            data-aos-delay="{{ forloop.counter0|add:1|mul:250 }}"
+                            data-aos-delay="{{ forloop.counter0|add:1|mul:150 }}"
+                            data-aos-duration="800"
                         >
                             <!-- Icon Circle -->
                             <div class="flex-shrink-0 me-3">
@@ -113,10 +146,11 @@
             </div>
             {% endif %}
 
-
-
             <!-- 🚪 Visitor Logs -->
-            <div class="card border rounded-3" data-aos="fade-up" data-aos-delay="200">
+            <div class="card border rounded-3"
+                 data-aos="fade-up"
+                 data-aos-delay="250"
+                 data-aos-duration="1200">
                 <div class="card-header d-flex justify-content-between align-items-center bg-white">
                     <strong>Recent Visitor Logs</strong>
                     <a href="{% url 'server:visitor' %}">View all</a>
@@ -137,11 +171,12 @@
                                 {% for VD in Visitor_data %}
                                     <tr 
                                         {% if forloop.counter0|divisibleby:2 %}
-                                            data-aos="fade-left"
+                                            data-aos="zoom-in-right"
                                         {% else %}
-                                            data-aos="fade-right"
+                                            data-aos="zoom-in-left"
                                         {% endif %}
-                                        data-aos-delay="{{ forloop.counter0|add:200 }}"
+                                        data-aos-delay="{{ forloop.counter0|add:1|mul:120 }}"
+                                        data-aos-duration="900"
                                     >
                                         <td>{{ VD.adding_user }}</td>
                                         <td>{{ VD.purpose|truncatewords:3 }}</td>
@@ -165,28 +200,16 @@
     </div>
 </div>
 
-<style>
-    .main-content .card {
-        transition: none !important;
-        box-shadow: none !important;
-        background-color: #fff;
-    }
-    .main-content .card:hover {
-        box-shadow: none !important;
-        transform: none !important;
-        background-color: #fff !important;
-    }
-</style>
-
-<!-- AOS CSS + JS -->
-<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<!-- AOS JS -->
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script>
   AOS.init({
     duration: 1000,
     once: true,
     offset: 80,
-    easing: 'ease-in-out'
+    easing: 'ease-in-out',
+    mirror: true   // elements animate both on scroll down & up
   });
 </script>
+
 {% endblock %}

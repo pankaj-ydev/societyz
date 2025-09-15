@@ -9,8 +9,8 @@
         background-color: #f9fafb;
     }
     .badge {
-        font-size: 0.75rem;   /* chhota text */
-        padding: 0.35em 0.5em; /* chhota height/width */
+        font-size: 0.75rem;
+        padding: 0.35em 0.5em;
     }
 </style>
 
@@ -23,48 +23,67 @@
         </div>
 
         <!-- Main Content -->
-        <div class="col pe-5 mt-4" data-aos="fade-up">
-            <h4 class="mb-1 fw-bold">Visitor Logs</h4>
-            <p class="text-muted">Track all visitor entries and exits to your building</p>
+        <div class="col pe-5 mt-4" data-aos="fade-up" data-aos-duration="1200">
+            <h4 class="mb-1 fw-bold" 
+                data-aos="fade-down"
+                data-aos-delay="100"
+                data-aos-duration="1200">
+                Visitor Logs
+            </h4>
+            <p class="text-muted"
+               data-aos="fade-up"
+               data-aos-delay="200">
+               Track all visitor entries and exits to your building
+            </p>
 
             <!-- Filter Buttons -->
-            <form method="POST" action="{% url 'server:visitor' %}" data-aos="zoom-in">
+            <form method="POST" action="{% url 'server:visitor' %}" 
+                  data-aos="zoom-in-up" 
+                  data-aos-delay="200" 
+                  data-aos-duration="1000">
                 {% csrf_token %}
                 <div class="d-flex gap-2 mb-3">
                     
                     <!-- Filter Buttons -->
                     <button type="submit" name="filter" value="all"
+                        data-aos="flip-left" data-aos-delay="100"
                         class="btn {% if selected_filter == 'all' or not selected_filter %}btn-dark{% else %}btn-outline-secondary{% endif %}">
                         All Visits
                     </button>
                     <button type="submit" name="filter" value="today"
+                        data-aos="flip-left" data-aos-delay="200"
                         class="btn {% if selected_filter == 'today' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
                         Today
                     </button>
                     <button type="submit" name="filter" value="week"
+                        data-aos="flip-left" data-aos-delay="300"
                         class="btn {% if selected_filter == 'week' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
                         This Week
                     </button>
                     <button type="submit" name="filter" value="month"
+                        data-aos="flip-left" data-aos-delay="400"
                         class="btn {% if selected_filter == 'month' %}btn-dark{% else %}btn-outline-secondary{% endif %}">
                         This Month
                     </button>
 
                     <!-- Search -->
                     <div class="ms-auto d-flex gap-2">
-                        <div class="input-group">
+                        <div class="input-group" data-aos="fade-left" data-aos-delay="500">
                             <input type="text" name="search" class="form-control"
                                 placeholder="Search visitor..."
                                 value="{{ search }}">
                         </div>
-                        <button type="submit" class="btn btn-outline-secondary">Search</button>
+                        <button type="submit" class="btn btn-outline-secondary" 
+                                data-aos="fade-left" data-aos-delay="600">
+                            Search
+                        </button>
                     </div>
                 </div>
             </form>
 
             <!-- Stats Cards -->
             <div class="row mb-3">
-                <div class="col" data-aos="zoom-in">
+                <div class="col" data-aos="zoom-in" data-aos-delay="100">
                     <div class="card text-center shadow-sm rounded-3">
                         <div class="card-body">
                             <div>Today's Visitors</div>
@@ -72,7 +91,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col" data-aos="zoom-in" data-aos-delay="100">
+                <div class="col" data-aos="zoom-in" data-aos-delay="200">
                     <div class="card text-center shadow-sm rounded-3">
                         <div class="card-body">
                             <div>Currently Inside</div>
@@ -80,7 +99,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col" data-aos="zoom-in" data-aos-delay="200">
+                <div class="col" data-aos="zoom-in" data-aos-delay="300">
                     <div class="card text-center shadow-sm rounded-3">
                         <div class="card-body">
                             <div>This Week</div>
@@ -88,7 +107,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col" data-aos="zoom-in" data-aos-delay="300">
+                <div class="col" data-aos="zoom-in" data-aos-delay="400">
                     <div class="card text-center shadow-sm rounded-3">
                         <div class="card-body">
                             <div>This Month</div>
@@ -99,17 +118,16 @@
             </div>
             
             <!-- Visitor Table -->
-            <div class="card shadow-sm rounded-3" data-aos="fade-up">
-                <div class="card-header fw-bold">Recent Visitor Activity</div>
+            <div class="card shadow-sm rounded-3" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-header fw-bold" data-aos="fade-right">Recent Visitor Activity</div>
                 <div class="card-body p-0">
                     <table class="table table-hover table-responsive mb-0">
-                        <thead class="table-light">
+                        <thead class="table-light" data-aos="fade-down" data-aos-delay="300">
                             <tr>
                                 <th style="width:20%">Visiting Name</th>
                                 <th style="width:15%">Security</th>
-                                <!-- <th style="width:7%">Unit</th> -->
                                 <th style="width:20%">Purpose</th>
-                                <th style="width:10%">Date</th> <!-- New Column -->
+                                <th style="width:10%">Date</th>
                                 <th style="width:10%">Entry Time</th>
                                 <th style="width:10%">Exit Time</th>
                                 <th style="width:8%">Status</th>
@@ -118,12 +136,11 @@
                         <tbody>
                             {% if Visitor_data %}
                                 {% for VD in Visitor_data %}
-                                    <tr>
+                                    <tr data-aos="fade-up" data-aos-delay="{{ forloop.counter|add:'2' }}00">
                                         <td><strong>{{ VD.visiting }}</strong></td>
                                         <td>{{ VD.adding_user }}</td>
-                                        <!-- <td>{{ VD.get_room_no }}</td> -->
                                         <td>{{ VD.purpose|truncatewords:3 }}</td>
-                                        <td>{{ VD.created_datetime|date:"M d, Y" }}</td> <!-- formatted date -->
+                                        <td>{{ VD.created_datetime|date:"M d, Y" }}</td>
                                         <td>{{ VD.get_entry_time }}</td>
                                         <td>{{ VD.get_exit_time }}</td>
                                         <td>
@@ -143,8 +160,6 @@
                                 </tr>
                             {% endif %}
                         </tbody>
-
-
                     </table>
                 </div>
             </div>
@@ -159,8 +174,10 @@
 <script>
   document.addEventListener("DOMContentLoaded", function () {
       AOS.init({
-          duration: 1300,   // animation speed
-          once: true        // ek baar chale scroll pe
+          duration: 1200,
+          easing: 'ease-in-out',
+          once: false,   // scroll karte waqt dobara chalega
+          mirror: true   // upar scroll par bhi animation chalega
       });
   });
 </script>

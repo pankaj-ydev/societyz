@@ -96,7 +96,8 @@
                     <thead class="table-light">
                       <tr>
                         <th>Title</th>
-                        <th>Amount</th>
+                        <th>Bill Amount</th>
+                        <th>Paid Amount</th>
                         <th>Status</th>
                         <th>Latest Payment</th>
                       </tr>
@@ -104,14 +105,15 @@
                     <tbody>
                       {% for b in m.details %}
                         <tr>
-                          <td>{{ b.title }}</td>
-                          <td>₹{{ b.amount|floatformat:0|intcomma }}</td>
+                          <td>{{ b.bill.title }}</td>
+                          <td>₹{{ b.bill.amount|floatformat:0|intcomma }}</td>
+                          <td>₹{{ b.amount_paid|floatformat:0|intcomma }}</td>
                           <td>
-                            {% if b.status == "paid" %}
+                            {% if b.is_paid %}
                               <span class="badge bg-success">Paid</span>
-                            {% elif b.status == "pending" %}
+                            {% elif b.bill.status == "pending" %}
                               <span class="badge bg-warning text-dark">Pending</span>
-                            {% elif b.status == "overdue" %}
+                            {% elif b.bill.status == "overdue" %}
                               <span class="badge bg-danger">Overdue</span>
                             {% else %}
                               <span class="badge bg-secondary">Cancelled</span>
@@ -127,7 +129,7 @@
                         </tr>
                       {% empty %}
                         <tr>
-                          <td colspan="4" class="text-center">No bills found</td>
+                          <td colspan="5" class="text-center">No bills found</td>
                         </tr>
                       {% endfor %}
                     </tbody>

@@ -1,137 +1,126 @@
 {% extends 'base.html' %}
 {% block body %}
 <style>
-  body {
-        background-color: #f9fafb;
-    }
+  body { background-color: #f9fafb; }
+</style>
+
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<style>
+  a { text-decoration: none; }
 </style>
 
 <div class="container-fluid">
   <div class="row">
 
-    <!-- Sidebar Column -->
+    <!-- Sidebar -->
     <div class="col-auto px-0">
       {% include 'include/sidebar.html' %}
     </div>
 
-    <!-- Main Content Column -->
+    <!-- Main Content -->
     <div class="col pe-5 mt-5">
 
-      <h1 class="mb-3 display-4 fw-bold">Service Requests</h1>
-      <p class="text-secondary mb-4">Request maintenance and repair services for your unit</p>
+      <h1 class="mb-3 display-4 fw-bold" data-aos="fade-right">Service Requests</h1>
+      <p class="text-secondary mb-4" data-aos="fade-right" data-aos-delay="100">
+        Request maintenance and repair services for your unit
+      </p>
 
+      <!-- Stats Cards -->
       <div class="row mb-5">
-        <div class="col-md-4">
+        <div class="col-md-4" data-aos="zoom-in">
           <div class="card text-center shadow-sm">
             <div class="card-body">
-              <h2 class="card-title display-6">4</h2>
+              <h2 class="card-title display-6">{{ stats.pending }}</h2>
               <p class="card-text">Pending</p>
             </div>
           </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-4" data-aos="zoom-in" data-aos-delay="150">
           <div class="card text-center shadow-sm">
             <div class="card-body">
-              <h2 class="card-title display-6">2</h2>
+              <h2 class="card-title display-6">{{ stats.progress }}</h2>
               <p class="card-text">In Progress</p>
             </div>
           </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-4" data-aos="zoom-in" data-aos-delay="300">
           <div class="card text-center shadow-sm">
             <div class="card-body">
-              <h2 class="card-title display-6">15</h2>
+              <h2 class="card-title display-6">{{ stats.completed }}</h2>
               <p class="card-text">Completed</p>
             </div>
           </div>
         </div>
       </div>
 
-      <h2 class="mb-4 h3 fw-bold">Request New Service</h2>
+      <!-- Request Service Options -->
+      <h2 class="mb-4 h3 fw-bold" data-aos="fade-up">Request New Service</h2>
       <div class="row mb-5">
-        <!-- Service Cards -->
-        <div class="col-md-4 mb-3">
-          <div class="card shadow-sm h-100 hover-shadow cursor-pointer">
-            <div class="card-body d-flex align-items-center justify-content-center">
-              ⚡️ <p class="card-title h5 mb-0 ms-2">Electrician</p>
-            </div>
-          </div>
+        {% for service in services %}
+        <div class="col-md-4 mb-3" data-aos="flip-left" data-aos-delay="{{ forloop.counter0|add:'100' }}">
+          <form method="POST" class="h-100">
+            {% csrf_token %}
+            <input type="hidden" name="service_type" value="{{ service.key }}">
+            <button type="submit" class="card shadow-sm h-100 hover-shadow cursor-pointer w-100 border-0 bg-white">
+              <div class="card-body d-flex align-items-center justify-content-center">
+                {{ service.icon }} <p class="card-title h5 mb-0 ms-2">{{ service.label }}</p>
+              </div>
+            </button>
+          </form>
         </div>
-        <div class="col-md-4 mb-3">
-          <div class="card shadow-sm h-100 hover-shadow cursor-pointer">
-            <div class="card-body d-flex align-items-center justify-content-center">
-              🔧 <p class="card-title h5 mb-0 ms-2">Plumber</p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-4 mb-3">
-          <div class="card shadow-sm h-100 hover-shadow cursor-pointer">
-            <div class="card-body d-flex align-items-center justify-content-center">
-              ❄️ <p class="card-title h5 mb-0 ms-2">AC Repair</p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-4 mb-3">
-          <div class="card shadow-sm h-100 hover-shadow cursor-pointer">
-            <div class="card-body d-flex align-items-center justify-content-center">
-              🎨 <p class="card-title h5 mb-0 ms-2">Painter</p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-4 mb-3">
-          <div class="card shadow-sm h-100 hover-shadow cursor-pointer">
-            <div class="card-body d-flex align-items-center justify-content-center">
-              🧹 <p class="card-title h5 mb-0 ms-2">Cleaning</p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-4 mb-3">
-          <div class="card shadow-sm h-100 hover-shadow cursor-pointer">
-            <div class="card-body d-flex align-items-center justify-content-center">
-              🔨 <p class="card-title h5 mb-0 ms-2">Carpenter</p>
-            </div>
-          </div>
-        </div>
+        {% endfor %}
       </div>
 
-      <h2 class="mb-4 h3 fw-bold">Recent Service Requests</h2>
-      <div class="table-responsive">
+      <!-- Recent Requests -->
+      <h2 class="mb-5 h3 fw-bold" data-aos="fade-up">Recent Service Requests</h2>
+      <div class="table-responsive" data-aos="fade-up" data-aos-delay="200">
         <table class="table table-bordered align-middle">
           <thead class="table-light">
             <tr>
               <th>Request ID</th>
               <th>Service Type</th>
-              <th>Description</th>
               <th>Date</th>
               <th>Status</th>
             </tr>
           </thead>
           <tbody>
+            {% for req in service_requests %}
             <tr>
-              <td>#SR001</td>
-              <td class="d-flex align-items-center">
-                ⚡️ Electrician
+              <td>#SR{{ req.id }}</td>
+              <td>
+                {% if req.category == 'electrician' %} ⚡️ Electrician {% endif %}
+                {% if req.category == 'plumber' %} 🔧 Plumber {% endif %}
+                {% if req.category == 'ac' %} ❄️ AC Repair {% endif %}
+                {% if req.category == 'painter' %} 🎨 Painter {% endif %}
+                {% if req.category == 'cleaning' %} 🧹 Cleaning {% endif %}
+                {% if req.category == 'carpenter' %} 🔨 Carpenter {% endif %}
               </td>
-              <td>Kitchen light not working</td>
-              <td>Jan 28, 2025</td>
-              <td><span class="badge bg-secondary">Pending</span></td>
+              <td>{{ req.on_date|date:"M d, Y" }}</td>
+              <td>
+                {% if req.status == 'pending' %}
+                  <span class="badge bg-secondary">Pending</span>
+                {% elif req.status == 'progress' %}
+                  <span class="badge bg-primary">In Progress</span>
+                {% elif req.status == 'completed' %}
+                  <span class="badge bg-success">Completed</span>
+                {% else %}
+                  <span class="badge bg-danger">Cancelled</span>
+                {% endif %}
+              </td>
             </tr>
+            {% empty %}
             <tr>
-              <td>#SR002</td>
-              <td class="d-flex align-items-center">
-                🔧 Plumber
-              </td>
-              <td>Bathroom tap leaking</td>
-              <td>Jan 27, 2025</td>
-              <td><span class="badge bg-primary">In Progress</span></td>
+              <td colspan="4" class="text-center text-muted">No service requests yet.</td>
             </tr>
+            {% endfor %}
           </tbody>
         </table>
       </div>
 
-    </div> <!-- end main content col -->
+    </div>
+  </div>
+</div>
 
-  </div> <!-- end row -->
-</div> <!-- end container -->
-
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>AOS.init();</script>
 {% endblock %}
