@@ -66,7 +66,6 @@
         {% for m in user_bills %}
           <div class="col-12 col-md-6 col-lg-4 mb-4" data-aos="flip-left" data-aos-delay="{{ forloop.counter0 }}00">
             <div class="card shadow-sm text-center p-4 bill-box h-100 border-0">
-
               <h5 class="mb-2">{{ m.month }} {{ m.year }}</h5>
               <h6 class="mb-3 text-muted">Total: ₹{{ m.total_amount|floatformat:0|intcomma }}</h6>
 
@@ -100,6 +99,7 @@
                         <th>Paid Amount</th>
                         <th>Status</th>
                         <th>Latest Payment</th>
+                        <th>Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -126,20 +126,30 @@
                               -
                             {% endif %}
                           </td>
+                          <td>
+                            {% if not b.is_paid %}
+                              <form method="post" action="">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-primary">Pay Now</button>
+                              </form>
+                            {% else %}
+                              <span class="text-muted">—</span>
+                            {% endif %}
+                          </td>
                         </tr>
                       {% empty %}
                         <tr>
-                          <td colspan="5" class="text-center">No bills found</td>
+                          <td colspan="6" class="text-center">No bills found</td>
                         </tr>
                       {% endfor %}
                     </tbody>
                   </table>
                 </div>
                 <div class="modal-footer">
-                  {% if m.status != "paid" %}
-                    <button class="btn btn-primary">Confirm Payment</button>
-                  {% else %}
+                  {% if m.status == "paid" %}
                     <button class="btn btn-outline-primary">Download Receipt</button>
+                  {% else %}
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                   {% endif %}
                 </div>
               </div>

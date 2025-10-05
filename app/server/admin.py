@@ -1,7 +1,7 @@
 from django.contrib import admin
 from .models import (
     SocietyProfile, ReferralHistory, AdminUserProfileRequest, Visitor,
-    Notification, MaintenanceBill, BillPayment, UserBill, UserBillPayment, RoomListing, EventLog
+    Notification, RoomListing, EventLog, ServiceRequest
 )
 
 
@@ -48,48 +48,6 @@ class NotificationAdmin(admin.ModelAdmin):
         return obj.time_ago()
     time_ago_display.short_description = "Time Ago"
 
-
-# --------- Maintenance Bill Admin ---------
-@admin.register(MaintenanceBill)
-class MaintenanceBillAdmin(admin.ModelAdmin):
-    list_display = ('title', 'user', 'price', 'duration_type', 'last_date', 'year_created')
-    list_filter = ('duration_type', 'created_at')
-    search_fields = ('title', 'user__username')
-    readonly_fields = ('created_at', 'updated_at')
-
-@admin.register(BillPayment)
-class BillPaymentAdmin(admin.ModelAdmin):
-    list_display = ('bill', 'amount_paid', 'payment_date', 'payment_method', 'created_at')
-    list_filter = ('payment_method', 'payment_date')
-    search_fields = ('bill__user__username',)
-    readonly_fields = ('created_at', 'updated_at')
-
-
-# --------- User Bill Admin ---------
-@admin.register(UserBill)
-class UserBillAdmin(admin.ModelAdmin):
-    list_display = ('user', 'amount', 'start_date', 'end_date', 'status', 'year')
-    list_filter = ('status', 'year', 'start_date')
-    search_fields = ('user__username',)
-    readonly_fields = ('created_datetime', 'updated_datetime', 'year')
-
-@admin.register(UserBillPayment)
-class UserBillPaymentAdmin(admin.ModelAdmin):
-    # Agar bill_title UserBillPayment me directly nahi hai, method bana ke call karte hain
-    list_display = ('bill_title', 'month', 'amount_paid', 'is_paid', 'payment_method')
-    list_filter = ('is_paid', 'payment_method', 'month', 'amount_paid')  # Filter sidebar
-    search_fields = ('bill__user__username', 'bill__title')  # Search by user & bill title
-    readonly_fields = ('month', 'created_at', 'updated_at')
-    # list_per_page = 20  # Pagination: 20 records per page
-
-    # Method to show bill title
-    def bill_title(self, obj):
-        return obj.bill.title  # assuming ForeignKey 'bill' has 'title' field
-    bill_title.short_description = 'Bill Title'
-
-    # Optional: Add ordering by amount_paid or month
-    ordering = ('-month',)  # latest month first
-
 @admin.register(RoomListing)
 class RoomListingAdmin(admin.ModelAdmin):
     list_display = ("room_no", "status", "rent_price", "sale_price", "area_sqft", "bedrooms", "facing", "society", "updated_at",)
@@ -106,3 +64,11 @@ class EventLogAdmin(admin.ModelAdmin):
     search_fields = ("title", "description", "location")
     ordering = ("-date", "start_time")
     list_editable = ("is_mandatory",)
+
+@admin.register(ServiceRequest)
+class ServiceRequestAdmin(admin.ModelAdmin):
+    list_display = ('users', 'service', 'category', 'status', 'on_date',)
+    
+    list_filter = ('category', 'status',)
+    
+    search_fields = ('users__name','service__name',)

@@ -1,5 +1,5 @@
 from django.shortcuts import get_object_or_404, redirect
-from server.models import SocietyProfile, RoomListing, MaintenanceBill
+from server.models import SocietyProfile, RoomListing
 from django.contrib import messages
 
 def normalize_room_no(raw_room_no: str):

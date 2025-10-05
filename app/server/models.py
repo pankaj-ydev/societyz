@@ -264,123 +264,6 @@ class Notification(models.Model):
     def __str__(self):
         return f"{self.title} - {self.category_option}"
     
-class MaintenanceBill(models.Model):
-    DURATION_CHOICES = [
-        ('lifetime', 'Lifetime'),
-        ('some_days', 'Some Days'),
-    ]
-
-    STATUS_CHOICES = [
-        ('pending', 'Pending'),
-        ('paid', 'Paid'),
-        ('overdue', 'Overdue'),
-        ('cancelled', 'Cancelled'),
-    ]
-
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="maintenance_bills")
-    title = models.CharField(max_length=255, default="🏠 Maintenance")
-    price = models.DecimalField(max_digits=10, decimal_places=2, default=5500.00)
-    description = models.TextField(default="Monthly Society Maintenance Charge")
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
-
-    duration_type = models.CharField(max_length=20, choices=DURATION_CHOICES, default='lifetime')
-    last_date = models.DateField(null=True, blank=True, help_text="Required if duration type is 'Some Days'")
-
-    created_at = models.DateTimeField(auto_now_add=True)  # auto set on creation
-    updated_at = models.DateTimeField(auto_now=True)      # auto set on update
-
-    def clean(self):
-        # validation called by full_clean()
-        if self.duration_type == 'some_days' and not self.last_date:
-            raise ValidationError({'last_date': "Last date is required when duration type is 'Some Days'."})
-
-    def save(self, *args, **kwargs):
-        # call full_clean so admin/forms and programmatic saves validate consistently
-        self.full_clean()
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        return f"{self.title} - {self.user.username} ({self.price} ₹)"
-
-    @property
-    def year_created(self):
-        # return integer year (or str if you prefer)
-        return self.created_at.year
-
-class BillPayment(models.Model):
-    STATUS_CHOICES = [
-        ('pending', 'Pending'),
-        ('paid', 'Paid'),
-        ('overdue', 'Overdue'),
-        ('cancelled', 'Cancelled'),
-    ]
-
-    bill = models.ForeignKey(MaintenanceBill, on_delete=models.CASCADE, related_name="payments_maintenance")
-    user_info = models.ForeignKey(SocietyProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name="user_info_payments_maintenance")
-    amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    payment_date = models.DateField(default=timezone.now)
-    payment_method = models.CharField(max_length=50, default="Cash")
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")  # ✅ नया field
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return f"Payment of ₹{self.amount_paid} ({self.status}) for {self.bill} on {self.payment_date}"
-
-class UserBill(models.Model):
-    STATUS_CHOICES = [
-        ('pending', 'Pending'),
-        ('paid', 'Paid'),
-        ('overdue', 'Overdue'),
-        ('cancelled', 'Cancelled'),
-    ]
-
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="bills_userBill")
-    title = models.CharField(max_length=500, default="Default Bills")
-    amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)  
-    start_date = models.DateField(default=date.today)  # ✅ Default current date, manual override allowed
-    end_date = models.DateField(blank=True, null=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
-
-    created_datetime = models.DateTimeField(auto_now_add=True)
-    updated_datetime = models.DateTimeField(auto_now=True)
-    year = models.PositiveIntegerField(default=datetime.now().year)
-
-    def save(self, *args, **kwargs):
-        self.year = datetime.now().year
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        return f"{self.user.username} - {self.amount} ({self.status})"
-
-class UserBillPayment(models.Model):
-    bill = models.ForeignKey(UserBill, on_delete=models.CASCADE, related_name="payments_userBill")
-    month = models.PositiveSmallIntegerField(editable=False, default=date.today().month)  # 1=Jan, 2=Feb...
-    year = models.PositiveIntegerField(editable=False, default=date.today().year)
-    amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    payment_date = models.DateField(null=True, blank=True)
-    payment_method = models.CharField(max_length=50, default="Cash")
-    is_paid = models.BooleanField(default=False)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        unique_together = ('bill', 'month', 'year')
-
-    def save(self, *args, **kwargs):
-        # Record banate waqt ka month/year set karein
-        if not self.pk:  # Only on create
-            today = date.today()
-            self.month = today.month
-            self.year = today.year
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        status = "Paid" if self.is_paid else "Pending"
-        return f"{self.bill.user.username} - {self.month}/{self.year} - {status}"
-
 class RoomListing(models.Model):
     STATUS_CHOICES = [
         ('rent', 'For Rent'),
@@ -439,12 +322,6 @@ class RoomListing(models.Model):
     def get_parking_price(self, price: int | None = None) -> int:
         return price if (price is not None and price > 0) else 1200
 
-    def get_maintenance_price(self):
-        Mn = MaintenanceBill.objects.all().order_by("price")  # price ke hisaab se sort
-        total = sum([i.price for i in Mn])
-        return total
-
-
 # class RoomRequest(models.Model):
 #     REQUEST_TYPE_CHOICES = [
 #         ('rent', 'Request to Rent'),
@@ -480,7 +357,6 @@ class RoomListing(models.Model):
 #     def __str__(self):
 #         return f"{self.user.username} -> {self.listing.room_no} ({self.request_type})"
 
-
 class EventLog(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True, null=True)
@@ -509,7 +385,6 @@ class EventLog(models.Model):
             return "Current"
         else:
             return "Future"
-
 
 class ServiceRequest(models.Model):
 

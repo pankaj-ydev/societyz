@@ -1,8 +1,8 @@
 from django.shortcuts import render, redirect, HttpResponse, get_object_or_404
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login
-from server.models import SocietyProfile, Notification, Visitor, MaintenanceBill, EventLog, UserBill, UserBillPayment, BillPayment, ServiceRequest
-from server.management import signup, build, dash
+from server.models import SocietyProfile, Notification, Visitor, EventLog, ServiceRequest
+from server.management import signup, build
 from django.contrib import messages
 from server.management.fun import get_user_access
 from datetime import datetime
@@ -138,16 +138,14 @@ def DashBoardUser_FunctionView(request):
     #           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     # next_month = months[today.month % 12]
 
-    user = request.user
-    total_due = (BillPayment.objects.filter(bill__user=user, status="pending").aggregate(total=Sum("amount_paid"))["total"] or 0)
-    not_paid = (UserBillPayment.objects.filter(bill__user=user, is_paid=False).aggregate(total=Sum("amount_paid"))["total"] or 0)
+    today = now().date()
 
     return render(request, 'log/dash.html', {
         "latest_three": Notification.get_last_three(),
         "Visitor_data": Visitor_data,
         "userName": userName,
         "visitor_today": visitor_today,
-        "total_pending": total_due + not_paid,
+        "today_event": EventLog.objects.filter(date=today).count(),
     })
 
 @login_required
@@ -248,83 +246,6 @@ def NotifyUser_FunctionView(request):
     return render(request, 'log/notify.html', {
         "Notify" : Notify
     })
-
-@login_required
-def MonthlyBillUser_FunctionView(request):
-    user = request.user
-
-    # Maintenance Bills
-    maintenance_bills = MaintenanceBill.objects.all().order_by("created_at")
-
-    # ✅ Group by month/year from UserBill (base bill table)
-    raw_bills = (
-        UserBill.objects.filter(user=user)
-        .values("start_date__year", "start_date__month")
-        .annotate(total_amount=Sum("amount"))
-        .order_by("-start_date__year", "-start_date__month")
-    )
-
-    user_bills = []
-
-    for bill_group in raw_bills:
-        year = bill_group["start_date__year"]
-        month_num = bill_group["start_date__month"]
-        month_name = calendar.month_name[month_num]
-
-        # ✅ Get UserBillPayment for this month/year
-        detailed_bills = (
-            UserBillPayment.objects.filter(bill__user=user, year=year, month=month_num)
-            .select_related("bill")
-        )
-
-        # Default month status
-        month_status = "paid"
-
-        for dbill in detailed_bills:
-            latest_payment = (
-                UserBillPayment.objects.filter(bill=dbill.bill, year=year, month=month_num)
-                .order_by("-updated_at")
-                .first()
-            )
-            dbill.latest_payment_date = latest_payment.updated_at if latest_payment else None
-
-            if not dbill.is_paid:
-                if dbill.bill.status.lower() == "overdue":
-                    month_status = "overdue"
-                else:
-                    month_status = "pending"
-
-        user_bills.append({
-            "month": month_name,
-            "year": year,
-            "total_amount": bill_group["total_amount"] or 0,
-            "status": month_status,
-            "details": detailed_bills,
-            "id": f"{year}{month_num}"
-        })
-
-    # Totals
-    total_due = (
-        UserBillPayment.objects.filter(bill__user=user, is_paid=False)
-        .aggregate(total=Sum("amount_paid"))["total"] or 0
-    )
-    not_paid = (
-        BillPayment.objects.filter(bill__user=user, status="pending")
-        .aggregate(total=Sum("amount_paid"))["total"] or 0
-    )
-    paid_this_year = (
-        UserBillPayment.objects.filter(bill__user=user, is_paid=True, year=date.today().year)
-        .aggregate(total=Sum("amount_paid"))["total"] or 0
-    )
-
-    context = {
-        "maintenance_bills": maintenance_bills,
-        "user_bills": user_bills,
-        "total_due": total_due + not_paid,
-        "paid_this_year": paid_this_year,
-    }
-
-    return render(request, "log/monthly_bill.html", context)
 
 @login_required
 def ServiceRequestUser_FunctionView(request):

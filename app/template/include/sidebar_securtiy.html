@@ -36,20 +36,6 @@
           </a>
         </li>
 
-        <li>
-          <a href="{% url 'management:listing_create' %}" 
-            class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'listing_create' %}active{% endif %}">
-            <i class="bi bi-door-open-fill me-2"></i> <span class="link-text">Room</span>
-          </a>
-        </li>
-
-        <li>
-          <a href="{% url 'management:fix_price' %}" 
-            class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'fix_price' %}active{% endif %}">
-            <i class="bi bi-cash-coin me-2"></i> <span class="link-text">Fix Price</span>
-          </a>
-        </li>
-
         </ul>
 
       </div>

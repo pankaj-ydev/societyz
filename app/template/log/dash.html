@@ -92,11 +92,11 @@
                     <div class="card border rounded-3 h-100">
                         <div class="card-body d-flex flex-column align-items-start">
                             <div class="d-flex align-items-center justify-content-between w-100">
-                                <h6 class="text-muted fw-semibold mb-0">Total Bill Pending</h6>
-                                <i class="bi bi-currency-rupee text-success fs-3"></i>
+                                <h6 class="text-muted fw-semibold mb-0">Today Events</h6>
+                                <i class="bi bi-clock-history text-success fs-3"></i>
                             </div>
-                            <h2 class="fw-bold mt-3 text-success">₹{{ total_pending|indian_comma }}</h2>
-                            <p class="small text-muted mb-0">Pr Month Due on 5th {{ next_month }}</p>
+                            <h2 class="fw-bold mt-3 text-success">{{ today_event|indian_comma }}</h2>
+                            <!-- <p class="small text-muted mb-0">Pr Month Due on 5th {{ next_month }}</p> -->
                         </div>
                     </div>
                 </div>
