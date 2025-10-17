@@ -20,11 +20,6 @@ It is designed to simplify residential society operations such as member access,
   - Personal visitor tracking with filters (by name, last 1 week/month)  
   - Data securely stored without exposing routes  
 
-- 💸 **Payment Management**  
-  - Dashboard showing pending/paid bills  
-  - Auto bill generation on the 5th of every month  
-  - Late payments tracked by the system  
-
 - 📢 **Notification System**  
   - Urgent alerts and updates displayed in the dashboard  
 
