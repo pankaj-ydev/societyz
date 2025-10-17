@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body %}
+
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+<style>
+  body { background-color: #f9fafb; }
+  
+  /* Card style */
+  .profile-card, .referral-card { 
+    background: #fff; 
+    border-radius: 15px; 
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08); 
+    padding: 25px; 
+    margin-bottom: 25px;
+  }
+
+  .profile-header { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .profile-header img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #3a86ff; }
+
+  .edit-btn { background-color: #ffbe0b; color: #000; border: none; padding: 8px 18px; border-radius: 8px; transition: 0.3s; }
+  .edit-btn:hover { background-color: #ffaa00; }
+
+  .save-btn { background-color: #3a86ff; color: white; border-radius: 8px; padding: 8px 18px; }
+
+  /* Progress bar */
+  .progress-bar-container { width: 100%; height: 28px; border-radius: 10px; background-color: #e9ecef; overflow: hidden; margin-top: 10px; position: relative; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg,#3a86ff,#6ea8fe); transition: width 0.6s ease-in-out; }
+  .progress-text { position: absolute; width: 100%; text-align: center; top: 4px; font-size: 13px; font-weight: 600; color: #000; }
+
+  /* Edit Mode Inputs */
+  .form-label { font-weight: 600; }
+  .action-row { display: flex; align-items: center; gap: 10px; margin-top: 5px; flex-wrap: wrap; }
+  .btn-curr-loc { background:#fff; border:1px solid #3a86ff; color:#3a86ff; border-radius:8px; padding:6px 10px; font-size:0.9rem; }
+  .btn-curr-loc:hover { background:#3a86ff; color:#fff; }
+  .small-muted { color:#6c757d; font-size:0.85rem; }
+
+  @media(max-width:768px) {
+    .profile-header { flex-direction: column; align-items: flex-start; }
+    .edit-btn { align-self: flex-end; }
+  }
+</style>
+
+<div class="container-fluid">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-auto px-0">
+      {% include 'include/sidebar.html' %}
+    </div>
+
+    <!-- Main Content -->
+    <div class="col ps-4 pe-5 py-4" data-aos="fade-up" data-aos-duration="800">
+
+      <!-- PROFILE CARD -->
+      <div class="profile-card">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <div class="profile-header mb-4">
+          {% if profile.UserProfileImage %}
+            <img src="{{ profile.UserProfileImage.url }}" alt="Profile Image">
+          {% else %}
+            <img src="{% static 'img/default_profile.png' %}" alt="Profile Image">
+          {% endif %}
+          <div>
+            <h4 class="fw-bold mb-1">{{ profile.UserLink.first_name }}</h4>
+            <p class="text-muted mb-0">Code: {{ profile.Code }}</p>
+          </div>
+          <button id="editBtn" class="edit-btn ms-auto">✏️ Edit</button>
+        </div>
+
+        <!-- VIEW MODE -->
+        <div id="viewMode">
+          <p><strong>User Address:</strong> 
+            {% if profile.User_Address == "Same_as" %}{{ profile.Main_Address }}{% else %}{{ profile.User_Address }}{% endif %}
+          </p>
+          <p><strong>Room No:</strong> {{ profile.Room_no }}</p>
+          <p><strong>Society Role:</strong> {{ profile.User_Society_Category|title }}</p>
+
+          <div class="mt-3">
+            <strong>Total / Joined Members:</strong>
+            <div class="progress-bar-container" title="{{ profile.member_count }} joined out of {{ profile.Total_Member }}">
+              {% if profile.Total_Member %}
+                {% widthratio profile.member_count profile.Total_Member 100 as percent %}
+                <div class="progress-bar-fill" style="width: {{ percent }}%;"></div>
+                <div class="progress-text">{{ profile.member_count }}/{{ profile.Total_Member }} ({{ percent }}%)</div>
+              {% else %}
+                <div class="progress-text">No member limit set</div>
+              {% endif %}
+            </div>
+            <div class="small-muted mt-2">Joined: <strong>{{ profile.member_count }}</strong> · Total allowed: <strong>{{ profile.Total_Member }}</strong></div>
+          </div>
+        </div>
+
+        <!-- EDIT MODE -->
+        <form id="editMode" method="POST" enctype="multipart/form-data" style="display:none;">
+          {% csrf_token %}
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">User Address</label>
+              <input id="addressInput" type="text" name="User_Address" class="form-control" 
+                value="{% if profile.User_Address == 'Same_as' %}{{ profile.Main_Address }}{% else %}{{ profile.User_Address }}{% endif %}">
+
+              <div class="action-row">
+                <button type="button" id="useCurrentLocation" class="btn-curr-loc">Use current location</button>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Total Members</label>
+              <input type="number" name="Total_Member" class="form-control" value="{{ profile.Total_Member }}">
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Profile Image</label>
+              <input type="file" name="UserProfileImage" class="form-control">
+            </div>
+          </div>
+
+          <div class="text-center mt-3">
+            <button type="submit" class="btn save-btn">💾 Save Changes</button>
+            <button type="button" class="btn btn-secondary ms-2" id="cancelEdit">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- PASSWORD CHANGE -->
+      <div class="profile-card mt-4">
+        <h5 class="fw-bold mb-3">🔐 Change Password</h5>
+        <form method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="change_password" value="1">
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <input type="password" name="new_password" class="form-control" placeholder="New Password" required>
+            </div>
+            <div class="col-md-4 mb-3">
+              <input type="password" name="confirm_password" class="form-control" placeholder="Confirm Password" required>
+            </div>
+            <div class="col-md-4 mb-3">
+              <button type="submit" class="btn btn-primary w-100">Update Password</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- REFERRAL -->
+      <div class="referral-card text-center" data-aos="fade-up" data-aos-duration="800">
+        <h5 class="fw-bold mb-3">🎁 Referral Information</h5>
+
+        {% if profile.Referral_Count|default:0 > 0 %}
+          <p>Your Referral Code: <strong>{{ profile.Code }}</strong></p>
+          <p>Total Referrals: <strong>{{ profile.Referral_Count }}</strong></p>
+          <p class="text-success fw-semibold mt-2">Keep sharing and earn more rewards! 🚀</p>
+        {% else %}
+          <p class="fw-semibold text-muted mb-1">You haven’t referred anyone yet.</p>
+          <p class="text-secondary">Share your referral code <strong>{{ profile.Code }}</strong> and invite your friends! 💰</p>
+          <div class="mt-2">
+            <button id="copyReferralBtn" class="btn btn-outline-primary">📋 Copy Code</button>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const editBtn = document.getElementById('editBtn');
+  const viewMode = document.getElementById('viewMode');
+  const editMode = document.getElementById('editMode');
+  const cancelEdit = document.getElementById('cancelEdit');
+
+  editBtn?.addEventListener('click', ()=>{
+    viewMode.style.display = 'none';
+    editMode.style.display = 'block';
+    editBtn.style.display = 'none';
+    window.scrollTo({ top:0, behavior:'smooth' });
+  });
+  cancelEdit?.addEventListener('click', ()=>{
+    editMode.style.display='none';
+    viewMode.style.display='block';
+    editBtn.style.display='inline-block';
+  });
+
+  // Current location
+  const useCurrentLocationBtn = document.getElementById('useCurrentLocation');
+  const addressInput = document.getElementById('addressInput');
+
+  async function reverseGeocode(lat, lon){
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`;
+    try{
+      const resp = await fetch(url, { headers:{ 'Accept':'application/json'}});
+      if(!resp.ok) throw new Error('Reverse geocode failed');
+      const data = await resp.json();
+      return data.display_name || '';
+    }catch(e){console.error(e); return '';}
+  }
+
+  useCurrentLocationBtn?.addEventListener('click', ()=>{
+    if(!navigator.geolocation){ alert('Geolocation not supported'); return; }
+    useCurrentLocationBtn.disabled=true; useCurrentLocationBtn.textContent='Detecting...';
+    navigator.geolocation.getCurrentPosition(async pos=>{
+      const lat=pos.coords.latitude, lon=pos.coords.longitude;
+      const addr = await reverseGeocode(lat, lon);
+      addressInput.value = addr || `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+      useCurrentLocationBtn.disabled=false; useCurrentLocationBtn.textContent='Use current location';
+    }, err=>{
+      alert('Could not get your location. Allow location in browser.');
+      useCurrentLocationBtn.disabled=false; useCurrentLocationBtn.textContent='Use current location';
+    }, {enableHighAccuracy:true, timeout:10000});
+  });
+
+  // Copy referral code
+  const copyBtn = document.getElementById('copyReferralBtn');
+  if(copyBtn){
+    copyBtn.addEventListener('click', async()=>{
+      const code="{{ profile.Code|escapejs }}";
+      try{ await navigator.clipboard.writeText(code); copyBtn.textContent='Copied ✅'; setTimeout(()=>copyBtn.textContent='📋 Copy Code',1800);}
+      catch(e){alert('Could not copy.')}
+    });
+  }
+</script>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>AOS.init();</script>
+
+{% endblock %}

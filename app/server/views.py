@@ -116,6 +116,59 @@ def logout_confirm(request):
 def ContactUser_FunctionView(request):
     return render(request, 'home/contact.html')
 
+@login_required
+def UserProfileView(request):
+    # get profile for the logged-in user (throws 404 if not found)
+    profile = get_object_or_404(SocietyProfile, UserLink=request.user)
+
+    if request.method == "POST":
+        # 1) Password change form (separate submit)
+        if 'change_password' in request.POST:
+            new_password = request.POST.get('new_password', '').strip()
+            confirm_password = request.POST.get('confirm_password', '').strip()
+
+            if new_password and new_password == confirm_password:
+                profile.Password = new_password
+                profile.save()
+                messages.success(request, "✅ Password updated successfully!")
+            else:
+                messages.error(request, "❌ Passwords do not match or are empty!")
+
+            return redirect('server:user_profile')  # adjust name if your url name differs
+
+        posted_address = request.POST.get('User_Address', '').strip()
+        posted_total_member = request.POST.get('Total_Member', '').strip()
+
+        if posted_address == '':
+            # no change to address
+            pass
+        else:
+            main = (profile.Main_Address or '').strip()
+            if posted_address == main:
+                profile.User_Address = "Same_as"
+            else:
+                profile.User_Address = posted_address
+
+        # Total members: safe cast
+        try:
+            if posted_total_member != '':
+                profile.Total_Member = int(posted_total_member)
+        except ValueError:
+            messages.warning(request, "Total Members must be a number. Value ignored.")
+
+        # File upload
+        if 'UserProfileImage' in request.FILES:
+            profile.UserProfileImage = request.FILES['UserProfileImage']
+
+        profile.save()
+        messages.success(request, "✅ Profile updated successfully!")
+        return redirect('server:user_profile')
+
+    # GET render
+    context = {
+        'profile': profile,
+    }
+    return render(request, 'auth/profile.html', context)
 
 @login_required
 def DashBoardUser_FunctionView(request):
@@ -240,6 +293,34 @@ def EventUser_FunctionView(request):
     }
     return render(request, 'log/event.html', context)
 
+def CreateNewEvents_FunctionView(request):
+    if request.method == 'POST':
+        title = request.POST.get('title')
+        description = request.POST.get('description')
+        date = request.POST.get('date')
+        start_time = request.POST.get('start_time')
+        end_time = request.POST.get('end_time')
+        location = request.POST.get('location')
+        is_mandatory = True if request.POST.get('is_mandatory') == 'on' else False
+
+        if title and date and start_time and end_time:
+            EventLog.objects.create(
+                title=title,
+                description=description,
+                date=date,
+                start_time=start_time,
+                end_time=end_time,
+                location=location,
+                is_mandatory=is_mandatory
+            )
+            messages.success(request, "✅ Event Created Successfully!")
+            return redirect('server:create_event')
+        else:
+            messages.error(request, "⚠️ Title, Date, Start & End Time are required!")
+
+    return render(request, 'auth/create_event.html')
+
+
 @login_required
 def NotifyUser_FunctionView(request):
     Notify = reversed(Notification.objects.all())
@@ -249,25 +330,21 @@ def NotifyUser_FunctionView(request):
 
 @login_required
 def ServiceRequestUser_FunctionView(request):
-    # --- Agar POST request aayi hai (user ne koi service select kiya hai) ---
     if request.method == "POST":
         service_type = request.POST.get("service_type")
         if service_type:
             # session me save kar dete hain
             request.session["selected_service"] = service_type
             return redirect("server:request_service") 
-
-    # --- Service Requests (latest first) ---
+        
     service_requests = ServiceRequest.objects.all().order_by("-created_at")
 
-    # --- Stats count ---
     stats = {
         "pending": ServiceRequest.objects.filter(status="pending").count(),
         "progress": ServiceRequest.objects.filter(status="progress").count(),
         "completed": ServiceRequest.objects.filter(status="completed").count(),
     }
 
-    # --- Available services list (template loop ke liye) ---
     services = [
         {"key": "electrician", "label": "Electrician", "icon": "⚡️"},
         {"key": "plumber", "label": "Plumber", "icon": "🔧"},
@@ -298,7 +375,7 @@ def request_service(request):
         # date nikalna
         date_str = request.POST.get("on_date")
         if date_str:
-            on_date = datetime.strptime(date_str, "%Y-%m-%d").date()  # form se aa rahi YYYY-MM-DD
+            on_date = datetime.strptime(date_str, "%Y-%m-%d").date()
         else:
             on_date = timezone.now().date()  # current date
 

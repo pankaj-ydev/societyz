@@ -14,17 +14,20 @@
         </div>
 
         <!-- Profile -->
+         <a href="{% url 'server:user_profile' %}" style="text-decoration: none !important; color: black;">
         <div class="d-flex align-items-center mb-4 pb-3 border-bottom profile-section">
-          {% if UserProfileImg == None %}
-            <img src="https://i.pravatar.cc/48" class="rounded-circle me-2 profile-img" width="48" height="48" alt="User">
-          {% else %}
-            <img src="/media/{{ UserProfileImg }}" class="rounded-circle me-2 profile-img" width="48" height="48" alt="User">
-          {% endif %}
-          <div class="profile-info">
-            <div class="fw-bold">{{ Nameofuser }}</div>
-            <div class="text-muted small">{{ UserCatInSociety }} - {{ UserRoomNo }}</div>
-          </div>
+          
+            {% if UserProfileImg == None %}
+              <img src="https://i.pravatar.cc/48" class="rounded-circle me-2 profile-img" width="48" height="48" alt="User">
+            {% else %}
+              <img src="/media/{{ UserProfileImg }}" class="rounded-circle me-2 profile-img" width="48" height="48" alt="User">
+            {% endif %}
+            <div class="profile-info">
+              <div class="fw-bold">{{ Nameofuser }}</div>
+              <div class="text-muted small">{{ UserCatInSociety }} - {{ UserRoomNo }}</div>
+            </div>
         </div>
+        </a>
 
         <!-- Nav -->
         <ul class="nav nav-pills flex-column mb-auto gap-1">

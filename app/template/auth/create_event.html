@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body %}
+
+<!-- ✅ AOS CSS for animations -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+<style>
+  body {
+      background-color: #f9fafb;
+  }
+  .form-card {
+      background: #fff;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+  }
+  .btn-submit {
+      background-color: #3a86ff;
+      color: white;
+      border-radius: 10px;
+      padding: 10px 20px;
+  }
+  .btn-submit:hover {
+      background-color: #2f6fd6;
+  }
+</style>
+
+<div class="container-fluid">
+  <div class="row">
+
+    <!-- ✅ Sidebar -->
+    <div class="col-auto px-0">
+      {% include 'include/sidebar.html' %}
+    </div>
+
+    <!-- ✅ Main Content -->
+    <div class="col ps-4 pe-5 py-4 mt-4" data-aos="fade-up" data-aos-duration="800">
+      <div class="form-card">
+        <h4 class="mb-4 text-center fw-bold">🗓️ Create New Event</h4>
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} text-center">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+          {% csrf_token %}
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Event Title *</label>
+              <input type="text" name="title" class="form-control" placeholder="Enter event title" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Date *</label>
+              <input type="date" name="date" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Start Time *</label>
+              <input type="time" name="start_time" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">End Time *</label>
+              <input type="time" name="end_time" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Location</label>
+            <input type="text" name="location" class="form-control" placeholder="Enter event location">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="3" placeholder="Enter event details (optional)"></textarea>
+          </div>
+
+          <div class="form-check mb-4">
+            <input class="form-check-input" type="checkbox" name="is_mandatory" id="isMandatory">
+            <label class="form-check-label" for="isMandatory">
+              Mandatory Event
+            </label>
+          </div>
+
+          <div class="text-center">
+            <button type="submit" class="btn btn-submit">Create Event</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ AOS Animation JS -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init();
+</script>
+
+{% endblock %}
