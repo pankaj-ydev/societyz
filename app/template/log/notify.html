@@ -4,16 +4,15 @@
 <!-- Bootstrap & Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-
-<!-- AOS CSS -->
 <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
 
 <style>
     body {
         background-color: #f9fafb;
     }
-
-    /* Wrapper */
+    a{
+        text-decoration: none !important;
+    }
     .notification-wrapper {
         max-width: 1100px;
         margin: auto;
@@ -22,25 +21,15 @@
         display: flex;
         flex-direction: column;
     }
-
-    /* Scrollable list inside wrapper */
     .notification-list {
         flex: 1;
         overflow-y: auto;
         padding-right: 6px;
     }
-
-    /* Hide Scrollbar */
     .notification-list::-webkit-scrollbar {
         width: 0;
         height: 0;
     }
-    .notification-list {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-    }
-
-    /* Card Styling */
     .notification-card {
         display: flex;
         align-items: flex-start;
@@ -51,13 +40,10 @@
         border: 1px solid #e5e7eb;
         transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
     }
-
     .notification-card:hover {
         transform: translateY(-2px);
         box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
     }
-
-    /* Icon Circle */
     .notification-icon {
         flex-shrink: 0;
         width: 48px;
@@ -69,8 +55,6 @@
         font-size: 1.2rem;
         color: #fff;
     }
-
-    /* Meta Info */
     .notification-meta {
         display: inline-block;
         background-color: #f3f4f6;
@@ -79,74 +63,113 @@
         font-size: 0.75rem;
         margin-top: 0.25rem;
     }
+    .switch-btn {
+        border: none;
+        background-color: #3a86ff;
+        color: white;
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+    }
+    .switch-btn:hover {
+        background-color: #265ecf;
+    }
 </style>
 
 <div class="container-fluid">
     <div class="row">
-        <!-- Sidebar Column -->
+        <!-- Sidebar -->
         <div class="col-auto px-0">
             {% include 'include/sidebar.html' %}
         </div>
 
-        <!-- Main Content -->
+        <!-- Main Section -->
         <div class="col py-3 pe-5">
-            <div class="notification-wrapper" data-aos="fade-up" data-aos-duration="1200">
+            <div class="notification-wrapper" data-aos="fade-up">
 
                 <!-- Header -->
-                <div class="d-flex justify-content-between align-items-center mb-4"
-                     data-aos="fade-down" data-aos-delay="200">
+                <div class="d-flex justify-content-between align-items-center mb-4">
                     <div>
-                        <h2 class="h5 fw-bold text-dark mb-1">
-                            <i class="fa-solid fa-bell text-primary me-2"></i> Notifications
-                        </h2>
-                        <p class="text-muted small mb-0">Latest society updates</p>
+                        {% if current_tab == 'notify' %}
+                            <h2 class="h5 fw-bold text-dark mb-1">
+                                <i class="fa-solid fa-bell text-primary me-2"></i> Notifications
+                            </h2>
+                            <p class="text-muted small mb-0">Latest society updates</p>
+                        {% else %}
+                            <h2 class="h5 fw-bold text-dark mb-1">
+                                <i class="fa-solid fa-user-clock text-primary me-2"></i> Pending Requests
+                            </h2>
+                            <p class="text-muted small mb-0">Check your pending approvals</p>
+                        {% endif %}
                     </div>
-                </div>
 
-                <!-- Scrollable Notification List -->
-                <div class="notification-list">
-                    {% if Notify %}
-                        {% for N in Notify %}
-                            <div class="mb-3 notification-card d-flex"
-                                 data-aos="zoom-in"
-                                 data-aos-delay="{{ forloop.counter|add:'1' }}00"
-                                 data-aos-duration="1000">
-                                <div class="notification-icon rounded-circle d-flex align-items-center justify-content-center"
-                                    style="background-color: {{ N.icon_color }}; width: 40px; height: 40px;">
-                                    <i class="fa-solid fa-{{ N.icon_name }} text-white"></i>
-                                </div>
-                                <div class="ms-3">
-                                    <p class="fw-semibold mb-1">{{ N.title }}</p>
-                                    <p class="mb-1 text-muted small">{{ N.message }}</p>
-                                    <span class="notification-meta">{{ N.time_ago }}</span>
-                                    <span class="notification-meta ms-2">- {{ N.posted_by_role }}</span>
-                                </div>
-                            </div>
-                        {% endfor %}
+                    <!-- Switch Button -->
+                    {% if current_tab == 'notify' %}
+                        <a href="?view=request" class="switch-btn">
+                            <i class="fa-solid fa-user-clock me-1"></i> View Requests
+                        </a>
                     {% else %}
-                        <div class="text-center text-muted py-4" data-aos="fade-in" data-aos-delay="300">
-                            <i class="fa-solid fa-bell-slash fa-2x mb-2"></i>
-                            <p>No new notifications</p>
-                        </div>
+                        <a href="?view=notify" class="switch-btn">
+                            <i class="fa-solid fa-bell me-1"></i> View Notifications
+                        </a>
                     {% endif %}
                 </div>
 
+                <!-- Notification / Request List -->
+                <div class="notification-list">
+                    {% if current_tab == 'notify' %}
+                        {% if Data %}
+                            {% for N in Data %}
+                                <div class="mb-3 notification-card d-flex"
+                                     data-aos="zoom-in"
+                                     data-aos-delay="{{ forloop.counter|add:'1' }}00">
+                                    <div class="notification-icon"
+                                         style="background-color: {{ N.icon_color|default:'#3a86ff' }}">
+                                        <i class="fa-solid fa-{{ N.icon_name|default:'bell' }}"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <p class="fw-semibold mb-1">{{ N.title }}</p>
+                                        <p class="mb-1 text-muted small">{{ N.message }}</p>
+                                        <span class="notification-meta">{{ N.time_ago }}</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center text-muted py-4">
+                                <i class="fa-solid fa-bell-slash fa-2x mb-2"></i>
+                                <p>No new notifications</p>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        {% if Data %}
+                            {% for R in Data %}
+                                <div class="mb-3 notification-card justify-content-between align-items-center d-flex"
+                                     data-aos="fade-up"
+                                     data-aos-delay="{{ forloop.counter|add:'1' }}00">
+                                    <div>
+                                        <p class="fw-semibold mb-1">{{ R.name }}</p>
+                                        <p class="text-muted small mb-0">{{ R.description }}</p>
+                                    </div>
+                                    <a href="#" class="btn btn-outline-primary btn-sm">Details</a>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center text-muted py-4">
+                                <i class="fa-solid fa-folder-open fa-2x mb-2"></i>
+                                <p>No pending requests</p>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- AOS JS -->
 <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
-      AOS.init({
-          duration: 1200,
-          easing: 'ease-in-out',
-          once: false,
-          mirror: true
-      });
-  });
+  AOS.init({ duration: 1200, easing: 'ease-in-out', once: false, mirror: true });
 </script>
 
 {% endblock %}

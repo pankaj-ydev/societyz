@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, HttpResponse, get_object_or_404
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login
-from server.models import SocietyProfile, Notification, Visitor, EventLog, ServiceRequest
+from server.models import SocietyProfile, Notification, Visitor, EventLog, ServiceRequest, AdminUserProfileRequest
 from server.management import signup, build
 from django.contrib import messages
 from server.management.fun import get_user_access
@@ -323,9 +323,19 @@ def CreateNewEvents_FunctionView(request):
 
 @login_required
 def NotifyUser_FunctionView(request):
-    Notify = reversed(Notification.objects.all())
+    view_type = request.GET.get('view', 'notify')  # 'notify' or 'request'
+
+    if view_type == 'request':
+        # Filter all unreviewed requests for this user
+        data = AdminUserProfileRequest.objects.filter(U_Status='not_check', Recived='admin').order_by('-id')
+        current_tab = 'request'
+    else:
+        data = Notification.objects.all().order_by('-id')
+        current_tab = 'notify'
+
     return render(request, 'log/notify.html', {
-        "Notify" : Notify
+        "Data": data,
+        "current_tab": current_tab,
     })
 
 @login_required
