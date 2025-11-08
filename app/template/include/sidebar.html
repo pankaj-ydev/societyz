@@ -1,90 +1,162 @@
 {% load static %}
 
 <link rel="stylesheet" href="{% static 'css/home/sidebar.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
 <div class="container-fluid">
   <div class="row">
-    <!-- Sidebar -->
-    <div id="sidebar" class="col-auto px-0 transition-sidebar">
+
+    <!-- ✅ DESKTOP SIDEBAR -->
+    <div id="sidebar" class="col-auto px-0 transition-sidebar d-none d-lg-block">
       <div class="d-flex flex-column flex-shrink-0 p-3 bg-white border-end" style="height: 100vh; position: sticky; top: 0;">
-        
+
         <!-- Toggle -->
         <div class="text-end mb-3">
           <i id="sidebarToggle" class="bi bi-three-dots-vertical" style="cursor:pointer;"></i>
         </div>
 
         <!-- Profile -->
-         <a href="{% url 'server:user_profile' %}" style="text-decoration: none !important; color: black;">
-        <div class="d-flex align-items-center mb-4 pb-3 border-bottom profile-section">
-          
-            {% if UserProfileImg == None %}
-              <img src="https://i.pravatar.cc/48" class="rounded-circle me-2 profile-img" width="48" height="48" alt="User">
-            {% else %}
-              <img src="/media/{{ UserProfileImg }}" class="rounded-circle me-2 profile-img" width="48" height="48" alt="User">
-            {% endif %}
-            <div class="profile-info">
-              <div class="fw-bold">{{ Nameofuser }}</div>
-              <div class="text-muted small">{{ UserCatInSociety }} - {{ UserRoomNo }}</div>
-            </div>
-        </div>
+        <a href="{% url 'server:user_profile' %}" class="text-decoration-none text-dark mb-4 pb-3 border-bottom d-flex align-items-center">
+          {% if UserProfileImg == None %}
+            <img src="https://i.pravatar.cc/48" class="rounded-circle me-2" width="48" height="48">
+          {% else %}
+            <img src="/media/{{ UserProfileImg }}" class="rounded-circle me-2" width="48" height="48">
+          {% endif %}
+          <div>
+            <div class="fw-bold">{{ Nameofuser }}</div>
+            <div class="text-muted small">{{ UserCatInSociety }} - {{ UserRoomNo }}</div>
+          </div>
         </a>
 
-        <!-- Nav -->
+        <!-- Navigation -->
         <ul class="nav nav-pills flex-column mb-auto gap-1">
-          <li>
-            <a href="{% url 'server:dash' %}" 
-               class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'dash' %}active{% endif %}">
-              <i class="bi bi-house-door-fill me-2"></i> <span class="link-text">Dashboard</span>
-            </a>
-          </li>
-          <li>
-            <a href="{% url 'server:visitor' %}" 
-               class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'visitor' %}active{% endif %}">
-              <i class="bi bi-person-fill me-2"></i> <span class="link-text">Visitor Logs</span>
-            </a>
-          </li>
-          <li>
-            <a href="{% url 'server:event' %}" 
-               class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'event' %}active{% endif %}">
-              <i class="bi bi-calendar-event-fill me-2"></i> <span class="link-text">Events</span>
-            </a>
-          </li>
-          <li>
-            <a href="{% url 'server:notify' %}" 
-               class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'notify' %}active{% endif %}">
-              <i class="bi bi-bell-fill me-2"></i> <span class="link-text">Notifications</span>
-            </a>
-          </li>
-          <li>
-            <a href="{% url 'server:service' %}" 
-               class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'service' %}active{% endif %}">
-              <i class="bi bi-lightning-fill me-2"></i> <span class="link-text">Service Request</span>
-            </a>
-          </li>
-          <li>
-            <a href="{% url 'server:society_check' %}" 
-               class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'society_check' %}active{% endif %}">
-             <i class="bi bi-building-fill me-2"></i> <span class="link-text">Buy Property</span>
-            </a>
-          </li>
-          <li>
-            <a href="{% url 'server:logout' %}" 
-               class="nav-link d-flex align-items-center {% if request.resolver_match.url_name == 'logout' %}active{% endif %}">
-             <i class="bi bi-power me-2" style="transform: scale(1.3); color:black;"></i>  
-             <span class="link-text">Logout</span>
-            </a>
-          </li>
-        </ul>
+          <li><a href="{% url 'server:dash' %}" class="nav-link {% if request.resolver_match.url_name == 'dash' %}active{% endif %}">
+            <i class="bi bi-house-door-fill me-2"></i> Dashboard</a></li>
 
+          <li><a href="{% url 'server:visitor' %}" class="nav-link {% if request.resolver_match.url_name == 'visitor' %}active{% endif %}">
+            <i class="bi bi-person-fill me-2"></i> Visitor Logs</a></li>
+
+          <li><a href="{% url 'server:event' %}" class="nav-link {% if request.resolver_match.url_name == 'event' %}active{% endif %}">
+            <i class="bi bi-calendar-event-fill me-2"></i> Events</a></li>
+
+          <li><a href="{% url 'server:notify' %}" class="nav-link {% if request.resolver_match.url_name == 'notify' %}active{% endif %}">
+            <i class="bi bi-bell-fill me-2"></i> Notifications</a></li>
+
+          <li><a href="{% url 'server:service' %}" class="nav-link {% if request.resolver_match.url_name == 'service' %}active{% endif %}">
+            <i class="bi bi-lightning-fill me-2"></i> Service Request</a></li>
+
+          <li><a href="{% url 'server:society_check' %}" class="nav-link {% if request.resolver_match.url_name == 'society_check' %}active{% endif %}">
+            <i class="bi bi-building-fill me-2"></i> Buy Property</a></li>
+
+          <li><a href="{% url 'server:logout' %}" class="nav-link">
+            <i class="bi bi-power me-2"></i> Logout</a></li>
+        </ul>
       </div>
     </div>
 
-    <!-- Main Content -->
-    <div class="col p-4">
-      {% block body %}
-      {% endblock %}
+    <!-- ✅ MAIN CONTENT -->
+    <div class="col p-4" style="padding-bottom: 80px;">
+      {% block body %}{% endblock %}
     </div>
+
   </div>
 </div>
+
+<!-- ✅ PROFESSIONAL MOBILE NAVBAR -->
+<style>
+  .mobile-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 0.3rem 0;
+    z-index: 1050;
+  }
+
+  .mobile-nav a {
+    flex: 1;
+    text-align: center;
+    color: #6b7280;
+    font-size: 0.75rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+    padding: 0.4rem 0;
+  }
+
+  .mobile-nav a i {
+    font-size: 1.35rem;
+    display: block;
+    margin-bottom: 2px;
+    transition: transform 0.3s ease, color 0.3s ease;
+  }
+
+  .mobile-nav a.active i {
+    color: #3a86ff;
+    transform: translateY(-3px);
+  }
+
+  .mobile-nav a.active span {
+    color: #3a86ff;
+    font-weight: 600;
+  }
+
+  .mobile-indicator {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background-color: #3a86ff;
+    border-radius: 2px 2px 0 0;
+    transition: all 0.3s ease;
+  }
+
+  /* Hide on large screens */
+  @media (min-width: 992px) {
+    .mobile-nav { display: none !important; }
+  }
+</style>
+
+<div class="mobile-nav">
+  <a href="{% url 'server:dash' %}" class="{% if request.resolver_match.url_name == 'dash' %}active{% endif %}">
+    <i class="bi bi-house-door-fill"></i><span>Home</span>
+  </a>
+  <a href="{% url 'server:visitor' %}" class="{% if request.resolver_match.url_name == 'visitor' %}active{% endif %}">
+    <i class="bi bi-person-fill"></i><span>Visitors</span>
+  </a>
+  <a href="{% url 'server:event' %}" class="{% if request.resolver_match.url_name == 'event' %}active{% endif %}">
+    <i class="bi bi-calendar-event-fill"></i><span>Events</span>
+  </a>
+  <a href="{% url 'server:notify' %}" class="{% if request.resolver_match.url_name == 'notify' %}active{% endif %}">
+    <i class="bi bi-bell-fill"></i><span>Notify</span>
+  </a>
+  <a href="{% url 'server:service' %}" class="{% if request.resolver_match.url_name == 'service' %}active{% endif %}">
+    <i class="bi bi-lightning-fill"></i><span>Service</span>
+  </a>
+
+  <!-- Dynamic indicator -->
+  <div class="mobile-indicator"></div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const activeLink = document.querySelector(".mobile-nav a.active");
+  const indicator = document.querySelector(".mobile-indicator");
+
+  if (activeLink && indicator) {
+    const rect = activeLink.getBoundingClientRect();
+    const parentRect = activeLink.parentElement.getBoundingClientRect();
+    const offset = rect.left - parentRect.left;
+    indicator.style.width = rect.width + "px";
+    indicator.style.transform = `translateX(${offset}px)`;
+  }
+});
+</script>
 
 <script src="{% static 'js/home/sidebar.js' %}"></script>

@@ -2,42 +2,103 @@
 {% load static %}
 {% block body %}
 
-<!-- ✅ AOS CSS for animations -->
+<!-- ✅ AOS CSS -->
 <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
 <style>
   body {
       background-color: #f9fafb;
+      overflow-x: hidden;
   }
+
+  /* ✅ Content area styling (same structure as dashboard.html & visitor.html) */
+  .main-content {
+      min-height: 100vh;
+      padding: 2rem 2rem 6rem 2rem;
+      transition: all 0.3s ease;
+  }
+
   .form-card {
       background: #fff;
-      border-radius: 15px;
-      padding: 30px;
-      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      border-radius: 20px;
+      padding: 40px 30px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      max-width: 850px;
+      margin: 2rem auto;
   }
+
+  .form-card h4 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #333;
+  }
+
+  .form-label {
+      font-weight: 600;
+      color: #444;
+  }
+
+  .form-control {
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      transition: all 0.2s ease-in-out;
+  }
+
+  .form-control:focus {
+      border-color: #3a86ff;
+      box-shadow: 0 0 0 0.2rem rgba(58, 134, 255, 0.15);
+  }
+
   .btn-submit {
       background-color: #3a86ff;
-      color: white;
+      color: #fff;
       border-radius: 10px;
-      padding: 10px 20px;
+      padding: 12px 28px;
+      font-weight: 600;
+      border: none;
+      transition: all 0.2s ease-in-out;
   }
+
   .btn-submit:hover {
       background-color: #2f6fd6;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(58, 134, 255, 0.3);
+  }
+
+  /* ✅ Sidebar & responsive behavior */
+  @media (max-width: 991px) {
+      .col-auto.px-0 {
+          display: none; /* hide sidebar */
+      }
+
+      .main-content {
+          padding: 1.5rem 1rem 6rem 1rem;
+      }
+
+      .form-card {
+          padding: 25px 20px;
+          border-radius: 15px;
+          box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      }
+
+      h4 {
+          font-size: 1.4rem;
+      }
   }
 </style>
 
 <div class="container-fluid">
   <div class="row">
-
-    <!-- ✅ Sidebar -->
+    
+    <!-- ✅ Sidebar (same as dashboard & visitor) -->
     <div class="col-auto px-0">
       {% include 'include/sidebar.html' %}
     </div>
 
-    <!-- ✅ Main Content -->
-    <div class="col ps-4 pe-5 py-4 mt-4" data-aos="fade-up" data-aos-duration="800">
+    <!-- ✅ Main Content (same pattern as dashboard.html) -->
+    <div class="col ps-lg-1 pe-lg-5 main-content" data-aos="fade-up" data-aos-duration="800">
       <div class="form-card">
-        <h4 class="mb-4 text-center fw-bold">🗓️ Create New Event</h4>
+        <h4 class="mb-4 text-center">🗓️ Create New Event</h4>
 
         {% if messages %}
           {% for message in messages %}
@@ -48,7 +109,7 @@
         <form method="POST">
           {% csrf_token %}
           <div class="row mb-3">
-            <div class="col-md-6">
+            <div class="col-md-6 mb-3 mb-md-0">
               <label class="form-label">Event Title *</label>
               <input type="text" name="title" class="form-control" placeholder="Enter event title" required>
             </div>
@@ -59,7 +120,7 @@
           </div>
 
           <div class="row mb-3">
-            <div class="col-md-6">
+            <div class="col-md-6 mb-3 mb-md-0">
               <label class="form-label">Start Time *</label>
               <input type="time" name="start_time" class="form-control" required>
             </div>
@@ -87,18 +148,21 @@
           </div>
 
           <div class="text-center">
-            <button type="submit" class="btn btn-submit">Create Event</button>
+            <button type="submit" class="btn btn-submit">
+              <i class="bi bi-plus-circle me-2"></i>Create Event
+            </button>
           </div>
         </form>
       </div>
     </div>
+
   </div>
 </div>
 
-<!-- ✅ AOS Animation JS -->
+<!-- ✅ AOS Animation -->
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script>
-  AOS.init();
+  AOS.init({ duration: 1000, once: true });
 </script>
 
 {% endblock %}

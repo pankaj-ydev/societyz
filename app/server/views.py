@@ -323,19 +323,12 @@ def CreateNewEvents_FunctionView(request):
 
 @login_required
 def NotifyUser_FunctionView(request):
-    view_type = request.GET.get('view', 'notify')  # 'notify' or 'request'
-
-    if view_type == 'request':
-        # Filter all unreviewed requests for this user
-        data = AdminUserProfileRequest.objects.filter(U_Status='not_check', Recived='admin').order_by('-id')
-        current_tab = 'request'
-    else:
-        data = Notification.objects.all().order_by('-id')
-        current_tab = 'notify'
-
+    notifications = Notification.objects.all().order_by('-id')
+    requests_data = AdminUserProfileRequest.objects.filter(U_Status='not_check', Recived='admin').order_by('-id')
+    
     return render(request, 'log/notify.html', {
-        "Data": data,
-        "current_tab": current_tab,
+        "notifications": notifications,
+        "requests_data": requests_data,
     })
 
 @login_required

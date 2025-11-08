@@ -8,7 +8,9 @@
 <style>
     body {
         background-color: #f9fafb;
+        overflow-x: hidden; /* prevent horizontal scroll */
     }
+
     .main-content .card {
         transition: none !important;
         box-shadow: none !important;
@@ -18,6 +20,30 @@
         box-shadow: none !important;
         transform: none !important;
         background-color: #fff !important;
+    }
+
+    /* ✅ Responsive Layout Fix */
+    @media (max-width: 991px) {
+        .row {
+            flex-direction: column;
+        }
+
+        .col-auto {
+            width: 100%;
+        }
+
+        /* Hide sidebar on mobile */
+        .col-auto > #sidebar {
+            display: none !important;
+        }
+
+        /* Main content full width and add bottom space for navbar */
+        .main-content {
+            padding-bottom: 100px !important;
+        }
+        .mt-5{
+            margin-top: -20px !important;
+        }
     }
 </style>
 
@@ -30,7 +56,7 @@
         </div>
 
         <!-- Main Content Column -->
-        <div class="col pe-5 mb-5 main-content">
+        <div class="col pe-lg-5 ps-lg-1 mb-5 main-content">
             
             <!-- 👋 Welcome Section -->
             <h2 class="mb-2 mt-5 fw-bold display-6"
@@ -96,7 +122,6 @@
                                 <i class="bi bi-clock-history text-success fs-3"></i>
                             </div>
                             <h2 class="fw-bold mt-3 text-success">{{ today_event|indian_comma }}</h2>
-                            <!-- <p class="small text-muted mb-0">Pr Month Due on 5th {{ next_month }}</p> -->
                         </div>
                     </div>
                 </div>
@@ -208,7 +233,12 @@
     once: true,
     offset: 80,
     easing: 'ease-in-out',
-    mirror: true   // elements animate both on scroll down & up
+    mirror: true
+  });
+
+  /* Prevent accidental horizontal scroll on resize */
+  window.addEventListener("resize", function() {
+    document.body.style.overflowX = "hidden";
   });
 </script>
 
