@@ -7,98 +7,106 @@
 
 <style>
   body {
-      background-color: #f9fafb;
-      overflow-x: hidden;
+    background-color: #f5f7fa;
+    overflow-x: hidden;
   }
 
-  /* ✅ Content area styling (same structure as dashboard.html & visitor.html) */
   .main-content {
-      min-height: 100vh;
-      padding: 2rem 2rem 6rem 2rem;
-      transition: all 0.3s ease;
+    min-height: 100vh;
+    padding: 2rem 1rem 6rem 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.3s ease;
   }
 
   .form-card {
-      background: #fff;
-      border-radius: 20px;
-      padding: 40px 30px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-      max-width: 850px;
-      margin: 2rem auto;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 40px 35px;
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.08);
+    max-width: 700px;
+    width: 100%;
   }
 
   .form-card h4 {
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: #333;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #222;
+    text-align: center;
+    margin-bottom: 25px;
   }
 
   .form-label {
-      font-weight: 600;
-      color: #444;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 6px;
+    display: block;
   }
 
   .form-control {
-      border-radius: 10px;
-      border: 1px solid #ddd;
-      transition: all 0.2s ease-in-out;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    transition: all 0.2s ease;
+    padding: 10px 14px;
   }
 
   .form-control:focus {
-      border-color: #3a86ff;
-      box-shadow: 0 0 0 0.2rem rgba(58, 134, 255, 0.15);
+    border-color: #3a86ff;
+    box-shadow: 0 0 0 0.2rem rgba(58, 134, 255, 0.2);
   }
 
   .btn-submit {
-      background-color: #3a86ff;
-      color: #fff;
-      border-radius: 10px;
-      padding: 12px 28px;
-      font-weight: 600;
-      border: none;
-      transition: all 0.2s ease-in-out;
+    background-color: #3a86ff;
+    color: #fff;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-weight: 600;
+    border: none;
+    transition: all 0.2s ease-in-out;
   }
 
   .btn-submit:hover {
-      background-color: #2f6fd6;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 10px rgba(58, 134, 255, 0.3);
+    background-color: #2f6fd6;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(58, 134, 255, 0.35);
   }
 
-  /* ✅ Sidebar & responsive behavior */
-  @media (max-width: 991px) {
-      .col-auto.px-0 {
-          display: none; /* hide sidebar */
-      }
+  .form-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 
-      .main-content {
-          padding: 1.5rem 1rem 6rem 1rem;
-      }
+  .form-check-label {
+    color: #444;
+    font-weight: 500;
+  }
 
-      .form-card {
-          padding: 25px 20px;
-          border-radius: 15px;
-          box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-      }
+  @media (max-width: 768px) {
+    .form-card {
+      padding: 25px 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    }
 
-      h4 {
-          font-size: 1.4rem;
-      }
+    h4 {
+      font-size: 1.4rem;
+    }
   }
 </style>
 
 <div class="container-fluid">
-  <div class="row">
-    
-    <!-- ✅ Sidebar (same as dashboard & visitor) -->
+  <div class="row justify-content-center">
+    <!-- Sidebar -->
     <div class="col-auto px-0">
-      {% include 'include/sidebar.html' %}
-    </div>
+            {% include 'include/sidebar.html' %}
+        </div>
 
-    <!-- ✅ Main Content (same pattern as dashboard.html) -->
-    <div class="col ps-lg-1 pe-lg-5 main-content" data-aos="fade-up" data-aos-duration="800">
+    <!-- Main Content -->
+    <div class="col-lg-9 col-md-10 main-content" data-aos="fade-up">
       <div class="form-card">
-        <h4 class="mb-4 text-center">🗓️ Create New Event</h4>
+        <h4>🗓️ Create New Event</h4>
 
         {% if messages %}
           {% for message in messages %}
@@ -149,20 +157,30 @@
 
           <div class="text-center">
             <button type="submit" class="btn btn-submit">
-              <i class="bi bi-plus-circle me-2"></i>Create Event
+              <i class="bi bi-plus-circle me-2"></i> Create Event
             </button>
           </div>
         </form>
       </div>
     </div>
-
   </div>
 </div>
 
 <!-- ✅ AOS Animation -->
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script>
-  AOS.init({ duration: 1000, once: true });
+  AOS.init({
+    duration: 1000,
+    once: true,
+    offset: 80,
+    easing: 'ease-in-out',
+    mirror: true
+  });
+
+  // Prevent horizontal scroll issue on resize
+  window.addEventListener("resize", () => {
+    document.body.style.overflowX = "hidden";
+  });
 </script>
 
 {% endblock %}

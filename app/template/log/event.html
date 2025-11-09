@@ -8,7 +8,7 @@
 <style>
 body {
     background-color: #f9fafb;
-    overflow-x: hidden !important; /* Prevent horizontal scroll */
+    overflow-x: hidden !important;
 }
 
 /* ✅ Card Hover */
@@ -32,14 +32,27 @@ body {
         display: none !important;
     }
 
-    /* Full width + space for bottom nav */
+    /* ✅ Fix main content alignment issue */
     .main-content {
-        padding-bottom: 100px !important;
         padding-left: 1rem !important;
         padding-right: 1rem !important;
+        margin: 0 auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
     }
 
-    /* Filter and create button responsive */
+    /* ✅ Remove Bootstrap's column gaps but keep minimal space */
+    .col {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+    }
+
+    /* ✅ Bottom space for nav */
+    .main-content {
+        padding-bottom: 100px !important;
+    }
+
+    /* Filter + Create button responsive */
     .filter-create-wrapper {
         flex-direction: column;
         gap: 1rem;
@@ -59,6 +72,11 @@ body {
     }
 
     /* Event card responsive layout */
+    .card {
+        margin-bottom: 1rem;
+        border-radius: 10px;
+    }
+
     .card .row {
         flex-direction: column;
         align-items: flex-start !important;
@@ -80,11 +98,16 @@ body {
     .card span {
         font-size: 0.85rem;
     }
+}
 
-    .card {
-        margin-bottom: 1rem;
+/* ✅ Extra small devices (≤480px) */
+@media (max-width: 480px) {
+    .main-content {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
     }
 }
+
 </style>
 
 <div class="container-fluid">
@@ -187,7 +210,6 @@ AOS.init({
     mirror: true
 });
 
-/* Prevent horizontal scroll */
 window.addEventListener("resize", function() {
     document.body.style.overflowX = "hidden";
 });
