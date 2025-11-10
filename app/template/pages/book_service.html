@@ -1,10 +1,14 @@
 {% extends 'base.html' %}
 {% block body %}
 
-<style>
-  body { background-color: #f9fafb; }
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
-  /* Premium Button Styling */
+<style>
+  body {
+    background-color: #f9fafb;
+  }
+
+  /* Buttons */
   .btn-premium {
     padding: 0.55rem 1.4rem;
     font-size: 0.95rem;
@@ -36,13 +40,94 @@
     transform: translateY(-2px);
     box-shadow: 0 6px 14px rgba(107, 114, 128, 0.2);
   }
-</style>
 
-<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  /* Card Styling */
+  .card {
+    border: none;
+    border-radius: 16px;
+  }
+
+  .card-body {
+    padding: 3rem;
+  }
+
+  h2 {
+    font-size: 1.9rem;
+  }
+
+  /* Responsive Layout Fixes */
+  @media (max-width: 991px) {
+    /* Hide sidebar on tablet and below */
+    .col-auto > #sidebar {
+      display: none !important;
+    }
+
+    .col.pe-5.mt-5 {
+      padding-right: 1rem !important;
+      margin-top: 2rem !important;
+      position: relative;
+      left: -18px !important; /* fixes tab view alignment */
+    }
+
+    .card-body {
+      padding: 2rem;
+    }
+
+    h2 {
+      font-size: 1.6rem;
+    }
+
+    .btn-premium {
+      font-size: 0.9rem;
+      padding: 0.5rem 1.2rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* Mobile view optimization */
+    .card{
+      margin-left: -20px !important;
+    }
+    .col.pe-5.mt-5 {
+      padding-right: 0.75rem !important;
+      margin-top: 1.5rem !important;
+      left: -12px !important;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+    }
+
+    p.text-muted {
+      font-size: 0.9rem;
+    }
+
+    form .form-label {
+      font-size: 0.9rem;
+    }
+
+    .btn-premium {
+      width: 48%;
+      font-size: 0.85rem;
+    }
+
+    .d-flex.justify-content-between {
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .d-flex.justify-content-between .btn {
+      width: 100%;
+    }
+  }
+</style>
 
 <div class="container-fluid">
   <div class="row">
-
     <!-- Sidebar -->
     <div class="col-auto px-0">
       {% include 'include/sidebar.html' %}
@@ -51,12 +136,11 @@
     <!-- Main Content -->
     <div class="col pe-5 mt-5">
       <div class="row justify-content-center">
-        <div class="col-lg-7">
+        <div class="col-lg-7 col-md-9 col-sm-11">
 
-          <div class="card shadow-lg rounded-4" data-aos="fade-up">
-            <div class="card-body p-5">
-
-              <h2 class="fw-bold mb-4 text-center" data-aos="fade-down">📋 Book Service Request</h2>
+          <div class="card shadow-lg" data-aos="fade-up">
+            <div class="card-body">
+              <h2 class="fw-bold mb-3 text-center" data-aos="fade-down">📋 Book Service Request</h2>
               <p class="text-muted text-center mb-4" data-aos="fade-down" data-aos-delay="100">
                 Fill in the details below to request <strong>{{ category|title }}</strong> service.
               </p>
@@ -86,13 +170,9 @@
 
                 <!-- Buttons -->
                 <div class="d-flex justify-content-between mt-4">
-                  <!-- Back Button -->
                   <a href="{% url 'server:service' %}" class="btn btn-premium btn-premium-secondary">⬅ Back</a>
-                  
-                  <!-- Submit Button -->
                   <button type="submit" class="btn btn-premium btn-premium-primary">Submit Request</button>
                 </div>
-
               </form>
             </div>
           </div>
@@ -100,7 +180,6 @@
         </div>
       </div>
     </div>
-
   </div>
 </div>
 
