@@ -1,5 +1,4 @@
 from django.shortcuts import render, redirect, HttpResponse, get_object_or_404
-from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login
 from server.models import SocietyProfile, Notification, Visitor, EventLog, ServiceRequest, AdminUserProfileRequest, AdminProfile
 from server.management import signup, build

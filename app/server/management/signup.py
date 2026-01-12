@@ -1,35 +1,36 @@
 from django.shortcuts import render, redirect
 from server.models import SocietyProfile, AdminUserProfileRequest, ReferralHistory, AdminProfile
 from django.contrib import messages
-from django.contrib.auth.models import User
+from server.models import User
+from django.contrib.auth import get_user_model
 
 def UserSignup(request):
-    """
-    Default User Model Signup
-    """
-    mobile = request.POST.get('mobile')      # username ke liye
-    gmail = request.POST.get('email')        # email ke liye
+    mobile = request.POST.get('mobile')
+    gmail = request.POST.get('email')
     full_name = request.POST.get('full_name')
     password1 = request.POST.get('password1')
     password2 = request.POST.get('password2')
-    
-    if User.objects.filter(username=mobile, email=gmail).exists():
+
+    User = get_user_model()
+
+    # Check if user already exists by mobile or email
+    if User.objects.filter(mobile=mobile).exists() or (gmail and User.objects.filter(email=gmail).exists()):
         return 'exist'
 
-    # Check if passwords not match
+    # Check passwords match
     if password1 != password2:
         return 'password'
 
-    # User instance create
-    user = User.objects.create(
-        username=mobile,
+    # Create user
+    user = User.objects.create_user(
+        mobile=mobile,
+        fullname=full_name,
         email=gmail,
-        first_name=full_name
+        password=password1
     )
-    user.set_password(password1)
-    user.save()
 
     return user
+
 
 def GenerateNewCode(prefix: str = "SOCIETYZ"):
     """

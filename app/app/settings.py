@@ -140,7 +140,7 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://d2bd255ad091.ngrok-free.app",  # apna current ngrok link daalo
+    "https://4431e1d92411.ngrok-free.app",
 ]
 
 
@@ -152,3 +152,5 @@ EMAIL_HOST_USER = 'sureshpolai6364@gmail.com'  # tumhara Gmail
 EMAIL_HOST_PASSWORD = 'ypfxylccvvnfjbpj'       # spaces hata ke
 DEFAULT_FROM_EMAIL = 'sureshpolai6364@gmail.com'
 
+
+AUTH_USER_MODEL = 'server.User'  # replace 'server' with your app name
