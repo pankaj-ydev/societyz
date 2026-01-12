@@ -81,14 +81,27 @@
             </li>
           {% else %}
               {% if "/in/" == request.path %}
-                <li class="nav-item mx-2">
-                  <a class="btn btn-primary fw-semibold shadow-sm" href="{% url 'server:dash' %}">
-                    Dashboard <span class="text-white-50">— Verified</span>
-                  </a>
-                </li>
+                {% if is_admin %}
+                  <li class="nav-item mx-2">
+                    <a class="btn btn-danger fw-semibold" href="">
+                      Admin Panel
+                    </a>
+                  </li>
+                  <li class="nav-item mx-2">
+      <a class="btn btn-outline-danger fw-semibold shadow-sm"
+         href="{% url 'server:logout' %}">
+        🚪 Logout
+      </a>
+    </li>
+                {% else %}
+                  <li class="nav-item mx-2">
+                    <a class="btn btn-primary fw-semibold shadow-sm" href="{% url 'server:dash' %}">
+                      Dashboard <span class="text-white-50">— Verified</span>
+                    </a>
+                  </li>
+                {% endif %}
               {% endif %}
           {% endif %}
-          
         </ul>
     </div>
 

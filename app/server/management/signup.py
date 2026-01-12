@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from server.models import SocietyProfile, AdminUserProfileRequest, ReferralHistory
+from server.models import SocietyProfile, AdminUserProfileRequest, ReferralHistory, AdminProfile
 from django.contrib import messages
 from django.contrib.auth.models import User
 
@@ -55,6 +55,40 @@ def GenerateNewCode(prefix: str = "SOCIETYZ"):
 
     return f"{prefix}-{new_number}"
 
+def GenerateAdminCode():
+    last = AdminProfile.objects.last()
+    if last:
+        try:
+            number = int(last.AdminCode.split('-')[1]) + 1
+        except:
+            number = 1001
+    else:
+        number = 1001
+
+    return f"ADMIN-{number}"
+
+def AdminSignup(request):
+
+    user = UserSignup(request)
+
+    if user in ['exist', 'password']:
+        return user
+
+    # 🔐 Django Permissions
+    user.is_staff = True
+    user.is_superuser = True
+    user.save()
+
+    AdminProfile.objects.create(
+        UserLink=user,
+        AdminCode=GenerateAdminCode(),
+        FullName=request.POST.get('full_name'),
+        Mobile=request.POST.get('mobile'),
+        Email=request.POST.get('email'),
+        Role='super_admin'
+    )
+
+    return user
 
 def SocietyUser(request, user):
     """

@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, HttpResponse, get_object_or_404
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login
-from server.models import SocietyProfile, Notification, Visitor, EventLog, ServiceRequest, AdminUserProfileRequest
+from server.models import SocietyProfile, Notification, Visitor, EventLog, ServiceRequest, AdminUserProfileRequest, AdminProfile
 from server.management import signup, build
 from django.contrib import messages
 from server.management.fun import get_user_access
@@ -30,34 +30,55 @@ def LoginUser_FunctionView(request):
         mobile_no = request.POST.get('mobile_no')
         password = request.POST.get('password')
 
-        # Step 1: User authenticate
+        # Step 1: Authenticate user
         user = authenticate(request, username=mobile_no, password=password)
+
         if user is None:
             messages.error(request, "❌ Invalid mobile number or password.")
             return render(request, 'auth/login.html')
 
+        # 🔑 Step 2: Check ADMIN first
+        admin_profile = AdminProfile.objects.filter(UserLink=user).first()
+
+        if admin_profile:
+            if not admin_profile.is_active:
+                messages.error(request, "🚫 Admin account is disabled.")
+                return render(request, 'auth/login.html')
+
+            login(request, user)
+            return redirect('server:home')  # 👈 admin landing page
+
+        # 👤 Step 3: Check Society User
         try:
-            # Step 2: SocietyProfile data fetch
             profile = SocietyProfile.objects.get(UserLink=user)
         except SocietyProfile.DoesNotExist:
-            messages.error(request, "❌ Your profile was not found in our records.")
+            messages.error(request, "❌ Your profile was not found.")
             return render(request, 'auth/login.html')
 
-        # Step 3: Approval & Status check
+        # Step 4: Approval & status check
         if profile.status != 'allowed':
-            messages.error(request, "🚫 Your account status is not 'allowed'. Please contact the society admin for assistance.")
+            messages.error(
+                request,
+                "🚫 Your account is not allowed. Please contact admin."
+            )
             return render(request, 'auth/login.html')
 
         if profile.Approval != 'accepted':
             if profile.Approval == 'pending':
-                messages.warning(request, "⌛ Your signup request is still pending. You will receive an email once it gets approved.")
+                messages.warning(
+                    request,
+                    "⌛ Your signup request is pending approval."
+                )
             else:
-                messages.error(request, "❌ Your signup request has been rejected.")
+                messages.error(
+                    request,
+                    "❌ Your signup request has been rejected."
+                )
             return render(request, 'auth/login.html')
 
-        # Step 4: Login allow
+        # Step 5: Normal user login
         login(request, user)
-        return redirect('server:dash')  # Replace with your home/dashboard page
+        return redirect('server:dash')
 
     return render(request, 'auth/login.html')
 
@@ -106,6 +127,30 @@ def SignupManagement_Function(request): # Add is Staff Status True For Managemen
         return signup.ManagementSignup(request=request, user=user)
 
     return render(request, 'auth/signup_mang.html')
+
+
+def AdminSignup_FunctionView(request):
+    if request.method == "POST":
+
+        if request.POST.get("secret_key") != "SOCIETYZ_ADMIN_2026":
+            messages.error(request, "Invalid Admin Secret Key")
+            return redirect('server:admin_signup')
+
+        result = signup.AdminSignup(request)
+
+        if result == 'exist':
+            messages.error(request, "Admin already exists")
+            return redirect('server:admin_signup')
+
+        if result == 'password':
+            messages.error(request, "Password mismatch")
+            return redirect('server:admin_signup')
+
+        messages.success(request, "Admin account created successfully")
+        return redirect('server:login')
+
+    return render(request, 'auth/admin_signup.html')
+
 
 def logout_confirm(request):
     if request.method == "POST":

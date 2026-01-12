@@ -8,6 +8,38 @@ from datetime import date
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator
 
+class AdminProfile(models.Model):
+
+    UserLink = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='admin_profile'
+    )
+
+    AdminCode = models.CharField(max_length=100, unique=True)
+    FullName = models.CharField(max_length=200)
+
+    # Optional
+    Mobile = models.CharField(max_length=15)
+    Email = models.EmailField()
+
+    # Admin Roles
+    setAdminRole = [
+        ('super_admin', 'Super Admin'),
+        ('society_admin', 'Society Admin'),
+        ('staff_admin', 'Staff Admin'),
+    ]
+    Role = models.CharField(max_length=20, choices=setAdminRole, default='society_admin')
+
+    is_active = models.BooleanField(default=True)
+
+    created_datetime = models.DateTimeField(auto_now_add=True)
+    updated_datetime = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Admin : {self.FullName}"
+
+
 class SocietyProfile(models.Model):
 
     # User Basic Details
