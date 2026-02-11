@@ -217,7 +217,7 @@ def UserProfileView(request):
 @login_required
 def DashBoardUser_FunctionView(request):
     ProfileData = get_user_access(UData=request.user)
-    userName = ProfileData.UserLink.get_full_name()
+    userName = ProfileData.UserLink.fullname
 
     # Visitors
     Visitor_data = Visitor.objects.filter(

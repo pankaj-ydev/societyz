@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block body %}
+<div class="container d-flex flex-column justify-content-center align-items-center vh-100 text-center">
+    <div class="display-1 fw-bold text-danger">500</div>
+    <h1 class="mb-4">Internal Server Error</h1>
+    <p class="lead text-muted mb-5">
+        Something went wrong on our end. We have logged this error and our team is looking into it.
+    </p>
+    <a href="{% url 'server:home' %}" class="btn btn-outline-danger btn-lg rounded-pill px-5">
+        <i class='bx bx-refresh'></i> Try Again
+    </a>
+</div>
+{% endblock %}

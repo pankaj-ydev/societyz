@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-auto px-0">
+            {% include 'include/sidebar.html' %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="col p-3 p-md-4" style="padding-bottom: 100px;">
+            <h2 class="mb-4 text-primary"><i class='bx bxs-dashboard'></i> Admin Dashboard</h2>
+
+            <!-- Stats Cards -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-0 bg-primary text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Users</h5>
+                            <h2 class="display-6 fw-bold">{{ total_users }}</h2>
+                            <i class='bx bxs-user-detail fs-1 position-absolute top-0 end-0 p-3 opacity-50'></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-0 bg-warning text-dark">
+                        <div class="card-body">
+                            <h5 class="card-title">Pending Approvals</h5>
+                            <h2 class="display-6 fw-bold">{{ pending_approvals }}</h2>
+                            <a href="{% url 'server:admin_users' %}?status=pending" class="stretched-link"></a>
+                            <i class='bx bxs-user-check fs-1 position-absolute top-0 end-0 p-3 opacity-50'></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-0 bg-success text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Service Requests</h5>
+                            <h2 class="display-6 fw-bold">{{ total_services }}</h2>
+                            <i class='bx bxs-wrench fs-1 position-absolute top-0 end-0 p-3 opacity-50'></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-0 bg-danger text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Pending Services</h5>
+                            <h2 class="display-6 fw-bold">{{ pending_services }}</h2>
+                            <a href="{% url 'server:admin_requests' %}?status=pending" class="stretched-link"></a>
+                            <i class='bx bxs-time-five fs-1 position-absolute top-0 end-0 p-3 opacity-50'></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <a href="{% url 'server:admin_users' %}"
+                        class="card shadow-sm text-decoration-none h-100 folder-card">
+                        <div class="card-body text-center p-5">
+                            <i class='bx bxs-group fs-1 text-primary mb-3'></i>
+                            <h5 class="card-title text-dark">Manage Users</h5>
+                            <p class="text-muted">View, Approve, or Reject Users</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{% url 'server:admin_requests' %}"
+                        class="card shadow-sm text-decoration-none h-100 folder-card">
+                        <div class="card-body text-center p-5">
+                            <i class='bx bxs-cog fs-1 text-danger mb-3'></i>
+                            <h5 class="card-title text-dark">Service Requests</h5>
+                            <p class="text-muted">Handle Maintenance Tickets</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{% url 'server:admin_notifications' %}"
+                        class="card shadow-sm text-decoration-none h-100 folder-card">
+                        <div class="card-body text-center p-5">
+                            <i class='bx bxs-bell fs-1 text-warning mb-3'></i>
+                            <h5 class="card-title text-dark">Notifications</h5>
+                            <p class="text-muted">Send Alerts to Society</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{% url 'server:admin_referrals' %}"
+                        class="card shadow-sm text-decoration-none h-100 folder-card">
+                        <div class="card-body text-center p-5">
+                            <i class='bx bxs-share-alt fs-1 text-info mb-3'></i>
+                            <h5 class="card-title text-dark">Referrals</h5>
+                            <p class="text-muted">Track User Referrals</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

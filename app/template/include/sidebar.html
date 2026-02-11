@@ -1,134 +1,140 @@
+{% if user.is_staff or user.is_superuser %}
+{% include 'include/sidebar_security.html' %}
+{% else %}
 {% load static %}
 
 <link rel="stylesheet" href="{% static 'css/home/sidebar.css' %}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
-<div class="container-fluid">
-  <div class="row">
+<!-- ✅ DESKTOP SIDEBAR -->
+<div id="sidebar" class="col-auto px-0 transition-sidebar d-none d-lg-block">
+  <div class="sidebar-inner d-flex flex-column flex-shrink-0 p-3 bg-white border-end">
 
-    <!-- ✅ DESKTOP SIDEBAR -->
-    <div id="sidebar" class="col-auto px-0 transition-sidebar d-none d-lg-block">
-      <div class="sidebar-inner d-flex flex-column flex-shrink-0 p-3 bg-white border-end">
-        
-        <!-- Toggle -->
-        <div class="text-end mb-3">
-          <i id="sidebarToggle" class="bi bi-three-dots-vertical" style="cursor:pointer;"></i>
-        </div>
+    <!-- Toggle -->
+    <div class="text-end mb-3">
+      <i id="sidebarToggle" class="bi bi-three-dots-vertical" style="cursor:pointer;"></i>
+    </div>
 
-        <!-- Profile -->
-        <a href="{% url 'server:user_profile' %}" class="profile-link text-decoration-none text-dark mb-4 pb-3 border-bottom d-flex align-items-center">
-          {% if UserProfileImg == None %}
-            <img src="https://i.pravatar.cc/48" class="rounded-circle me-2 sidebar-icon" width="48" height="48">
-          {% else %}
-            <img src="/media/{{ UserProfileImg }}" class="rounded-circle me-2 sidebar-icon" width="48" height="48">
-          {% endif %}
-          <div class="sidebar-text">
-            <div class="fw-bold">{{ Nameofuser }}</div>
-            <div class="text-muted small">{{ UserCatInSociety }} - {{ UserRoomNo }}</div>
-          </div>
-        </a>
-
-        <!-- Navigation -->
-        <ul class="nav nav-pills flex-column mb-auto gap-1">
-          <li><a href="{% url 'server:dash' %}" class="nav-link {% if request.resolver_match.url_name == 'dash' %}active{% endif %}">
-            <i class="bi bi-house-door-fill me-2"></i> <span class="sidebar-text">Dashboard</span></a></li>
-
-          <li><a href="{% url 'server:visitor' %}" class="nav-link {% if request.resolver_match.url_name == 'visitor' %}active{% endif %}">
-            <i class="bi bi-person-fill me-2"></i> <span class="sidebar-text">Visitor Logs</span></a></li>
-
-          <li><a href="{% url 'server:event' %}" class="nav-link {% if request.resolver_match.url_name == 'event' %}active{% endif %}">
-            <i class="bi bi-calendar-event-fill me-2"></i> <span class="sidebar-text">Events</span></a></li>
-
-          <li><a href="{% url 'server:notify' %}" class="nav-link {% if request.resolver_match.url_name == 'notify' %}active{% endif %}">
-            <i class="bi bi-bell-fill me-2"></i> <span class="sidebar-text">Notifications</span></a></li>
-
-          <li><a href="{% url 'server:service' %}" class="nav-link {% if request.resolver_match.url_name == 'service' %}active{% endif %}">
-            <i class="bi bi-lightning-fill me-2"></i> <span class="sidebar-text">Service Request</span></a></li>
-
-          <li><a href="{% url 'server:society_check' %}" class="nav-link {% if request.resolver_match.url_name == 'society_check' %}active{% endif %}">
-            <i class="bi bi-building-fill me-2"></i> <span class="sidebar-text">Buy Property</span></a></li>
-
-          <li><a href="{% url 'server:logout' %}" class="nav-link">
-            <i class="bi bi-power me-2"></i> <span class="sidebar-text">Logout</span></a></li>
-        </ul>
+    <!-- Profile -->
+    <a href="{% url 'server:user_profile' %}"
+      class="profile-link text-decoration-none text-dark mb-4 pb-3 border-bottom d-flex align-items-center">
+      {% if UserProfileImg == None %}
+      <img src="https://i.pravatar.cc/48" class="rounded-circle me-2 sidebar-icon" width="48" height="48">
+      {% else %}
+      <img src="/media/{{ UserProfileImg }}" class="rounded-circle me-2 sidebar-icon" width="48" height="48">
+      {% endif %}
+      <div class="sidebar-text">
+        <div class="fw-bold">{{ Nameofuser }}</div>
+        <div class="text-muted small">{{ UserCatInSociety }} - {{ UserRoomNo }}</div>
       </div>
-    </div>
+    </a>
 
-    <!-- ✅ MAIN CONTENT -->
-    <div class="col p-4" style="padding-bottom: 80px;">
-      {% block body %}{% endblock %}
-    </div>
+    <!-- Navigation -->
+    <ul class="nav nav-pills flex-column mb-auto gap-1">
+      <li><a href="{% url 'server:dash' %}"
+          class="nav-link {% if request.resolver_match.url_name == 'dash' %}active{% endif %}">
+          <i class="bi bi-house-door-fill me-2"></i> <span class="sidebar-text">Dashboard</span></a></li>
 
+      <li><a href="{% url 'server:visitor' %}"
+          class="nav-link {% if request.resolver_match.url_name == 'visitor' %}active{% endif %}">
+          <i class="bi bi-person-fill me-2"></i> <span class="sidebar-text">Visitor Logs</span></a></li>
+
+      <li><a href="{% url 'server:event' %}"
+          class="nav-link {% if request.resolver_match.url_name == 'event' %}active{% endif %}">
+          <i class="bi bi-calendar-event-fill me-2"></i> <span class="sidebar-text">Events</span></a></li>
+
+      <li><a href="{% url 'server:notify' %}"
+          class="nav-link {% if request.resolver_match.url_name == 'notify' %}active{% endif %}">
+          <i class="bi bi-bell-fill me-2"></i> <span class="sidebar-text">Notifications</span></a></li>
+
+      <li><a href="{% url 'server:service' %}"
+          class="nav-link {% if request.resolver_match.url_name == 'service' %}active{% endif %}">
+          <i class="bi bi-lightning-fill me-2"></i> <span class="sidebar-text">Service Request</span></a></li>
+
+      <li><a href="{% url 'server:society_check' %}"
+          class="nav-link {% if request.resolver_match.url_name == 'society_check' %}active{% endif %}">
+          <i class="bi bi-building-fill me-2"></i> <span class="sidebar-text">Buy Property</span></a></li>
+
+      <li><a href="{% url 'server:request_service' %}"
+          class="nav-link {% if request.resolver_match.url_name == 'request_service' %}active{% endif %}">
+          <i class="bi bi-clipboard-check-fill me-2"></i> <span class="sidebar-text">My Requests</span></a></li>
+
+      <li><a href="{% url 'server:logout' %}" class="nav-link">
+          <i class="bi bi-power me-2"></i> <span class="sidebar-text">Logout</span></a></li>
+    </ul>
   </div>
 </div>
 
 <!-- ✅ MOBILE NAVBAR -->
 <style>
-.mobile-nav-wrapper {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  background: #ffffff;
-  border-top: 1px solid #e5e7eb;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
-  z-index: 1050;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-}
+  .mobile-nav-wrapper {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+    z-index: 1050;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
 
-.mobile-nav {
-  display: flex;
-  min-width: max-content;
-  justify-content: flex-start;
-  align-items: center;
-  padding: 0.4rem 0.6rem;
-  gap: 1.2rem;
-}
+  .mobile-nav {
+    display: flex;
+    min-width: max-content;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 0.4rem 0.6rem;
+    gap: 1.2rem;
+  }
 
-/* Hide scrollbar */
-.mobile-nav-wrapper::-webkit-scrollbar {
-  display: none;
-}
-.mobile-nav-wrapper {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
+  /* Hide scrollbar */
+  .mobile-nav-wrapper::-webkit-scrollbar {
+    display: none;
+  }
 
-.mobile-nav a {
-  flex: 0 0 auto;
-  text-align: center;
-  color: #6b7280;
-  font-size: 0.75rem;
-  text-decoration: none;
-  transition: all 0.3s ease;
-  position: relative;
-  padding: 0.4rem 0.6rem;
-  border-radius: 10px;
-}
+  .mobile-nav-wrapper {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 
-.mobile-nav a i {
-  font-size: 1.35rem;
-  display: block;
-  margin-bottom: 2px;
-  transition: transform 0.3s ease, color 0.3s ease;
-}
+  .mobile-nav a {
+    flex: 0 0 auto;
+    text-align: center;
+    color: #6b7280;
+    font-size: 0.75rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+    padding: 0.4rem 0.6rem;
+    border-radius: 10px;
+  }
 
-.mobile-nav a.active i {
-  color: #3a86ff;
-  transform: translateY(-3px);
-}
+  .mobile-nav a i {
+    font-size: 1.35rem;
+    display: block;
+    margin-bottom: 2px;
+    transition: transform 0.3s ease, color 0.3s ease;
+  }
 
-.mobile-nav a.active span {
-  color: #3a86ff;
-  font-weight: 600;
-}
+  .mobile-nav a.active i {
+    color: #3a86ff;
+    transform: translateY(-3px);
+  }
 
-/* Hide entire mobile bar on large screens */
-@media (min-width: 992px) {
-  .mobile-nav-wrapper { display: none !important; }
-}
+  .mobile-nav a.active span {
+    color: #3a86ff;
+    font-weight: 600;
+  }
+
+  /* Hide entire mobile bar on large screens */
+  @media (min-width: 992px) {
+    .mobile-nav-wrapper {
+      display: none !important;
+    }
+  }
 </style>
 
 <div class="mobile-nav-wrapper">
@@ -141,8 +147,9 @@
       <i class="bi bi-person-fill"></i><span>Visitors</span>
     </a>
 
-    <a href="{% url 'server:event' %}" class="{% if request.resolver_match.url_name == 'event' %}active{% endif %}">
-      <i class="bi bi-calendar-event-fill"></i><span>Events</span>
+    <a href="{% url 'server:request_service' %}"
+      class="{% if request.resolver_match.url_name == 'request_service' %}active{% endif %}">
+      <i class="bi bi-clipboard-check-fill"></i><span>My Reqs</span>
     </a>
 
     <a href="{% url 'server:notify' %}" class="{% if request.resolver_match.url_name == 'notify' %}active{% endif %}">
@@ -153,11 +160,8 @@
       <i class="bi bi-lightning-fill"></i><span>Service</span>
     </a>
 
-    <a href="{% url 'server:society_check' %}" class="{% if request.resolver_match.url_name == 'society_check' %}active{% endif %}">
-      <i class="bi bi-building-fill"></i><span>Property</span>
-    </a>
-
-    <a href="{% url 'server:user_profile' %}" class="{% if request.resolver_match.url_name == 'user_profile' %}active{% endif %}">
+    <a href="{% url 'server:user_profile' %}"
+      class="{% if request.resolver_match.url_name == 'user_profile' %}active{% endif %}">
       <i class="bi bi-person-circle"></i><span>Profile</span>
     </a>
 
@@ -169,21 +173,22 @@
 
 <!-- ✅ SCRIPT SECTION -->
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  // Sidebar toggle
-  const sidebar = document.getElementById("sidebar");
-  const toggleBtn = document.getElementById("sidebarToggle");
-  if (toggleBtn) {
-    toggleBtn.addEventListener("click", () => {
-      sidebar.classList.toggle("collapsed");
-    });
-  }
+  document.addEventListener("DOMContentLoaded", () => {
+    // Sidebar toggle
+    const sidebar = document.getElementById("sidebar");
+    const toggleBtn = document.getElementById("sidebarToggle");
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        sidebar.classList.toggle("collapsed");
+      });
+    }
 
-  // Scroll to active mobile link
-  const activeLink = document.querySelector(".mobile-nav a.active");
-  const wrapper = document.querySelector(".mobile-nav-wrapper");
-  if (activeLink && wrapper) {
-    activeLink.scrollIntoView({ behavior: "smooth", inline: "center" });
-  }
-});
+    // Scroll to active mobile link
+    const activeLink = document.querySelector(".mobile-nav a.active");
+    const wrapper = document.querySelector(".mobile-nav-wrapper");
+    if (activeLink && wrapper) {
+      activeLink.scrollIntoView({ behavior: "smooth", inline: "center" });
+    }
+  });
 </script>
+{% endif %}

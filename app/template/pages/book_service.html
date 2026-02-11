@@ -57,8 +57,9 @@
 
   /* Responsive Layout Fixes */
   @media (max-width: 991px) {
+
     /* Hide sidebar on tablet and below */
-    .col-auto > #sidebar {
+    .col-auto>#sidebar {
       display: none !important;
     }
 
@@ -66,7 +67,7 @@
       padding-right: 1rem !important;
       margin-top: 2rem !important;
       position: relative;
-      left: -18px !important; /* fixes tab view alignment */
+      /* left: 0 !important; */
     }
 
     .card-body {
@@ -84,14 +85,16 @@
   }
 
   @media (max-width: 767px) {
+
     /* Mobile view optimization */
-    .card{
-      margin-left: -20px !important;
+    .card {
+      /* margin-left: 0 !important; */
     }
+
     .col.pe-5.mt-5 {
       padding-right: 0.75rem !important;
       margin-top: 1.5rem !important;
-      left: -12px !important;
+      /* left: 0 !important; */
     }
 
     .card-body {
@@ -165,7 +168,8 @@
                 <!-- Description -->
                 <div class="mb-3">
                   <label for="description" class="form-label">Description</label>
-                  <textarea id="description" name="description" rows="4" class="form-control" placeholder="Describe your issue or service request..."></textarea>
+                  <textarea id="description" name="description" rows="4" class="form-control"
+                    placeholder="Describe your issue or service request..."></textarea>
                 </div>
 
                 <!-- Buttons -->

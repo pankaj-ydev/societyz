@@ -8,7 +8,8 @@
 <style>
     body {
         background-color: #f9fafb;
-        overflow-x: hidden; /* Prevent horizontal scroll */
+        overflow-x: hidden;
+        /* Prevent horizontal scroll */
     }
 
     .main-content .card {
@@ -91,7 +92,7 @@
         }
 
         /* Hide sidebar on mobile */
-        .col-auto > #sidebar {
+        .col-auto>#sidebar {
             display: none !important;
         }
 
@@ -117,8 +118,9 @@
         .filter-search .input-group {
             flex: 1;
         }
-        .mt-4{
-            margin-top: -20px !important;
+
+        .mt-4 {
+            margin-top: 1rem !important;
         }
     }
 </style>
@@ -134,44 +136,38 @@
         <!-- Main Content -->
         <div class="col pe-lg-5 ps-lg-1 mt-4 mb-5 main-content" data-aos="fade-up" data-aos-duration="1200">
 
-            <h2 class="mb-2 fw-bold display-6"
-                data-aos="fade-down"
-                data-aos-delay="100"
-                data-aos-duration="1200"
+            <h2 class="mb-2 fw-bold display-6" data-aos="fade-down" data-aos-delay="100" data-aos-duration="1200"
                 style="letter-spacing: 0.5px;">
                 Visitor Logs
             </h2>
 
-            <p class="text-muted mb-4"
-               data-aos="fade-up"
-               data-aos-delay="200"
-               data-aos-duration="1000">
-               Track all visitor entries and exits to your building.
+            <p class="text-muted mb-4" data-aos="fade-up" data-aos-delay="200" data-aos-duration="1000">
+                Track all visitor entries and exits to your building.
             </p>
 
             <!-- ✅ Filter Buttons -->
-            <form method="POST" action="{% url 'server:visitor' %}"
-                  data-aos="zoom-in-up"
-                  data-aos-delay="200"
-                  data-aos-duration="1000">
+            <form method="POST" action="{% url 'server:visitor' %}" data-aos="zoom-in-up" data-aos-delay="200"
+                data-aos-duration="1000">
                 {% csrf_token %}
                 <div class="filter-bar mb-4">
                     <div class="filter-buttons">
                         <button type="submit" name="filter" value="all"
-                            class="btn {% if selected_filter == 'all' or not selected_filter %}btn-dark{% else %}btn-outline-secondary{% endif %}">All Visits</button>
+                            class="btn {% if selected_filter == 'all' or not selected_filter %}btn-dark{% else %}btn-outline-secondary{% endif %}">All
+                            Visits</button>
                         <button type="submit" name="filter" value="today"
                             class="btn {% if selected_filter == 'today' %}btn-dark{% else %}btn-outline-secondary{% endif %}">Today</button>
                         <button type="submit" name="filter" value="week"
-                            class="btn {% if selected_filter == 'week' %}btn-dark{% else %}btn-outline-secondary{% endif %}">This Week</button>
+                            class="btn {% if selected_filter == 'week' %}btn-dark{% else %}btn-outline-secondary{% endif %}">This
+                            Week</button>
                         <button type="submit" name="filter" value="month"
-                            class="btn {% if selected_filter == 'month' %}btn-dark{% else %}btn-outline-secondary{% endif %}">This Month</button>
+                            class="btn {% if selected_filter == 'month' %}btn-dark{% else %}btn-outline-secondary{% endif %}">This
+                            Month</button>
                     </div>
 
                     <div class="filter-search">
                         <div class="input-group">
-                            <input type="text" name="search" class="form-control"
-                                   placeholder="Search visitor..."
-                                   value="{{ search }}">
+                            <input type="text" name="search" class="form-control" placeholder="Search visitor..."
+                                value="{{ search }}">
                         </div>
                         <button type="submit" class="btn btn-outline-secondary">Search</button>
                     </div>
@@ -207,10 +203,8 @@
             </div>
 
             <!-- ✅ Visitor Table -->
-            <div class="card border rounded-3 shadow-sm"
-                 data-aos="fade-up"
-                 data-aos-delay="200"
-                 data-aos-duration="1000">
+            <div class="card border rounded-3 shadow-sm" data-aos="fade-up" data-aos-delay="200"
+                data-aos-duration="1000">
                 <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom">
                     <strong>Recent Visitor Activity</strong>
                     <a href="{% url 'server:visitor' %}" class="small text-primary text-decoration-none">Refresh</a>
@@ -231,29 +225,29 @@
                             </thead>
                             <tbody>
                                 {% if Visitor_data %}
-                                    {% for VD in Visitor_data %}
-                                        <tr data-aos="fade-up" data-aos-delay="{{ forloop.counter|add:'2' }}00">
-                                            <td><strong>{{ VD.visiting }}</strong></td>
-                                            <td>{{ VD.adding_user }}</td>
-                                            <td>{{ VD.purpose|truncatewords:3 }}</td>
-                                            <td>{{ VD.created_datetime|date:"M d, Y" }}</td>
-                                            <td>{{ VD.get_entry_time }}</td>
-                                            <td>{{ VD.get_exit_time }}</td>
-                                            <td>
-                                                {% if VD.status == 'inside' %}
-                                                    <span class="badge bg-primary px-2 py-1">Inside</span>
-                                                {% elif VD.status == 'exited' %}
-                                                    <span class="badge bg-secondary px-2 py-1">Exited</span>
-                                                {% else %}
-                                                    <span class="badge bg-danger px-2 py-1">Other</span>
-                                                {% endif %}
-                                            </td>
-                                        </tr>
-                                    {% endfor %}
+                                {% for VD in Visitor_data %}
+                                <tr data-aos="fade-up" data-aos-delay="{{ forloop.counter|add:'2' }}00">
+                                    <td><strong>{{ VD.visiting }}</strong></td>
+                                    <td>{{ VD.adding_user }}</td>
+                                    <td>{{ VD.purpose|truncatewords:3 }}</td>
+                                    <td>{{ VD.created_datetime|date:"M d, Y" }}</td>
+                                    <td>{{ VD.get_entry_time }}</td>
+                                    <td>{{ VD.get_exit_time }}</td>
+                                    <td>
+                                        {% if VD.status == 'inside' %}
+                                        <span class="badge bg-primary px-2 py-1">Inside</span>
+                                        {% elif VD.status == 'exited' %}
+                                        <span class="badge bg-secondary px-2 py-1">Exited</span>
+                                        {% else %}
+                                        <span class="badge bg-danger px-2 py-1">Other</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
                                 {% else %}
-                                    <tr>
-                                        <td colspan="7" class="text-center text-muted py-4">No visitors found</td>
-                                    </tr>
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">No visitors found</td>
+                                </tr>
                                 {% endif %}
                             </tbody>
                         </table>
@@ -269,18 +263,18 @@
 <!-- ✅ AOS JS -->
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script>
-  AOS.init({
-    duration: 1000,
-    once: true,
-    offset: 80,
-    easing: 'ease-in-out',
-    mirror: true
-  });
+    AOS.init({
+        duration: 1000,
+        once: true,
+        offset: 80,
+        easing: 'ease-in-out',
+        mirror: true
+    });
 
-  // Prevent horizontal scroll issue on resize
-  window.addEventListener("resize", () => {
-    document.body.style.overflowX = "hidden";
-  });
+    // Prevent horizontal scroll issue on resize
+    window.addEventListener("resize", () => {
+        document.body.style.overflowX = "hidden";
+    });
 </script>
 
 {% endblock %}

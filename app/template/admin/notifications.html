@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-auto px-0">
+            {% include 'include/sidebar.html' %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="col p-3 p-md-4" style="padding-bottom: 100px;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-warning"><i class='bx bxs-bell-ring'></i> Notification Center</h2>
+            </div>
+
+            <div class="row">
+                <!-- Create Notification -->
+                <div class="col-md-4 order-md-2 mb-4">
+                    <div class="card shadow border-0">
+                        <div class="card-header bg-warning text-dark fw-bold">Send Notification</div>
+                        <div class="card-body">
+                            <form method="POST">
+                                {% csrf_token %}
+                                {% for field in form %}
+                                <div class="mb-3">
+                                    <label class="form-label">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text
+                                        }}</small>{% endif %}
+                                </div>
+                                {% endfor %}
+                                <button type="submit" class="btn btn-dark w-100">Send Now</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History -->
+                <div class="col-md-8 order-md-1">
+                    <h4 class="mb-3">Sent History</h4>
+                    <div class="card border-0 shadow-sm">
+                        <div class="list-group list-group-flush">
+                            {% for n in history %}
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h5 class="mb-1 text-{{ n.icon_color|slice:'-0' }}">{{ n.title }}</h5>
+                                    <small>{{ n.created_datetime|timesince }} ago</small>
+                                </div>
+                                <p class="mb-1">{{ n.message }}</p>
+                                <small class="text-muted">
+                                    To: {% if n.target_user %}User: {{ n.target_user.fullname }}{% else %}All
+                                    Residents{% endif %}
+                                    | Valid till: {{ n.valid_until|default:"Indefinite" }}
+                                </small>
+                            </div>
+                            {% empty %}
+                            <div class="list-group-item text-center py-4">No notifications sent yet.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

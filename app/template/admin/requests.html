@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-auto px-0">
+            {% include 'include/sidebar.html' %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="col p-3 p-md-4" style="padding-bottom: 100px;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-danger"><i class='bx bxs-wrench'></i> Service Requests</h2>
+            </div>
+
+            <!-- Filter -->
+            <div class="mb-3">
+                <a href="?status=all"
+                    class="btn btn-sm {% if status_filter == 'all' %}btn-dark{% else %}btn-outline-dark{% endif %}">All</a>
+                <a href="?status=pending"
+                    class="btn btn-sm {% if status_filter == 'pending' %}btn-warning{% else %}btn-outline-warning{% endif %}">Pending</a>
+                <a href="?status=progress"
+                    class="btn btn-sm {% if status_filter == 'progress' %}btn-info{% else %}btn-outline-info{% endif %}">In
+                    Progress</a>
+                <a href="?status=completed"
+                    class="btn btn-sm {% if status_filter == 'completed' %}btn-success{% else %}btn-outline-success{% endif %}">Completed</a>
+            </div>
+
+            <div class="row">
+                {% for req in requests %}
+                <div class="col-md-6 mb-3">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <h5 class="card-title text-capitalize">{{ req.category }}</h5>
+                                <span
+                                    class="badge {% if req.status == 'pending' %}bg-warning{% elif req.status == 'completed' %}bg-success{% else %}bg-info{% endif %}">{{
+                                    req.status|title }}</span>
+                            </div>
+                            <p class="text-muted mb-1"><small>By: {{ req.users.UserLink.fullname }} ({{
+                                    req.users.Room_no }})</small></p>
+                            <p class="card-text">{{ req.description }}</p>
+                            <p class="text-muted"><small><i class='bx bx-calendar'></i> Requested for: {{ req.on_date
+                                    }}</small></p>
+
+                            <form method="POST" class="d-flex gap-2 align-items-center mt-3" style="max-width: 300px;">
+                                {% csrf_token %}
+                                <input type="hidden" name="req_id" value="{{ req.id }}">
+                                <select name="status" class="form-select form-select-sm">
+                                    <option value="pending" {% if req.status=='pending' %}selected{% endif %}>
+                                    <option value="progress" {% if req.status=='progress' %}selected{% endif %}>
+                                    <option value="completed" {% if req.status=='completed' %}selected{% endif %}>
+                                    <option value="cancel" {% if req.status=='cancel' %}selected{% endif %}>
+
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <h4 class="text-muted">No service requests found.</h4>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

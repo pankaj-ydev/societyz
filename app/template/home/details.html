@@ -6,13 +6,13 @@
 <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 <style>
   body {
-        background-color: #f9fafb;
-    }
+    background-color: #f9fafb;
+  }
 </style>
 
 <div class="container-fluid">
   <div class="row">
-    
+
     <!-- Sidebar -->
     <div class="col-auto px-0">
       {% include 'include/sidebar.html' %}
@@ -20,7 +20,7 @@
 
     <!-- Main Content -->
     <div class="col pe-5 mt-5 mb-5" data-aos="fade-left" data-aos-delay="200">
-      
+
       <!-- Back link -->
       <a href="{% url 'server:society_check' %}" class="btn btn-light mb-3" data-aos="zoom-in">
         <i class="bi bi-arrow-left"></i> Back to Buildings
@@ -28,7 +28,7 @@
 
       <div class="card shadow-sm rounded-3" data-aos="zoom-in-up" data-aos-delay="150">
         <div class="card-body">
-          
+
           <!-- Header -->
           <div class="d-flex justify-content-between align-items-start mb-3" data-aos="fade-down">
             <div>
@@ -39,15 +39,15 @@
             </div>
             <div class="text-end" data-aos="zoom-in" data-aos-delay="200">
               {% if room.status == "rent" %}
-                <span class="badge bg-success fs-6">For Rent</span>
+              <span class="badge bg-success fs-6">For Rent</span>
               {% elif room.status == "buy" %}
-                <span class="badge bg-warning fs-6">Available to Buy</span>
+              <span class="badge bg-warning fs-6">Available to Buy</span>
               {% elif room.status == "sold" %}
-                <span class="badge bg-danger fs-6">Sold</span>
+              <span class="badge bg-danger fs-6">Sold</span>
               {% elif room.status == "off" %}
-                <span class="badge bg-dark fs-6">Inactive</span>
+              <span class="badge bg-dark fs-6">Inactive</span>
               {% else %}
-                <span class="badge bg-secondary fs-6">Other</span>
+              <span class="badge bg-secondary fs-6">Other</span>
               {% endif %}
               <small class="text-muted d-block mt-1">
                 Last updated: {{ room.updated_at|date:"M d, Y" }}
@@ -96,23 +96,23 @@
               <h6 class="mb-2" data-aos="fade-left">Notes</h6>
               <ul data-aos="fade-up" data-aos-delay="100">
                 {% if room.get_maintenance_price %}
-                  <li>Maintenance: ₹{{ room.get_maintenance_price }}/month</li>
+                <li>Maintenance: ₹{{ room.get_maintenance_price }}/month</li>
                 {% endif %}
                 <li>Parking: Available (₹{{ room.get_parking_price }})</li>
                 {% if room.preferred_tenant %}
-                  <li>Preferred tenant: {{ room.preferred_tenant }}</li>
+                <li>Preferred tenant: {{ room.preferred_tenant }}</li>
                 {% endif %}
               </ul>
             </div>
 
             <!-- Right column -->
             <div class="col-md-5" data-aos="fade-left">
-              
+
               <!-- Owner Info -->
               <div class="card mb-3" data-aos="zoom-in" data-aos-delay="200">
                 <div class="card-body">
                   <h6 class="card-title mb-2">Owner / Current Tenant</h6>
-                  <p class="mb-1"><strong>{{ room.society.UserLink.first_name }} {{ room.society.UserLink.last_name }}</strong></p>
+                  <p class="mb-1"><strong>{{ room.society.UserLink.fullname }}</strong></p>
                   <p class="mb-1 text-muted">{{ room.society.User_Category|title }}</p>
                   <p class="mb-1"><i class="bi bi-telephone me-2"></i> {{ room.society.UserLink.username }}</p>
                   <p class="mb-0"><i class="bi bi-envelope me-2"></i> {{ room.society.UserLink.email }}</p>
@@ -124,18 +124,18 @@
                 <h6 class="mb-2">Status & Actions</h6>
                 <div class="d-grid gap-2">
                   {% if room.status == "rent" %}
-                    <a href="#" class="btn btn-primary">Request to Rent</a>
-                    <a href="#" class="btn btn-outline-primary">Request Visit</a>
-                    <a href="#" class="btn btn-warning">Request to Buy</a>
+                  <a href="#" class="btn btn-primary">Request to Rent</a>
+                  <a href="#" class="btn btn-outline-primary">Request Visit</a>
+                  <a href="#" class="btn btn-warning">Request to Buy</a>
                   {% elif room.status == "buy" %}
-                    <a href="#" class="btn btn-warning">Request to Buy</a>
-                    <a href="#" class="btn btn-outline-primary">Request Visit</a>
+                  <a href="#" class="btn btn-warning">Request to Buy</a>
+                  <a href="#" class="btn btn-outline-primary">Request Visit</a>
                   {% elif room.status == "sold" %}
-                    <button class="btn btn-secondary" disabled>Already Sold</button>
+                  <button class="btn btn-secondary" disabled>Already Sold</button>
                   {% elif room.status == "off" %}
-                    <button class="btn btn-secondary" disabled>Unavailable</button>
+                  <button class="btn btn-secondary" disabled>Unavailable</button>
                   {% else %}
-                    <a href="#" class="btn btn-outline-dark">Contact Admin</a>
+                  <a href="#" class="btn btn-outline-dark">Contact Admin</a>
                   {% endif %}
                 </div>
               </div>
@@ -194,6 +194,9 @@
 </script>
 
 <style>
-  .badge { font-size: 0.95rem; padding: 0.45rem 0.6rem; }
+  .badge {
+    font-size: 0.95rem;
+    padding: 0.45rem 0.6rem;
+  }
 </style>
 {% endblock %}

@@ -47,9 +47,7 @@ def get_user_information(request):
     if user_data:
         context.update({
             "Nameofuser": (
-                user_data.UserLink.first_name.title()
-                if user_data.UserLink.first_name
-                else user_data.UserLink.username
+                user_data.UserLink.fullname.title()
             ),
             "UserCatInSociety": user_data.User_Category.title(),
             "UserRoomNo": user_data.Room_no,

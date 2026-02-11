@@ -1,5 +1,5 @@
 from django.urls import path
-from server import views
+from server import views, admin_views
 
 app_name = 'server'
 
@@ -26,4 +26,16 @@ urlpatterns = [
 
     path('message/', views.ErrorMessage, name='error'),
     path('email/', views.test_email),
+
+    # 🔹 ADMIN SYSTEM PORTS
+    path('admin-dashboard/', admin_views.admin_dashboard, name='admin_dashboard'),
+    path('admin/users/', admin_views.admin_users, name='admin_users'),
+    path('admin/approvals/', admin_views.admin_approvals, name='admin_approvals'),
+    path('admin/approve/<int:user_id>/', admin_views.approve_user, name='approve_user'),
+    path('admin/referrals/', admin_views.admin_referrals, name='admin_referrals'),
+    path('admin/requests/', admin_views.admin_requests, name='admin_requests'),
+    path('admin/notifications/', admin_views.admin_notifications, name='admin_notifications'),
+    path('admin/error-logs/', admin_views.admin_error_logs, name='admin_error_logs'),
+    path('admin/delete-error/<int:log_id>/', admin_views.admin_error_delete, name='admin_error_delete'),
+    path('admin/clear-errors/', admin_views.admin_error_clear_all, name='admin_error_clear_all'),
 ]

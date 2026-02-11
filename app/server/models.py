@@ -52,6 +52,21 @@ class User(AbstractBaseUser, PermissionsMixin):
     USERNAME_FIELD = 'mobile'
     REQUIRED_FIELDS = ['fullname', 'email']  # required when creating superuser
 
+    # 🔹 Referral System
+    referral_code = models.CharField(max_length=20, unique=True, null=True, blank=True)
+    referred_by = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, related_name='referrals')
+
+    def save(self, *args, **kwargs):
+        if not self.referral_code:
+            import random, string
+            chars = string.ascii_uppercase + string.digits
+            while True:
+                code = ''.join(random.choices(chars, k=8))
+                if not User.objects.filter(referral_code=code).exists():
+                    self.referral_code = code
+                    break
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.fullname} ({self.mobile})"
 
@@ -138,6 +153,10 @@ class SocietyProfile(models.Model):
     created_datetime = models.DateTimeField(auto_now_add=True)  # Banane ka date & time
     updated_datetime = models.DateTimeField(auto_now=True)      # Last update ka date & time
     year = models.PositiveIntegerField(default=datetime.now().year)  # ✅ Fixed
+
+    # 🔹 Approval System Tracking
+    approved_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_users')
+    approved_at = models.DateTimeField(null=True, blank=True)
 
     def save(self, *args, **kwargs):
         self.year = datetime.now().year  # ✅ Fixed
@@ -294,6 +313,10 @@ class Notification(models.Model):
 
     # Valid until
     valid_until = models.DateField(null=True, blank=True)
+
+    # 🔹 Targeted Notification
+    target_user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name='personal_notifications')
+    is_read = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):
         self.year = datetime.now().year
@@ -497,3 +520,13 @@ class ServiceRequest(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+class ErrorLog(models.Model):
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    url = models.CharField(max_length=500)
+    error_message = models.TextField()
+    traceback = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Error at {self.url} on {self.created_at}"

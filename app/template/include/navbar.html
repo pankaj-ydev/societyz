@@ -1,47 +1,51 @@
 <style>
-    .navbar {
-  font-family: 'Segoe UI', sans-serif;
-  height: 60px; /* fixed navbar height */
-  padding-top: 0;   /* override py-3 */
-  padding-bottom: 0;
-}
+  .navbar {
+    font-family: 'Segoe UI', sans-serif;
+    height: 60px;
+    /* fixed navbar height */
+    padding-top: 0;
+    /* override py-3 */
+    padding-bottom: 0;
+  }
 
-.navbar-brand {
-  height: 60px; /* keep brand container same height */
-  display: flex;
-  align-items: center;
-  position: relative;
-  left: -35px !important;
-  /* gap: 0.5rem; spacing between logo and text */
-}
-.logo-text{
-  position: relative;
-  left: -10px !important;
-}
+  .navbar-brand {
+    height: 60px;
+    /* keep brand container same height */
+    display: flex;
+    align-items: center;
+    position: relative;
+    left: -35px !important;
+    /* gap: 0.5rem; spacing between logo and text */
+  }
 
-.navbar-brand img {
-  width: 80px;  /* slightly bigger logo */
-  height: 80px;
-  object-fit: contain;
-}
+  .logo-text {
+    position: relative;
+    left: -10px !important;
+  }
 
-.nav-link {
-  font-weight: 500;
-  color: #333 !important;
-}
+  .navbar-brand img {
+    width: 80px;
+    /* slightly bigger logo */
+    height: 80px;
+    object-fit: contain;
+  }
 
-.btn-primary {
-  background-color: #007aff;
-  border: none;
-  padding: 8px 18px;
-  font-size: 0.95rem;
-  border-radius: 6px;
-}
+  .nav-link {
+    font-weight: 500;
+    color: #333 !important;
+  }
 
-.btn-primary:hover {
-  background-color: #0066e6;
-}
+  .btn-primary {
+    background-color: #007aff;
+    border: none;
+    padding: 8px 18px;
+    font-size: 0.95rem;
+    border-radius: 6px;
+  }
 
+  .btn-primary:hover {
+    background-color: #0066e6;
+  }
 </style>
 
 <nav class="navbar navbar-expand-lg bg-white shadow-sm px-4 sticky-top">
@@ -55,54 +59,108 @@
     </a>
 
     <!-- Toggler -->
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarNavDropdown"
-    >
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown">
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <!-- Menu -->
     <div class="collapse navbar-collapse" id="navbarNavDropdown">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0"></ul>
+      <!-- Left Side (Main Navigation) -->
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        {% if user.is_authenticated %}
+        {% if user.is_staff or user.is_superuser %}
+        <!-- 🛡️ ADMIN NAVIGATION -->
+        <li class="nav-item">
+          <a class="nav-link {% if 'admin-dashboard' in request.path %}active fw-bold text-primary{% endif %}"
+            href="{% url 'server:admin_dashboard' %}">Dashboard</a>
+        </li>
 
-        <ul class="navbar-nav ms-auto align-items-center">
-          
-          {% if not user.is_authenticated %}
-            <li class="nav-item mx-2">
-              <a class="nav-link" href="{% url 'server:login' %}">Login</a>
-            </li>
-            <li class="nav-item mx-2">
-              <a class="btn btn-primary fw-semibold shadow-sm" href="{% url 'server:signup' %}">
-                Get started <span class="text-white-50">— it’s free</span>
-              </a>
-            </li>
-          {% else %}
-              {% if "/in/" == request.path %}
-                {% if is_admin %}
-                  <li class="nav-item mx-2">
-                    <a class="btn btn-danger fw-semibold" href="">
-                      Admin Panel
-                    </a>
-                  </li>
-                  <li class="nav-item mx-2">
-      <a class="btn btn-outline-danger fw-semibold shadow-sm"
-         href="{% url 'server:logout' %}">
-        🚪 Logout
-      </a>
-    </li>
-                {% else %}
-                  <li class="nav-item mx-2">
-                    <a class="btn btn-primary fw-semibold shadow-sm" href="{% url 'server:dash' %}">
-                      Dashboard <span class="text-white-50">— Verified</span>
-                    </a>
-                  </li>
-                {% endif %}
-              {% endif %}
-          {% endif %}
-        </ul>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Management</a>
+          <ul class="dropdown-menu shadow-sm border-0">
+            <li><a class="dropdown-item" href="{% url 'server:admin_users' %}"><i
+                  class='bx bxs-group me-2'></i>Users</a></li>
+            <li><a class="dropdown-item" href="{% url 'server:admin_approvals' %}"><i
+                  class='bx bxs-user-check me-2'></i>Approvals</a></li>
+            <li><a class="dropdown-item" href="{% url 'server:admin_referrals' %}"><i
+                  class='bx bxs-share-alt me-2'></i>Referrals</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Services</a>
+          <ul class="dropdown-menu shadow-sm border-0">
+            <li><a class="dropdown-item" href="{% url 'server:admin_requests' %}"><i
+                  class='bx bxs-wrench me-2'></i>Service Requests</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link {% if 'notification' in request.path %}active fw-bold{% endif %}"
+            href="{% url 'server:admin_notifications' %}">Notifications</a>
+        </li>
+
+        {% else %}
+        <!-- 👤 USER NAVIGATION -->
+        <li class="nav-item">
+          <a class="nav-link {% if 'dash' in request.path %}active fw-bold text-primary{% endif %}"
+            href="{% url 'server:dash' %}">Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'service' in request.path %}active fw-bold{% endif %}"
+            href="{% url 'server:service' %}">Services</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'request' in request.path %}active fw-bold{% endif %}"
+            href="{% url 'server:request_service' %}">My Requests</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'notify' in request.path %}active fw-bold{% endif %}"
+            href="{% url 'server:notify' %}">Notifications</a>
+        </li>
+        {% endif %}
+        {% endif %}
+      </ul>
+
+      <!-- Right Side (Profile & Logout) -->
+      <ul class="navbar-nav ms-auto align-items-center">
+        {% if not user.is_authenticated %}
+        <li class="nav-item mx-2">
+          <a class="nav-link" href="{% url 'server:login' %}">Login</a>
+        </li>
+        <li class="nav-item mx-2">
+          <a class="btn btn-primary fw-semibold shadow-sm" href="{% url 'server:signup' %}">
+            Get started <span class="text-white-50">— it’s free</span>
+          </a>
+        </li>
+        {% else %}
+        <!-- Role Badge -->
+        {% if user.is_staff or user.is_superuser %}
+        <li class="nav-item me-3">
+          <span class="badge bg-danger">ADMIN</span>
+        </li>
+        {% else %}
+        <li class="nav-item me-3">
+          <span class="badge bg-light text-dark border">RESIDENT</span>
+        </li>
+        {% endif %}
+
+        <!-- Profile Link -->
+        <li class="nav-item mx-2">
+          <a class="nav-link" href="{% url 'server:user_profile' %}">
+            <i class='bx bxs-user-circle fs-4 text-secondary' style="vertical-align: middle;"></i>
+          </a>
+        </li>
+
+        <!-- Logout -->
+        <li class="nav-item mx-2">
+          <a class="btn btn-outline-danger btn-sm fw-semibold shadow-sm rounded-pill px-3"
+            href="{% url 'server:logout' %}">
+            Logout
+          </a>
+        </li>
+        {% endif %}
+      </ul>
     </div>
 
   </div>

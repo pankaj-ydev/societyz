@@ -1,0 +1,163 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/home/sidebar.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<!-- ✅ ADMIN DESKTOP SIDEBAR -->
+<div id="sidebar" class="col-auto px-0 transition-sidebar d-none d-lg-block">
+    <div class="sidebar-inner d-flex flex-column flex-shrink-0 p-3 bg-white border-end">
+
+        <!-- Toggle -->
+        <div class="text-end mb-3">
+            <i id="sidebarToggle" class="bi bi-three-dots-vertical" style="cursor:pointer;"></i>
+        </div>
+
+        <!-- Admin Profile -->
+        <a href="{% url 'server:user_profile' %}"
+            class="profile-link text-decoration-none text-dark mb-4 pb-3 border-bottom d-flex align-items-center">
+            <!-- Use static or fallback image for admin if context missing -->
+            <div class="bg-danger text-white rounded-circle me-2 d-flex align-items-center justify-content-center sidebar-icon"
+                style="width: 48px; height: 48px;">
+                <i class="bi bi-shield-lock-fill fs-4"></i>
+            </div>
+            <div class="sidebar-text">
+                <div class="fw-bold">{{ request.user.fullname|default:"Admin" }}</div>
+                <div class="text-muted small">Administrator</div>
+            </div>
+        </a>
+
+        <!-- Admin Navigation -->
+        <ul class="nav nav-pills flex-column mb-auto gap-1">
+            <li><a href="{% url 'server:admin_dashboard' %}"
+                    class="nav-link {% if 'admin-dashboard' in request.path %}active{% endif %}">
+                    <i class="bi bi-speedometer2 me-2"></i> <span class="sidebar-text">Dashboard</span></a></li>
+
+            <li><a href="{% url 'server:admin_users' %}"
+                    class="nav-link {% if 'admin/users' in request.path %}active{% endif %}">
+                    <i class="bi bi-people-fill me-2"></i> <span class="sidebar-text">User Management</span></a>
+            </li>
+
+            <li><a href="{% url 'server:admin_approvals' %}"
+                    class="nav-link {% if 'admin/approvals' in request.path %}active{% endif %}">
+                    <i class="bi bi-person-check-fill me-2"></i> <span class="sidebar-text">Approvals</span></a>
+            </li>
+
+            <li><a href="{% url 'server:admin_referrals' %}"
+                    class="nav-link {% if 'admin/referrals' in request.path %}active{% endif %}">
+                    <i class="bi bi-share-fill me-2"></i> <span class="sidebar-text">Referrals</span></a></li>
+
+            <li><a href="{% url 'server:admin_requests' %}"
+                    class="nav-link {% if 'admin/requests' in request.path %}active{% endif %}">
+                    <i class="bi bi-tools me-2"></i> <span class="sidebar-text">Service Requests</span></a></li>
+
+            <li><a href="{% url 'server:admin_notifications' %}"
+                    class="nav-link {% if 'admin/notifications' in request.path %}active{% endif %}">
+                    <i class="bi bi-bell-fill me-2"></i> <span class="sidebar-text">Notifications</span></a>
+            </li>
+
+            <li><a href="{% url 'server:admin_error_logs' %}"
+                    class="nav-link {% if 'admin/error-logs' in request.path %}active{% endif %}">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> <span class="sidebar-text">Error
+                        Logs</span></a>
+            </li>
+
+            <li><a href="{% url 'server:logout' %}" class="nav-link">
+                    <i class="bi bi-power me-2"></i> <span class="sidebar-text">Logout</span></a></li>
+        </ul>
+    </div>
+</div>
+
+<!-- ✅ ADMIN MOBILE NAVBAR -->
+<style>
+    /* Reusing mobile nav styles from sidebar.html, keeping it consistent */
+    .mobile-nav-wrapper {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: #ffffff;
+        border-top: 1px solid #e5e7eb;
+        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+        z-index: 1050;
+        overflow-x: auto;
+    }
+
+    .mobile-nav {
+        display: flex;
+        min-width: max-content;
+        padding: 0.4rem 0.6rem;
+        gap: 1.2rem;
+    }
+
+    .mobile-nav-wrapper::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mobile-nav a {
+        flex: 0 0 auto;
+        text-align: center;
+        color: #6b7280;
+        font-size: 0.75rem;
+        text-decoration: none;
+        padding: 0.4rem 0.6rem;
+    }
+
+    .mobile-nav a i {
+        font-size: 1.35rem;
+        display: block;
+        margin-bottom: 2px;
+    }
+
+    .mobile-nav a.active i {
+        color: #dc3545;
+    }
+
+    /* Red for Admin */
+    .mobile-nav a.active span {
+        color: #dc3545;
+        font-weight: 600;
+    }
+
+    @media (min-width: 992px) {
+        .mobile-nav-wrapper {
+            display: none !important;
+        }
+    }
+</style>
+
+<div class="mobile-nav-wrapper">
+    <div class="mobile-nav">
+        <a href="{% url 'server:admin_dashboard' %}"
+            class="{% if 'admin-dashboard' in request.path %}active{% endif %}">
+            <i class="bi bi-speedometer2"></i><span>Dash</span>
+        </a>
+        <a href="{% url 'server:admin_users' %}" class="{% if 'admin/users' in request.path %}active{% endif %}">
+            <i class="bi bi-people-fill"></i><span>Users</span>
+        </a>
+        <a href="{% url 'server:admin_approvals' %}"
+            class="{% if 'admin/approvals' in request.path %}active{% endif %}">
+            <i class="bi bi-person-check-fill"></i><span>Approve</span>
+        </a>
+        <a href="{% url 'server:admin_requests' %}" class="{% if 'admin/requests' in request.path %}active{% endif %}">
+            <i class="bi bi-tools"></i><span>Service</span>
+        </a>
+        <a href="{% url 'server:admin_notifications' %}"
+            class="{% if 'admin/notifications' in request.path %}active{% endif %}">
+            <i class="bi bi-bell-fill"></i><span>Notify</span>
+        </a>
+        <a href="{% url 'server:admin_error_logs' %}"
+            class="{% if 'admin/error-logs' in request.path %}active{% endif %}">
+            <i class="bi bi-exclamation-triangle-fill"></i><span>Errors</span>
+        </a>
+        <a href="{% url 'server:logout' %}">
+            <i class="bi bi-power"></i><span>Logout</span>
+        </a>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const sidebar = document.getElementById("sidebar");
+        const toggleBtn = document.getElementById("sidebarToggle");
+        if (toggleBtn) toggleBtn.addEventListener("click", () => sidebar.classList.toggle("collapsed"));
+    });
+</script>

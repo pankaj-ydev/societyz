@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-auto px-0">
+            {% include 'include/sidebar.html' %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="col p-3 p-md-4" style="padding-bottom: 100px;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-info"><i class='bx bxs-share-alt'></i> Referral Tracking</h2>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white fw-bold">Referral Log</div>
+                        <div class="card-body p-0">
+                            <table class="table table-striped mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Referred User (New)</th>
+                                        <th>Referred By (Existing)</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if referrals %}
+                                    {% for ref in referrals %}
+                                    <tr>
+                                        <td>
+                                            {{ ref.referred_user.UserLink.fullname }}
+                                            <br><small class="text-muted">{{ ref.referred_user.UserLink.mobile
+                                                }}</small>
+                                        </td>
+                                        <td>
+                                            {{ ref.referrer.UserLink.fullname }}
+                                            <br><span class="badge bg-light text-dark">Code: {{
+                                                ref.referrer.UserLink.referral_code }}</span>
+                                        </td>
+                                        <td>{{ ref.created_at|date:"M d, Y" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="3" class="text-center">No referrals yet.</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-primary text-white">Top Referrers</div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                {% for r in top_referrers %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    {{ r.UserLink.fullname }}
+                                    <span class="badge bg-primary rounded-pill">{{ r.total_refs }}</span>
+                                </li>
+                                {% empty %}
+                                <li class="list-group-item">No data available</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
