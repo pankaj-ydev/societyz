@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib import messages
 from django.db.models import Count, Q
 from django.utils.timezone import now
-from server.models import SocietyProfile, ServiceRequest, Notification, ReferralHistory, ErrorLog
+from server.models import SocietyProfile, ServiceRequest, Notification, ReferralHistory, ErrorLog, Visitor
 from server.forms import AdminNotificationForm, ServiceStatusForm
 from server.decorators import admin_only
 from django.core.paginator import Paginator
@@ -12,16 +12,89 @@ User = get_user_model()
 
 @admin_only
 def admin_dashboard(request):
-    total_users = SocietyProfile.objects.count()
+    from django.db.models import Count, Sum
+    from django.db.models.functions import TruncMonth, TruncDate
+    from datetime import timedelta
+    from django.utils import timezone
+
+    # 1️⃣ TOP STAT CARDS
+    total_users = User.objects.count()
     pending_approvals = SocietyProfile.objects.filter(Approval='pending').count()
     total_services = ServiceRequest.objects.count()
     pending_services = ServiceRequest.objects.filter(status='pending').count()
+    visitors_today = Visitor.today().count()
+    total_notifications = Notification.objects.count()
+    total_errors = ErrorLog.objects.count()
+
+    # 2️⃣ CHARTS DATA
+
+    # A) User Growth (Last 6 Months)
+    six_months_ago = now() - timedelta(days=180)
+    user_growth_qs = User.objects.filter(created_at__gte=six_months_ago)\
+        .annotate(month=TruncMonth('created_at'))\
+        .values('month')\
+        .annotate(count=Count('id'))\
+        .order_by('month')
     
+    user_growth_labels = [entry['month'].strftime('%b %Y') for entry in user_growth_qs]
+    user_growth_data = [entry['count'] for entry in user_growth_qs]
+
+    # B) Service Status Distribution
+    service_status_qs = ServiceRequest.objects.values('status').annotate(count=Count('id'))
+    service_status_labels = [entry['status'].title() for entry in service_status_qs]
+    service_status_data = [entry['count'] for entry in service_status_qs]
+
+    # C) Visitor Trend (Last 7 Days)
+    seven_days_ago = now() - timedelta(days=7)
+    visitor_trend_qs = Visitor.objects.filter(created_datetime__gte=seven_days_ago)\
+        .annotate(day=TruncDate('created_datetime'))\
+        .values('day')\
+        .annotate(count=Count('id'))\
+        .order_by('day')
+    
+    visitor_trend_labels = [entry['day'].strftime('%d %b') for entry in visitor_trend_qs]
+    visitor_trend_data = [entry['count'] for entry in visitor_trend_qs]
+
+    # D) Category Wise Service Requests
+    category_qs = ServiceRequest.objects.values('category').annotate(count=Count('id'))
+    category_labels = [entry['category'].replace('_', ' ').title() for entry in category_qs]
+    category_data = [entry['count'] for entry in category_qs]
+
+    # E) Referral Growth (Last 6 Months) - Reusing 6 months logic
+    referral_growth_qs = ReferralHistory.objects.filter(created_at__gte=six_months_ago)\
+        .annotate(month=TruncMonth('created_at'))\
+        .values('month')\
+        .annotate(count=Count('id'))\
+        .order_by('month')
+
+    referral_labels = [entry['month'].strftime('%b %Y') for entry in referral_growth_qs]
+    referral_data = [entry['count'] for entry in referral_growth_qs]
+
     context = {
+        # Stats
         'total_users': total_users,
         'pending_approvals': pending_approvals,
         'total_services': total_services,
         'pending_services': pending_services,
+        'visitors_today': visitors_today,
+        'total_notifications': total_notifications,
+        'total_errors': total_errors,
+
+        # Charts Data (Raw Lists)
+        'user_growth_labels': user_growth_labels,
+        'user_growth_data': user_growth_data,
+        
+        'service_status_labels': service_status_labels,
+        'service_status_data': service_status_data,
+
+        'visitor_trend_labels': visitor_trend_labels,
+        'visitor_trend_data': visitor_trend_data,
+
+        'category_labels': category_labels,
+        'category_data': category_data,
+
+        'referral_labels': referral_labels,
+        'referral_data': referral_data,
     }
     return render(request, 'admin/dashboard.html', context)
 

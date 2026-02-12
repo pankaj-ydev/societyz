@@ -48,10 +48,10 @@
                                 {% csrf_token %}
                                 <input type="hidden" name="req_id" value="{{ req.id }}">
                                 <select name="status" class="form-select form-select-sm">
-                                    <option value="pending" {% if req.status=='pending' %}selected{% endif %}>
-                                    <option value="progress" {% if req.status=='progress' %}selected{% endif %}>
-                                    <option value="completed" {% if req.status=='completed' %}selected{% endif %}>
-                                    <option value="cancel" {% if req.status=='cancel' %}selected{% endif %}>
+                                    <option value="pending" {% if req.status == 'pending' %}selected{% endif %}>
+                                    <option value="progress" {% if req.status == 'progress' %}selected{% endif %}>
+                                    <option value="completed" {% if req.status == 'completed' %}selected{% endif %}>
+                                    <option value="cancel" {% if req.status == 'cancel' %}selected{% endif %}>
 
                                 </select>
                                 <button type="submit" class="btn btn-sm btn-primary">Update</button>
