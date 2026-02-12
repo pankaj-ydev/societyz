@@ -28,16 +28,44 @@ def admin_dashboard(request):
 
     # 2️⃣ CHARTS DATA
 
-    # A) User Growth (Last 6 Months)
-    six_months_ago = now() - timedelta(days=180)
+    # A) User Growth (Last 6 Months) - Fixed with Zero Filling
+    import calendar
+    from datetime import datetime, timedelta
+
+    # 1. Generate last 6 months list (Year, Month)
+    today = timezone.now().date()
+    last_6_months = []
+    for i in range(5, -1, -1):
+        date = today.replace(day=1) - timedelta(days=i*30) # Approx
+        # Better way to get exact months
+        month_start = (today.replace(day=1) - timedelta(days=i*30)).replace(day=1)
+        # Adjust for edge cases if needed or use dateutil.relativedelta if available, 
+        # but let's stick to standard lib for simplicity and approximations or precise logic
+        # Standard robust way without dateutil:
+        year = today.year
+        month = today.month - i
+        while month <= 0:
+            month += 12
+            year -= 1
+        last_6_months.append(datetime(year, month, 1).date())
+
+    # 2. Query Data
+    six_months_ago = last_6_months[0]
     user_growth_qs = User.objects.filter(created_at__gte=six_months_ago)\
         .annotate(month=TruncMonth('created_at'))\
         .values('month')\
         .annotate(count=Count('id'))\
         .order_by('month')
+
+    # 3. Merge Data with Month List
+    growth_dict = {entry['month'].date(): entry['count'] for entry in user_growth_qs if entry['month']}
     
-    user_growth_labels = [entry['month'].strftime('%b %Y') for entry in user_growth_qs]
-    user_growth_data = [entry['count'] for entry in user_growth_qs]
+    user_growth_labels = []
+    user_growth_data = []
+
+    for month_date in last_6_months:
+        user_growth_labels.append(month_date.strftime('%b %Y'))
+        user_growth_data.append(growth_dict.get(month_date, 0))
 
     # B) Service Status Distribution
     service_status_qs = ServiceRequest.objects.values('status').annotate(count=Count('id'))
