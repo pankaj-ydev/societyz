@@ -93,6 +93,8 @@ class AdminProfile(models.Model):
     ]
     Role = models.CharField(max_length=20, choices=setAdminRole, default='society_admin')
 
+    UserProfileImage = models.ImageField(upload_to='AdminProfile/main/', default='UserProfile/def/demo.png')
+
     is_active = models.BooleanField(default=True)
 
     created_datetime = models.DateTimeField(auto_now_add=True)

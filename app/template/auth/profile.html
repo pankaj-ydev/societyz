@@ -143,20 +143,51 @@
         {% endif %}
 
         <div class="profile-header mb-4">
-          {% if profile.UserProfileImage %}
-          <img src="{{ profile.UserProfileImage.url }}" alt="Profile Image">
+          {% if not is_admin %}
+            <div class="position-relative d-inline-block">
+              {% if profile.UserProfileImage %}
+              <img src="{{ profile.UserProfileImage.url }}" alt="Profile Image">
+              {% else %}
+              <img src="{% static 'img/default_profile.png' %}" alt="Profile Image">
+              {% endif %}
+              <form method="POST" enctype="multipart/form-data" class="position-absolute bottom-0 end-0 m-0 p-0" id="imgFormUser">
+                {% csrf_token %}
+                <label for="imgUploadUser" class="bg-primary text-white rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; cursor: pointer; border: 2px solid #fff;">
+                  <i class="bi bi-camera-fill"></i>
+                </label>
+                <input type="file" name="UserProfileImage" id="imgUploadUser" class="d-none" onchange="document.getElementById('imgFormUser').submit();">
+              </form>
+            </div>
+            <div>
+              <h4 class="fw-bold mb-1">{{ profile.UserLink.fullname }}</h4>
+              <p class="text-muted mb-0">Code: {{ profile.Code }}</p>
+            </div>
+            <button id="editBtn" class="edit-btn ms-auto">✏️ Edit</button>
           {% else %}
-          <img src="{% static 'img/default_profile.png' %}" alt="Profile Image">
+            <div class="position-relative d-inline-block">
+              {% if admin_profile.UserProfileImage %}
+              <img src="{{ admin_profile.UserProfileImage.url }}" alt="Profile Image">
+              {% else %}
+              <img src="{% static 'img/default_profile.png' %}" alt="Profile Image">
+              {% endif %}
+              <form method="POST" enctype="multipart/form-data" class="position-absolute bottom-0 end-0 m-0 p-0" id="imgFormAdmin">
+                {% csrf_token %}
+                <label for="imgUploadAdmin" class="bg-primary text-white rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; cursor: pointer; border: 2px solid #fff;">
+                  <i class="bi bi-camera-fill"></i>
+                </label>
+                <input type="file" name="UserProfileImage" id="imgUploadAdmin" class="d-none" onchange="document.getElementById('imgFormAdmin').submit();">
+              </form>
+            </div>
+            <div>
+              <h4 class="fw-bold mb-1">{{ admin_profile.FullName }}</h4>
+              <p class="text-muted mb-0">Admin Code: {{ admin_profile.AdminCode }}</p>
+            </div>
           {% endif %}
-          <div>
-            <h4 class="fw-bold mb-1">{{ profile.UserLink.fullname }}</h4>
-            <p class="text-muted mb-0">Code: {{ profile.Code }}</p>
-          </div>
-          <button id="editBtn" class="edit-btn ms-auto">✏️ Edit</button>
         </div>
 
         <!-- VIEW MODE -->
         <div id="viewMode">
+          {% if not is_admin %}
           <p><strong>User Address:</strong>
             {% if profile.User_Address == "Same_as" %}
               {{ profile.Main_Address }}
@@ -188,9 +219,15 @@
               Total allowed: <strong>{{ profile.Total_Member }}</strong>
             </div>
           </div>
+          {% else %}
+          <p><strong>Role:</strong> {{ admin_profile.get_Role_display }}</p>
+          <p><strong>Email:</strong> {{ admin_profile.Email|default:"Not Provided" }}</p>
+          <p><strong>Mobile:</strong> {{ admin_profile.Mobile|default:"Not Provided" }}</p>
+          {% endif %}
         </div>
 
         <!-- EDIT MODE -->
+        {% if not is_admin %}
         <form id="editMode" method="POST" enctype="multipart/form-data" style="display:none;">
           {% csrf_token %}
           <div class="row">
@@ -210,18 +247,12 @@
             </div>
           </div>
 
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Profile Image</label>
-              <input type="file" name="UserProfileImage" class="form-control">
-            </div>
-          </div>
-
           <div class="text-center mt-3">
             <button type="submit" class="btn save-btn">💾 Save Changes</button>
             <button type="button" class="btn btn-secondary ms-2" id="cancelEdit">Cancel</button>
           </div>
         </form>
+        {% endif %}
       </div>
 
       <!-- PASSWORD CHANGE -->
@@ -245,6 +276,7 @@
       </div>
 
       <!-- REFERRAL -->
+      {% if not is_admin %}
       <div class="referral-card text-center" data-aos="fade-up" data-aos-duration="800">
         <h5 class="fw-bold mb-3">🎁 Referral Information</h5>
 
@@ -260,6 +292,7 @@
         </div>
         {% endif %}
       </div>
+      {% endif %}
 
     </div>
   </div>

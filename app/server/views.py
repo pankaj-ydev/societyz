@@ -11,6 +11,7 @@ from server.models import RoomListing
 from django.utils.timezone import now
 from datetime import timedelta
 from django.contrib.auth.decorators import login_required
+from server.decorators import society_user_only
 from django.db.models import Sum, F
 from datetime import date
 import calendar
@@ -162,8 +163,17 @@ def ContactUser_FunctionView(request):
 
 @login_required
 def UserProfileView(request):
-    # get profile for the logged-in user (throws 404 if not found)
-    profile = get_object_or_404(SocietyProfile, UserLink=request.user)
+    profile = None
+    admin_profile = None
+    is_admin = False
+
+    try:
+        profile = SocietyProfile.objects.get(UserLink=request.user)
+    except SocietyProfile.DoesNotExist:
+        admin_profile = AdminProfile.objects.filter(UserLink=request.user).first()
+        if not admin_profile:
+            raise Http404("No profile matches the given query.")
+        is_admin = True
 
     if request.method == "POST":
         # 1) Password change form (separate submit)
@@ -172,49 +182,67 @@ def UserProfileView(request):
             confirm_password = request.POST.get('confirm_password', '').strip()
 
             if new_password and new_password == confirm_password:
-                profile.Password = new_password
-                profile.save()
+                if is_admin:
+                    # Admin password update
+                    request.user.set_password(new_password)
+                    request.user.save()
+                else:
+                    profile.Password = new_password
+                    profile.save()
+                    request.user.set_password(new_password)
+                    request.user.save()
+
+                from django.contrib.auth import update_session_auth_hash
+                update_session_auth_hash(request, request.user)
+
                 messages.success(request, "✅ Password updated successfully!")
             else:
                 messages.error(request, "❌ Passwords do not match or are empty!")
 
             return redirect('server:user_profile')  # adjust name if your url name differs
 
-        posted_address = request.POST.get('User_Address', '').strip()
-        posted_total_member = request.POST.get('Total_Member', '').strip()
+        if not is_admin:
+            posted_address = request.POST.get('User_Address', '').strip()
+            posted_total_member = request.POST.get('Total_Member', '').strip()
 
-        if posted_address == '':
-            # no change to address
-            pass
+            if posted_address != '':
+                main = (profile.Main_Address or '').strip()
+                if posted_address == main:
+                    profile.User_Address = "Same_as"
+                else:
+                    profile.User_Address = posted_address
+
+            # Total members: safe cast
+            try:
+                if posted_total_member != '':
+                    profile.Total_Member = int(posted_total_member)
+            except ValueError:
+                messages.warning(request, "Total Members must be a number. Value ignored.")
+
+            # File upload
+            if 'UserProfileImage' in request.FILES:
+                profile.UserProfileImage = request.FILES['UserProfileImage']
+
+            profile.save()
+            messages.success(request, "✅ Profile updated successfully!")
         else:
-            main = (profile.Main_Address or '').strip()
-            if posted_address == main:
-                profile.User_Address = "Same_as"
-            else:
-                profile.User_Address = posted_address
-
-        # Total members: safe cast
-        try:
-            if posted_total_member != '':
-                profile.Total_Member = int(posted_total_member)
-        except ValueError:
-            messages.warning(request, "Total Members must be a number. Value ignored.")
-
-        # File upload
-        if 'UserProfileImage' in request.FILES:
-            profile.UserProfileImage = request.FILES['UserProfileImage']
-
-        profile.save()
-        messages.success(request, "✅ Profile updated successfully!")
+            if 'UserProfileImage' in request.FILES:
+                admin_profile.UserProfileImage = request.FILES['UserProfileImage']
+                admin_profile.save()
+            messages.success(request, "✅ Admin Profile updated successfully!")
+            
         return redirect('server:user_profile')
 
     # GET render
     context = {
         'profile': profile,
+        'admin_profile': admin_profile,
+        'is_admin': is_admin,
     }
     return render(request, 'auth/profile.html', context)
 
 @login_required
+@society_user_only
 def DashBoardUser_FunctionView(request):
     ProfileData = get_user_access(UData=request.user)
     userName = ProfileData.UserLink.fullname
@@ -246,6 +274,7 @@ def DashBoardUser_FunctionView(request):
     })
 
 @login_required
+@society_user_only
 def VisitorUser_FunctionView(request):
     # User profile data
     ProfileData = get_user_access(UData=request.user)
@@ -308,6 +337,7 @@ def VisitorUser_FunctionView(request):
     })
 
 @login_required
+@society_user_only
 def EventUser_FunctionView(request):
     today = now().date()
     two_weeks_later = today + timedelta(weeks=2)
@@ -337,6 +367,8 @@ def EventUser_FunctionView(request):
     }
     return render(request, 'log/event.html', context)
 
+@login_required
+@society_user_only
 def CreateNewEvents_FunctionView(request):
     if request.method == 'POST':
         title = request.POST.get('title')
@@ -366,6 +398,7 @@ def CreateNewEvents_FunctionView(request):
 
 
 @login_required
+@society_user_only
 def NotifyUser_FunctionView(request):
     notifications = Notification.objects.all().order_by('-id')
     requests_data = AdminUserProfileRequest.objects.filter(U_Status='not_check', Recived='admin').order_by('-id')
@@ -376,6 +409,7 @@ def NotifyUser_FunctionView(request):
     })
 
 @login_required
+@society_user_only
 def ServiceRequestUser_FunctionView(request):
     if request.method == "POST":
         service_type = request.POST.get("service_type")
@@ -409,6 +443,7 @@ def ServiceRequestUser_FunctionView(request):
     return render(request, "log/service.html", context)
 
 @login_required
+@society_user_only
 def request_service(request):
     category = request.session.get("selected_service", None)
 
@@ -438,6 +473,7 @@ def request_service(request):
     return render(request, "pages/book_service.html", {"category": category})
 
 @login_required
+@society_user_only
 def BuildingManage_FunctionView(request):
     context = {
         "rooms_a": build._build_grid("A", 101, 150),
@@ -447,6 +483,7 @@ def BuildingManage_FunctionView(request):
     return render(request, "home/build.html", context)
 
 @login_required
+@society_user_only
 def BuildingDetail_FunctionView(request, room_no):
     # ab room_no ke basis pe fetch hoga
     room = get_object_or_404(RoomListing, room_no=room_no)

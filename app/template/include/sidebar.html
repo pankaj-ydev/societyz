@@ -7,13 +7,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
 <!-- ✅ DESKTOP SIDEBAR -->
-<div id="sidebar" class="col-auto px-0 transition-sidebar d-none d-lg-block">
+<div id="sidebar" class="col-auto ps-0 pe-4 d-none d-lg-block">
   <div class="sidebar-inner d-flex flex-column flex-shrink-0 p-3 bg-white border-end">
-
-    <!-- Toggle -->
-    <div class="text-end mb-3">
-      <i id="sidebarToggle" class="bi bi-three-dots-vertical" style="cursor:pointer;"></i>
-    </div>
 
     <!-- Profile -->
     <a href="{% url 'server:user_profile' %}"
@@ -54,10 +49,6 @@
       <li><a href="{% url 'server:society_check' %}"
           class="nav-link {% if request.resolver_match.url_name == 'society_check' %}active{% endif %}">
           <i class="bi bi-building-fill me-2"></i> <span class="sidebar-text">Buy Property</span></a></li>
-
-      <li><a href="{% url 'server:request_service' %}"
-          class="nav-link {% if request.resolver_match.url_name == 'request_service' %}active{% endif %}">
-          <i class="bi bi-clipboard-check-fill me-2"></i> <span class="sidebar-text">My Requests</span></a></li>
 
       <li><a href="{% url 'server:logout' %}" class="nav-link">
           <i class="bi bi-power me-2"></i> <span class="sidebar-text">Logout</span></a></li>
@@ -147,10 +138,6 @@
       <i class="bi bi-person-fill"></i><span>Visitors</span>
     </a>
 
-    <a href="{% url 'server:request_service' %}"
-      class="{% if request.resolver_match.url_name == 'request_service' %}active{% endif %}">
-      <i class="bi bi-clipboard-check-fill"></i><span>My Reqs</span>
-    </a>
 
     <a href="{% url 'server:notify' %}" class="{% if request.resolver_match.url_name == 'notify' %}active{% endif %}">
       <i class="bi bi-bell-fill"></i><span>Notify</span>
@@ -174,15 +161,6 @@
 <!-- ✅ SCRIPT SECTION -->
 <script>
   document.addEventListener("DOMContentLoaded", () => {
-    // Sidebar toggle
-    const sidebar = document.getElementById("sidebar");
-    const toggleBtn = document.getElementById("sidebarToggle");
-    if (toggleBtn) {
-      toggleBtn.addEventListener("click", () => {
-        sidebar.classList.toggle("collapsed");
-      });
-    }
-
     // Scroll to active mobile link
     const activeLink = document.querySelector(".mobile-nav a.active");
     const wrapper = document.querySelector(".mobile-nav-wrapper");

@@ -5,14 +5,9 @@
 <div class="container-fluid">
   <div class="row">
     <!-- Sidebar -->
-    <div id="sidebar" class="col-auto px-0 transition-sidebar">
+    <div id="sidebar" class="col-auto ps-0 pe-4 d-none d-lg-block">
       <div class="d-flex flex-column flex-shrink-0 p-3 bg-white border-end" style="height: 100vh; position: sticky; top: 0;">
         
-        <!-- Toggle -->
-        <div class="text-end mb-3">
-          <i id="sidebarToggle" class="bi bi-three-dots-vertical" style="cursor:pointer;"></i>
-        </div>
-
         <!-- Profile -->
         <div class="d-flex align-items-center mb-4 pb-3 border-bottom profile-section">
           {% if UserProfileImg == None %}
@@ -48,5 +43,3 @@
     </div>
   </div>
 </div>
-
-<script src="{% static 'js/home/sidebar.js' %}"></script>
