@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, HttpResponse, get_object_or_404
 from django.contrib.auth import authenticate, login
-from server.models import SocietyProfile, Notification, Visitor, EventLog, ServiceRequest, AdminUserProfileRequest, AdminProfile
+from server.models import SocietyProfile, Notification, Visitor, EventLog, ServiceRequest, AdminUserProfileRequest, AdminProfile, ContactEnquiry
 from server.management import signup, build
 from django.contrib import messages
 from server.management.fun import get_user_access
@@ -17,12 +17,30 @@ from datetime import date
 import calendar
 from django.utils import timezone
 
-
 # Create your views here.
 def SocietyZ_FunctionView(request):
     return render(request, 'home/main.html')
 
 def ContactUser_FunctionView(request):
+    if request.method == "POST":
+        full_name = request.POST.get('name')
+        email = request.POST.get('email')
+        phone = request.POST.get('phone')
+        subject = request.POST.get('subject')
+        message = request.POST.get('message')
+
+        if full_name and email and subject and message:
+            ContactEnquiry.objects.create(
+                full_name=full_name,
+                email=email,
+                phone=phone,
+                subject=subject,
+                message=message
+            )
+            messages.success(request, "✅ Your message has been sent successfully!")
+            return redirect('server:contact')
+        else:
+            messages.error(request, "❌ Please fill in all required fields.")
     return render(request, 'home/contact.html')
 
 def LoginUser_FunctionView(request):
@@ -265,8 +283,14 @@ def DashBoardUser_FunctionView(request):
 
     today = now().date()
 
+    # Notifications (Filter for privacy)
+    from django.db.models import Q
+    latest_three = Notification.objects.filter(
+        Q(target_user__isnull=True) | Q(target_user=request.user)
+    ).order_by('-created_datetime')[:3]
+
     return render(request, 'log/dash.html', {
-        "latest_three": Notification.get_last_three(),
+        "latest_three": latest_three,
         "Visitor_data": Visitor_data,
         "userName": userName,
         "visitor_today": visitor_today,
@@ -400,13 +424,80 @@ def CreateNewEvents_FunctionView(request):
 @login_required
 @society_user_only
 def NotifyUser_FunctionView(request):
-    notifications = Notification.objects.all().order_by('-id')
-    requests_data = AdminUserProfileRequest.objects.filter(U_Status='not_check', Recived='admin').order_by('-id')
+    profile = get_user_access(UData=request.user)
+    
+    # 1) System/Society Notifications
+    # Show general notifications (target_user is null) or those specifically for this user
+    from django.db.models import Q
+    notifications = Notification.objects.filter(
+        Q(target_user__isnull=True) | Q(target_user=request.user)
+    ).order_by('-id')
+    
+    # 2) Approval Requests (for room heads)
+    # Fetch requests where Recived is the user's specific Code
+    raw_requests = AdminUserProfileRequest.objects.filter(U_Status='not_check', Recived=profile.Code).order_by('-id')
+    requests_data = []
+    
+    for req in raw_requests:
+        reg_profile = SocietyProfile.objects.filter(Code=req.UserCode).first()
+        if reg_profile:
+            req.profile = reg_profile
+            requests_data.append(req)
     
     return render(request, 'log/notify.html', {
         "notifications": notifications,
         "requests_data": requests_data,
+        "profile": profile,
     })
+
+@login_required
+@society_user_only
+def resident_approve_request(request, req_id):
+    """
+    Resident (Room Head) approves a new member for their room.
+    """
+    req = get_object_or_404(AdminUserProfileRequest, id=req_id)
+    profile = get_user_access(UData=request.user)
+    
+    # Security check: only the intended recipient can approve
+    if req.Recived != profile.Code:
+        messages.error(request, "🚫 You are not authorized to approve this request.")
+        return redirect('server:notify')
+    
+    target_profile = get_object_or_404(SocietyProfile, Code=req.UserCode)
+    target_profile.Approval = 'accepted'
+    target_profile.status = 'allowed'
+    target_profile.Who_Accepted = f"Resident: {profile.UserLink.fullname} ({profile.Code})"
+    target_profile.save()
+    
+    req.U_Status = 'check'
+    req.save()
+    
+    messages.success(request, f"✅ {target_profile.UserLink.fullname} has been approved as a member of your room.")
+    return redirect('server:notify')
+
+@login_required
+@society_user_only
+def resident_reject_request(request, req_id):
+    """
+    Resident (Room Head) rejects a new member for their room.
+    """
+    req = get_object_or_404(AdminUserProfileRequest, id=req_id)
+    profile = get_user_access(UData=request.user)
+    
+    if req.Recived != profile.Code:
+        messages.error(request, "🚫 You are not authorized to reject this request.")
+        return redirect('server:notify')
+    
+    target_profile = get_object_or_404(SocietyProfile, Code=req.UserCode)
+    target_profile.Approval = 'rejected'
+    target_profile.save()
+    
+    req.U_Status = 'check'
+    req.save()
+    
+    messages.warning(request, f"❌ Request for {target_profile.UserLink.fullname} has been rejected.")
+    return redirect('server:notify')
 
 @login_required
 @society_user_only

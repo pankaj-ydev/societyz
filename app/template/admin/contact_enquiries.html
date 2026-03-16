@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body %}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Sidebar placeholder if needed, otherwise use full width -->
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold text-primary mb-0">
+                    <i class="bi bi-chat-left-text-fill me-2"></i> Contact Enquiries
+                </h2>
+                <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#clearAllModal">
+                    <i class="bi bi-trash-fill me-1"></i> Clear All
+                </button>
+            </div>
+
+            <!-- Dashboard Message -->
+            {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Filter & Search Bar -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-10">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                <input type="text" name="search" class="form-control border-start-0 ps-0" 
+                                       placeholder="Search by name, email, phone or subject..." value="{{ search }}">
+                            </div>
+                        </div>
+                        <div class="col-md-2 d-grid">
+                            <button type="submit" class="btn btn-primary">Search</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Contacts Table -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4">No.</th>
+                                    <th>Full Name</th>
+                                    <th>Contact Info</th>
+                                    <th>Subject</th>
+                                    <th>Message Snippet</th>
+                                    <th>Date</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for contact in contacts %}
+                                <tr id="contact-{{ contact.id }}">
+                                    <td class="ps-4 text-muted small">{{ forloop.counter }}</td>
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ contact.full_name }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="small"><i class="bi bi-envelope me-1"></i>{{ contact.email }}</div>
+                                        <div class="small text-muted"><i class="bi bi-telephone me-1"></i>{{ contact.phone|default:"N/A" }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info-subtle text-info rounded-pill px-3">{{ contact.subject|truncatechars:30 }}</span>
+                                    </td>
+                                    <td style="max-width: 300px;">
+                                        <div class="text-muted small text-truncate" title="{{ contact.message }}">
+                                            {{ contact.message }}
+                                        </div>
+                                    </td>
+                                    <td class="small text-muted">
+                                        {{ contact.created_at|date:"d M, Y" }}<br>
+                                        {{ contact.created_at|date:"h:i A" }}
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <button class="btn btn-light btn-sm rounded-circle" data-bs-toggle="modal" data-bs-target="#viewModal{{ contact.id }}">
+                                                <i class="bi bi-eye text-primary"></i>
+                                            </button>
+                                            <button class="btn btn-light btn-sm rounded-circle" data-bs-toggle="modal" data-bs-target="#deleteModal{{ contact.id }}">
+                                                <i class="bi bi-trash text-danger"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- View Modal -->
+                                <div class="modal fade" id="viewModal{{ contact.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border-0 shadow">
+                                            <div class="modal-header bg-primary text-white">
+                                                <h5 class="modal-title">Enquiry Details</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="text-muted small text-uppercase fw-bold">From</label>
+                                                    <p class="mb-0 fw-bold">{{ contact.full_name }}</p>
+                                                    <p class="text-muted small">{{ contact.email }} | {{ contact.phone|default:"N/A" }}</p>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="text-muted small text-uppercase fw-bold">Subject</label>
+                                                    <p class="mb-0">{{ contact.subject }}</p>
+                                                </div>
+                                                <div class="mb-0">
+                                                    <label class="text-muted small text-uppercase fw-bold">Message</label>
+                                                    <p class="bg-light p-3 rounded" style="white-space: pre-wrap;">{{ contact.message }}</p>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer border-0">
+                                                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Close</button>
+                                                <a href="mailto:{{ contact.email }}" class="btn btn-primary px-4">Reply via Email</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Delete Modal -->
+                                <div class="modal fade" id="deleteModal{{ contact.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered modal-sm">
+                                        <div class="modal-content border-0 shadow">
+                                            <div class="modal-body text-center p-4">
+                                                <div class="text-danger mb-3">
+                                                    <i class="bi bi-x-circle-fill display-4"></i>
+                                                </div>
+                                                <h5 class="fw-bold mb-2">Delete Enquiry?</h5>
+                                                <p class="text-muted small mb-4">This action cannot be undone.</p>
+                                                <div class="d-flex gap-2">
+                                                    <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
+                                                    <a href="{% url 'server:admin_contact_delete' contact.id %}" class="btn btn-danger w-100">Delete</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-5">
+                                        <div class="text-muted">
+                                            <i class="bi bi-chat-slash display-4 mb-3"></i>
+                                            <p>No enquiries found matching your search.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Pagination -->
+                {% if contacts.has_other_pages %}
+                <div class="card-footer bg-white border-0 py-3">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination pagination-sm justify-content-center mb-0">
+                            {% if contacts.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ contacts.previous_page_number }}{% if search %}&search={{ search }}{% endif %}">Previous</a>
+                            </li>
+                            {% endif %}
+
+                            {% for i in contacts.paginator.page_range %}
+                                {% if contacts.number == i %}
+                                <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                                {% else %}
+                                <li class="page-item"><a class="page-link" href="?page={{ i }}{% if search %}&search={{ search }}{% endif %}">{{ i }}</a></li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if contacts.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ contacts.next_page_number }}{% if search %}&search={{ search }}{% endif %}">Next</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Clear All Modal -->
+<div class="modal fade" id="clearAllModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-body text-center p-4">
+                <div class="text-warning mb-3">
+                    <i class="bi bi-exclamation-triangle-fill display-4"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Clear All Enquiries?</h5>
+                <p class="text-muted small mb-4">You are about to delete ALL {{ contacts.paginator.count }} enquiries.</p>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
+                    <a href="{% url 'server:admin_contact_clear_all' %}" class="btn btn-danger w-100">Clear All</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table th {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        color: #6c757d;
+    }
+    .badge {
+        font-weight: 500;
+        letter-spacing: 0.3px;
+    }
+    .btn-light {
+        background: #f8f9fa;
+        border-color: #f8f9fa;
+    }
+    .btn-light:hover {
+        background: #e9ecef;
+    }
+</style>
+
+{% endblock %}

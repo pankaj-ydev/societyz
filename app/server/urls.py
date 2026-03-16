@@ -18,6 +18,8 @@ urlpatterns = [
     path('event/', views.EventUser_FunctionView, name='event'),
     path('create-event/', views.CreateNewEvents_FunctionView, name='create_event'),
     path('notification/', views.NotifyUser_FunctionView, name='notify'),
+    path('notification/approve/<int:req_id>/', views.resident_approve_request, name='resident_approve'),
+    path('notification/reject/<int:req_id>/', views.resident_reject_request, name='resident_reject'),
     path('service-page/', views.ServiceRequestUser_FunctionView, name='service'),
     path('society/', views.BuildingManage_FunctionView, name='society_check'),
     path('society/status/<str:room_no>/', views.BuildingDetail_FunctionView, name='room_status'),
@@ -35,7 +37,13 @@ urlpatterns = [
     path('admin/referrals/', admin_views.admin_referrals, name='admin_referrals'),
     path('admin/requests/', admin_views.admin_requests, name='admin_requests'),
     path('admin/notifications/', admin_views.admin_notifications, name='admin_notifications'),
+    path('admin/delete-notification/<int:notify_id>/', admin_views.admin_notification_delete, name='admin_notification_delete'),
+    path('admin/clear-notifications/', admin_views.admin_notification_clear_all, name='admin_notification_clear_all'),
     path('admin/error-logs/', admin_views.admin_error_logs, name='admin_error_logs'),
     path('admin/delete-error/<int:log_id>/', admin_views.admin_error_delete, name='admin_error_delete'),
     path('admin/clear-errors/', admin_views.admin_error_clear_all, name='admin_error_clear_all'),
+    
+    path('admin/contacts/', admin_views.admin_contacts, name='admin_contacts'),
+    path('admin/delete-contact/<int:contact_id>/', admin_views.admin_contact_delete, name='admin_contact_delete'),
+    path('admin/clear-contacts/', admin_views.admin_contact_clear_all, name='admin_contact_clear_all'),
 ]

@@ -3,10 +3,42 @@ from django.contrib.auth import get_user_model
 from django.contrib import messages
 from django.db.models import Count, Q
 from django.utils.timezone import now
-from server.models import SocietyProfile, ServiceRequest, Notification, ReferralHistory, ErrorLog, Visitor
+from server.models import SocietyProfile, ServiceRequest, Notification, ReferralHistory, ErrorLog, Visitor, ContactEnquiry
 from server.forms import AdminNotificationForm, ServiceStatusForm
 from server.decorators import admin_only
 from django.core.paginator import Paginator
+
+@admin_only
+def admin_contacts(request):
+    query = request.GET.get('search', '')
+    contact_list = ContactEnquiry.objects.all().order_by('-created_at')
+
+    if query:
+        contact_list = contact_list.filter(
+            Q(full_name__icontains=query) |
+            Q(email__icontains=query) |
+            Q(phone__icontains=query) |
+            Q(subject__icontains=query)
+        )
+
+    paginator = Paginator(contact_list, 10)
+    page_number = request.GET.get('page')
+    contacts = paginator.get_page(page_number)
+
+    return render(request, 'admin/contact_enquiries.html', {'contacts': contacts, 'search': query})
+
+@admin_only
+def admin_contact_delete(request, contact_id):
+    contact = get_object_or_404(ContactEnquiry, id=contact_id)
+    contact.delete()
+    messages.success(request, "✅ Contact Enquiry Deleted!")
+    return redirect('server:admin_contacts')
+
+@admin_only
+def admin_contact_clear_all(request):
+    ContactEnquiry.objects.all().delete()
+    messages.warning(request, "⚠️ All Contact Enquiries Cleared!")
+    return redirect('server:admin_contacts')
 
 User = get_user_model()
 
@@ -217,13 +249,14 @@ def admin_notifications(request):
         form = AdminNotificationForm(request.POST)
         if form.is_valid():
             notify = form.save(commit=False)
-            notify.posted_by = SocietyProfile.objects.filter(UserLink=request.user).first()
-            if not notify.posted_by:
-                 # Fallback if admin doesn't have a specific SocietyProfile, 
-                 # currently models demand posted_by. 
-                 # Ideally AdminProfile should be linked or allowed nullable. 
-                 # For now assuming Admin has a society profile or we pick the first one as 'System'
-                 notify.posted_by = SocietyProfile.objects.first() 
+            try:
+                posted_by = notify.posted_by
+            except:
+                posted_by = None
+
+            if not posted_by:
+                # Fallback if admin doesn't have a specific SocietyProfile
+                notify.posted_by = SocietyProfile.objects.first() 
             notify.save()
             messages.success(request, "📢 Notification Sent!")
             return redirect('server:admin_notifications')
@@ -232,6 +265,19 @@ def admin_notifications(request):
         
     history = Notification.objects.all().order_by('-created_datetime')
     return render(request, 'admin/notifications.html', {'form': form, 'history': history})
+
+@admin_only
+def admin_notification_delete(request, notify_id):
+    notify = get_object_or_404(Notification, id=notify_id)
+    notify.delete()
+    messages.success(request, "✅ Notification Deleted!")
+    return redirect('server:admin_notifications')
+
+@admin_only
+def admin_notification_clear_all(request):
+    Notification.objects.all().delete()
+    messages.warning(request, "⚠️ All Notifications Cleared!")
+    return redirect('server:admin_notifications')
 
 @admin_only
 def admin_error_logs(request):

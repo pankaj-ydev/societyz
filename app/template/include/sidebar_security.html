@@ -6,11 +6,6 @@
 <div id="sidebar" class="col-auto px-0 transition-sidebar d-none d-lg-block">
     <div class="sidebar-inner d-flex flex-column flex-shrink-0 p-3 bg-white border-end">
 
-        <!-- Toggle -->
-        <div class="text-end mb-3">
-            <i id="sidebarToggle" class="bi bi-three-dots-vertical" style="cursor:pointer;"></i>
-        </div>
-
         <!-- Admin Profile -->
         <a href="{% url 'server:user_profile' %}"
             class="profile-link text-decoration-none text-dark mb-4 pb-3 border-bottom d-flex align-items-center">
@@ -54,6 +49,11 @@
                     <i class="bi bi-bell-fill me-2"></i> <span class="sidebar-text">Notifications</span></a>
             </li>
 
+            <li><a href="{% url 'server:admin_contacts' %}"
+                    class="nav-link {% if 'admin/contacts' in request.path %}active{% endif %}">
+                    <i class="bi bi-chat-left-text-fill me-2"></i> <span class="sidebar-text">Contact Enquiries</span></a>
+            </li>
+
             <li><a href="{% url 'server:admin_error_logs' %}"
                     class="nav-link {% if 'admin/error-logs' in request.path %}active{% endif %}">
                     <i class="bi bi-exclamation-triangle-fill me-2"></i> <span class="sidebar-text">Error
@@ -66,9 +66,8 @@
     </div>
 </div>
 
-<!-- ✅ ADMIN MOBILE NAVBAR -->
+<!-- ✅ ADMIN MOBILE NAVBAR STYLE -->
 <style>
-    /* Reusing mobile nav styles from sidebar.html, keeping it consistent */
     .mobile-nav-wrapper {
         position: fixed;
         bottom: 0;
@@ -111,7 +110,6 @@
         color: #dc3545;
     }
 
-    /* Red for Admin */
     .mobile-nav a.active span {
         color: #dc3545;
         font-weight: 600;
@@ -143,6 +141,10 @@
         <a href="{% url 'server:admin_notifications' %}"
             class="{% if 'admin/notifications' in request.path %}active{% endif %}">
             <i class="bi bi-bell-fill"></i><span>Notify</span>
+        </a>
+        <a href="{% url 'server:admin_contacts' %}"
+            class="{% if 'admin/contacts' in request.path %}active{% endif %}">
+            <i class="bi bi-chat-left-text-fill"></i><span>Contact</span>
         </a>
         <a href="{% url 'server:admin_error_logs' %}"
             class="{% if 'admin/error-logs' in request.path %}active{% endif %}">

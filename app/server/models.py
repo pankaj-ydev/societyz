@@ -165,7 +165,7 @@ class SocietyProfile(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Mobile No : {self.UserLink.username}"
+        return f"Mobile No : {self.UserLink.mobile}"
 
 class ReferralHistory(models.Model):
     referrer = models.ForeignKey(
@@ -190,9 +190,8 @@ class AdminUserProfileRequest(models.Model):
     setU_Status = [('check', 'check'), ('not_check', 'not_check'), ('other', 'other')]
     U_Status = models.CharField(max_length=15, default='not_check', choices=setU_Status)
 
-    # recived by whom
-    setRecived = [('admin', 'admin'), ('non_admin', 'non_admin')]
-    Recived = models.CharField(max_length=12, default='admin', choices=setRecived)
+    # recived by whom (admin or specific user code)
+    Recived = models.CharField(max_length=50, default='admin')
 
     UserCode = models.CharField(max_length=100, default='no_code')
     created_datetime = models.DateTimeField(auto_now_add=True)  # Banane ka date & time
@@ -419,9 +418,9 @@ class RoomListing(models.Model):
         return floor
 
     def __str__(self):
-        if self.society.UserLink.first_name:
-            return f"{self.society.UserLink.username} - {self.society.UserLink.first_name}"
-        return f"{self.society.UserLink.username}"
+        if self.society.UserLink.fullname:
+            return f"{self.society.UserLink.mobile} - {self.society.UserLink.fullname}"
+        return f"{self.society.UserLink.mobile}"
 
     def get_parking_price(self, price: int | None = None) -> int:
         return price if (price is not None and price > 0) else 1200
@@ -530,5 +529,13 @@ class ErrorLog(models.Model):
     traceback = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
 
+class ContactEnquiry(models.Model):
+    full_name = models.CharField(max_length=255)
+    email = models.EmailField()
+    phone = models.CharField(max_length=20, null=True, blank=True)
+    subject = models.CharField(max_length=500)
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
     def __str__(self):
-        return f"Error at {self.url} on {self.created_at}"
+        return f"{self.full_name} - {self.subject}"

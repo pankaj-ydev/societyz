@@ -100,13 +100,23 @@ def SocietyUser(request, user):
     room_no = request.POST.get('Room_no')
     total_member = request.POST.get('Total_Member', 1)
 
-    # Count existing members in that room
-    existing_count = SocietyProfile.objects.filter(Room_no=room_no).count() + 1
-
-    if existing_count <= 1:
-        AdminUserProfileRequest.objects.create(UserCode=code, Recived='admin')
+    # Find the room head (first resident)
+    room_head = SocietyProfile.objects.filter(Room_no=room_no, User_Category='resident').order_by('created_datetime').first()
+    
+    if room_head:
+        # Check if room is already full
+        current_members = SocietyProfile.objects.filter(Room_no=room_no).count()
+        if current_members >= room_head.Total_Member:
+            request.session['error'] = f"🚫 Registration failed! Room {room_no} has already reached its maximum limit of {room_head.Total_Member} members."
+            return redirect('server:error')
+        
+        # Route request to room head
+        AdminUserProfileRequest.objects.create(UserCode=code, Recived=room_head.Code)
+        member_count = current_members + 1
     else:
-        AdminUserProfileRequest.objects.create(UserCode=code, Recived='non_admin')
+        # First person in the room - send to Admin
+        AdminUserProfileRequest.objects.create(UserCode=code, Recived='admin')
+        member_count = 1
 
     # Save in model
     society_profile = SocietyProfile(

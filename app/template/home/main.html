@@ -3,10 +3,8 @@
 <link rel="stylesheet" href="{% static 'css/home/main.css' %}" />
 
 <!-- Hero Section -->
-<section
-  class="hero-clean text-center d-flex flex-column align-items-center justify-content-center py-5 px-3"
->
-  <section class="py-5 text-center hero-section">
+<section class="hero-clean text-center d-flex flex-column align-items-center justify-content-center py-5 px-3">
+  <section class="py-2 text-center hero-section">
     <div class="container">
       <!-- Powered By Badge -->
       <div class="badge-box mb-4" data-aos="fade-down">
@@ -16,73 +14,53 @@
       </div>
 
       <!-- Main Heading -->
-      <h1
-        class="display-4 fw-bold mb-3"
-        data-aos="fade-up"
-        data-aos-delay="100"
-      >
+      <h1 class="display-4 fw-bold mb-3" data-aos="fade-up" data-aos-delay="100">
         Discover Smart Living Built by Your Society
       </h1>
 
       <!-- Subtext -->
-      <p
-        class="lead text-muted fs-5 mb-4"
-        data-aos="fade-up"
-        data-aos-delay="200"
-      >
+      <p class="lead text-muted fs-5 mb-4" data-aos="fade-up" data-aos-delay="200">
         Browse, manage, and customize your housing society experience with
         transparency & ease.
       </p>
 
       <!-- Search Bar -->
-      <div
-        class="search-wrapper mb-5 w-100 d-flex justify-content-center"
-        data-aos="fade-up"
-        data-aos-delay="300"
-      >
+      <div class="search-wrapper mb-5 w-100 d-flex justify-content-center" data-aos="fade-up" data-aos-delay="300">
         <div class="col-md-8 col-lg-6">
-          <input
-            type="text"
-            placeholder="🔍 Search society features, tools, events..."
-            class="form-control form-control-lg shadow-sm rounded-pill"
-          />
+          <input type="text" id="featureSearch" placeholder="🔍 Search society features, tools, events..."
+            class="form-control form-control-lg shadow-sm rounded-pill" />
         </div>
       </div>
 
-      <!-- Filter Buttons -->
-      <div
-        class="filter-btns d-flex flex-wrap gap-3 justify-content-center"
-        data-aos="fade-up"
-        data-aos-delay="400"
-      >
-        <a href="#all_area" class="btn btn-outline-dark rounded-pill px-4 py-2"
-          >All</a
-        >
-        <a
-          href="#notice_area"
-          class="btn btn-outline-dark rounded-pill px-4 py-2"
-          >Notice</a
-        >
-        <a
-          href="#about_area"
-          class="btn btn-outline-dark rounded-pill px-4 py-2"
-          >About</a
-        >
-        <a
-          href="#gallery_area"
-          class="btn btn-outline-dark rounded-pill px-4 py-2"
-          >Gallery</a
-        >
-        <a
-          href="#management_area"
-          class="btn btn-outline-dark rounded-pill px-4 py-2"
-          >Management</a
-        >
-        <a
-          href="#security_area"
-          class="btn btn-outline-dark rounded-pill px-4 py-2"
-          >Security</a
-        >
+      <!-- Filter Buttons (Feature Shortcuts) -->
+      <div id="featureList" class="filter-btns d-flex flex-wrap gap-3 justify-content-center" data-aos="fade-up" data-aos-delay="400">
+        {% if user.is_authenticated %}
+            {% if user.is_staff or user.is_superuser %}
+                <!-- Admin Features -->
+                <a href="{% url 'server:admin_dashboard' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Dashboard</a>
+                <a href="{% url 'server:admin_users' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Users</a>
+                <a href="{% url 'server:admin_approvals' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Approvals</a>
+                <a href="{% url 'server:admin_referrals' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Referrals</a>
+                <a href="{% url 'server:admin_requests' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Services</a>
+                <a href="{% url 'server:admin_notifications' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Notifications</a>
+                <a href="{% url 'server:user_profile' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Profile</a>
+            {% else %}
+                <!-- Resident Features -->
+                <a href="{% url 'server:dash' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Dashboard</a>
+                <a href="{% url 'server:visitor' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Visitors</a>
+                <a href="{% url 'server:notify' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Notifications</a>
+                <a href="{% url 'server:service' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Services</a>
+                <a href="{% url 'server:request_service' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">My Requests</a>
+                <a href="{% url 'server:society_check' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Buildings</a>
+                <a href="{% url 'server:user_profile' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Profile</a>
+            {% endif %}
+        {% else %}
+            <!-- Guest View -->
+            <a href="#about_area" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">About Us</a>
+            <a href="#gallery_area" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Gallery</a>
+            <a href="#management_area" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Management</a>
+            <a href="#security_area" class="btn btn-outline-dark rounded-pill px-4 py-2 feature-item">Security</a>
+        {% endif %}
       </div>
     </div>
   </section>
@@ -143,18 +121,11 @@
 
   <section class="row mt-5">
     <div class="col-md-6" data-aos="fade-right">
-      <img
-        src="/media/homeImg/society.jpg"
-        class="img-fluid rounded shadow"
-        alt="society"
-      />
+      <img src="/media/homeImg/society.jpg" class="img-fluid rounded shadow" alt="society" />
     </div>
-    <div
-      class="col-md-6 d-flex flex-column justify-content-center"
-      data-aos="fade-left"
-    >
+    <div class="col-md-6 d-flex flex-column justify-content-center text-center text-md-start mt-4 mt-md-0 ps-md-5" data-aos="fade-left">
       <h3>Why Choose Us?</h3>
-      <p class="text-muted ms-5">
+      <p class="text-muted">
         We combine technology with community. From maintenance to communication,
         everything is automated. Real-time complaint tracking, notice board, and
         visitor security all in one app.
@@ -166,20 +137,12 @@
     <h2 class="text-center mb-4">Our Management</h2>
     <div class="row justify-content-center text-center">
       <div class="col-md-5 mx-2">
-        <img
-          src="/media/homeImg/presedent.jpg"
-          class="uniform-img"
-          alt="President"
-        />
+        <img src="/media/homeImg/presedent.jpg" class="uniform-img" alt="President" />
         <h6 class="ms-3">Mr. Sharma</h6>
         <small class="text-muted ms-3">President</small>
       </div>
       <div class="col-md-5 mx-2">
-        <img
-          src="/media/homeImg/secretary.jpg"
-          class="uniform-img"
-          alt="Secretary"
-        />
+        <img src="/media/homeImg/secretary.jpg" class="uniform-img" alt="Secretary" />
         <h6 class="ms-3">Ms. Rao</h6>
         <small class="text-muted ms-3">Secretary</small>
       </div>
@@ -191,69 +154,34 @@
     <h2 class="text-center mb-3">Society Gallery</h2>
     <div class="d-flex flex-wrap justify-content-center gap-4">
       <!-- Replace this loop with actual image links dynamically -->
-      <img
-        src="/media/homeImg/playground.jpg"
-        class="img-thumbnail gallery-img"
-        alt="Gallery 1"
-        data-aos="fade-up"
-        data-aos-delay="0"
-      />
-      <img
-        src="/media/homeImg/parking.jpg"
-        class="img-thumbnail gallery-img"
-        alt="Gallery 2"
-        data-aos="fade-up"
-        data-aos-delay="100"
-      />
-      <img
-        src="/media/homeImg/garden.jpg"
-        class="img-thumbnail gallery-img"
-        alt="Gallery 3"
-        data-aos="fade-up"
-        data-aos-delay="200"
-      />
-      <img
-        src="/media/homeImg/playground.jpg"
-        class="img-thumbnail gallery-img"
-        alt="Gallery 4"
-        data-aos="fade-up"
-        data-aos-delay="300"
-      />
-      <img
-        src="/media/homeImg/parking.jpg"
-        class="img-thumbnail gallery-img"
-        alt="Gallery 5"
-        data-aos="fade-up"
-        data-aos-delay="400"
-      />
-      <img
-        src="/media/homeImg/garden.jpg"
-        class="img-thumbnail gallery-img"
-        alt="Gallery 6"
-        data-aos="fade-up"
-        data-aos-delay="500"
-      />
+      <img src="/media/homeImg/playground.jpg" class="img-thumbnail gallery-img" alt="Gallery 1" data-aos="fade-up"
+        data-aos-delay="0" />
+      <img src="/media/homeImg/parking.jpg" class="img-thumbnail gallery-img" alt="Gallery 2" data-aos="fade-up"
+        data-aos-delay="100" />
+      <img src="/media/homeImg/garden.jpg" class="img-thumbnail gallery-img" alt="Gallery 3" data-aos="fade-up"
+        data-aos-delay="200" />
+      <img src="/media/homeImg/playground.jpg" class="img-thumbnail gallery-img" alt="Gallery 4" data-aos="fade-up"
+        data-aos-delay="300" />
+      <img src="/media/homeImg/parking.jpg" class="img-thumbnail gallery-img" alt="Gallery 5" data-aos="fade-up"
+        data-aos-delay="400" />
+      <img src="/media/homeImg/garden.jpg" class="img-thumbnail gallery-img" alt="Gallery 6" data-aos="fade-up"
+        data-aos-delay="500" />
     </div>
   </section>
 </section>
 
 <!-- Living Smart Section -->
-<section
-  id="security_area"
-  class="animated-section py-5 mt-5"
-  style="background-color: #e6f0ff"
->
+<section id="security_area" class="animated-section py-5 mt-5" style="background-color: #e6f0ff">
   <div class="container">
     <h2 class="text-center mb-5">🏡 Smarter Society Living</h2>
     <div class="row g-4">
       <!-- Replace this loop with dynamic content if integrating with backend -->
       <div class="col-md-4 text-center" data-aos="fade-up" data-aos-delay="100">
         <div class="info-box h-100">
-          <i class="animated-icon bx bx-cloud-upload"></i>
-          <h5>Anytime Access</h5>
+          <i class="animated-icon bx bx-shield-quarter"></i>
+          <h5>Secure Access</h5>
           <p>
-            Stay connected 24/7 from any device — with secure cloud
-            infrastructure.
+            Strict role-based access control ensuring data privacy and security for all residents and admins.
           </p>
         </div>
       </div>
@@ -263,28 +191,26 @@
           <i class="animated-icon bx bx-line-chart"></i>
           <h5>Smart Dashboards</h5>
           <p>
-            Track maintenance, view reports, and stay informed — all in one
-            place.
+            Personalized, intuitive dashboards for both management and residents to track activity efficiently.
           </p>
         </div>
       </div>
 
       <div class="col-md-4 text-center" data-aos="fade-up" data-aos-delay="300">
         <div class="info-box h-100">
-          <i class="animated-icon bx bx-message-detail"></i>
-          <h5>Community Talk</h5>
+          <i class="animated-icon bx bx-bell"></i>
+          <h5>Instant Notifications</h5>
           <p>
-            Post updates, announcements and connect with all residents
-            instantly.
+            Stay updated with real-time community announcements, alerts, and important notices.
           </p>
         </div>
       </div>
 
       <div class="col-md-4 text-center" data-aos="fade-up" data-aos-delay="400">
         <div class="info-box h-100">
-          <i class="animated-icon bx bx-credit-card-front"></i>
-          <h5>Online Payments</h5>
-          <p>Make payments online safely without visiting the office.</p>
+          <i class="animated-icon bx bx-wrench"></i>
+          <h5>Service Requests</h5>
+          <p>Easily raise, track, and manage maintenance and service requests directly through the portal.</p>
         </div>
       </div>
 
@@ -293,17 +219,17 @@
           <i class="animated-icon bx bx-cctv"></i>
           <h5>Visitor Tracking</h5>
           <p>
-            Know who entered or left — delivery to guests — with one glance.
+            Keep a secure log of who enters and leaves the premises with our dedicated visitor module.
           </p>
         </div>
       </div>
 
       <div class="col-md-4 text-center" data-aos="fade-up" data-aos-delay="600">
         <div class="info-box h-100">
-          <i class="animated-icon bx bx-happy-beaming"></i>
-          <h5>Resident Happiness</h5>
+          <i class="animated-icon bx bx-user-check"></i>
+          <h5>User Approvals</h5>
           <p>
-            Celebrate events & festivals with your neighbors. Be a part of joy!
+            Streamlined verification and approval system for new resident registrations by the admin team.
           </p>
         </div>
       </div>
@@ -311,4 +237,45 @@
   </div>
 </section>
 
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('featureSearch');
+    const featureItems = document.querySelectorAll('.feature-item');
+    const maxInitial = 6;
+
+    function filterFeatures() {
+        const query = searchInput.value.toLowerCase().trim();
+        
+        featureItems.forEach((item, index) => {
+            const text = item.innerText.toLowerCase().trim();
+            const isMatch = text.includes(query);
+
+            if (query === "") {
+                // Default view: Show only first 6
+                if (index < maxInitial) {
+                    item.style.setProperty('display', 'inline-block', 'important');
+                } else {
+                    item.style.setProperty('display', 'none', 'important');
+                }
+            } else {
+                // Search view: Show matching items
+                if (isMatch) {
+                    item.style.setProperty('display', 'inline-block', 'important');
+                } else {
+                    item.style.setProperty('display', 'none', 'important');
+                }
+            }
+        });
+    }
+
+    // Initialize display
+    filterFeatures();
+
+    // Handle searching
+    searchInput.addEventListener('input', filterFeatures);
+});
+</script>
 {% endblock %}

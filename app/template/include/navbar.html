@@ -58,10 +58,24 @@
       </span>
     </a>
 
-    <!-- Toggler -->
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown">
-      <span class="navbar-toggler-icon"></span>
-    </button>
+    <!-- Mobile Dashboard Button (Replaces Toggler) -->
+    <div class="d-lg-none d-flex align-items-center">
+      {% if user.is_authenticated %}
+        {% if user.is_staff or user.is_superuser %}
+          <a href="{% url 'server:admin_dashboard' %}" class="btn btn-outline-primary d-flex align-items-center justify-content-center shadow-sm rounded-circle p-0" style="width: 38px; height: 38px;">
+            <i class="bi bi-house-door-fill fs-5"></i>
+          </a>
+        {% else %}
+          <a href="{% url 'server:dash' %}" class="btn btn-outline-primary d-flex align-items-center justify-content-center shadow-sm rounded-circle p-0" style="width: 38px; height: 38px;">
+            <i class="bi bi-house-door-fill fs-5"></i>
+          </a>
+        {% endif %}
+      {% else %}
+        <a href="{% url 'server:login' %}" class="btn btn-primary d-flex align-items-center justify-content-center shadow-sm rounded-circle p-0" style="width: 38px; height: 38px;">
+          <i class="bi bi-box-arrow-in-right fs-5"></i>
+        </a>
+      {% endif %}
+    </div>
 
     <!-- Menu -->
     <div class="collapse navbar-collapse" id="navbarNavDropdown">

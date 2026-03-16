@@ -19,13 +19,23 @@
           </ul>
         </div>
 
-        <!-- Services -->
+        <!-- Services/Features -->
         <div class="col-md-3 mb-4">
           <h6 class="text-uppercase fw-bold">Services</h6>
           <ul class="list-unstyled">
-            <li><a href="#" class="text-white text-decoration-none">Online Payment</a></li>
-            <li><a href="#" class="text-white text-decoration-none">Notices & Alerts</a></li>
-            <li><a href="#" class="text-white text-decoration-none">Resident Directory</a></li>
+            {% if user.is_authenticated %}
+                {% if user.is_staff or user.is_superuser %}
+                    <li><a href="{% url 'server:admin_requests' %}" class="text-white text-decoration-none">Admin Requests</a></li>
+                    <li><a href="{% url 'server:admin_approvals' %}" class="text-white text-decoration-none">User Approvals</a></li>
+                    <li><a href="{% url 'server:admin_notifications' %}" class="text-white text-decoration-none">Admin Notify</a></li>
+                {% else %}
+                    <li><a href="{% url 'server:service' %}" class="text-white text-decoration-none">Service Requests</a></li>
+                    <li><a href="{% url 'server:notify' %}" class="text-white text-decoration-none">Notifications</a></li>
+                    <li><a href="{% url 'server:visitor' %}" class="text-white text-decoration-none">Visitor Logs</a></li>
+                {% endif %}
+            {% else %}
+                <li><a href="{% url 'server:login' %}" class="text-white text-decoration-none">Login to View</a></li>
+            {% endif %}
           </ul>
         </div>
 
