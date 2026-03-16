@@ -67,59 +67,7 @@
     <div class="collapse navbar-collapse" id="navbarNavDropdown">
       <!-- Left Side (Main Navigation) -->
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        {% if user.is_authenticated %}
-        {% if user.is_staff or user.is_superuser %}
-        <!-- 🛡️ ADMIN NAVIGATION -->
-        <li class="nav-item">
-          <a class="nav-link {% if 'admin-dashboard' in request.path %}active fw-bold text-primary{% endif %}"
-            href="{% url 'server:admin_dashboard' %}">Dashboard</a>
-        </li>
-
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Management</a>
-          <ul class="dropdown-menu shadow-sm border-0">
-            <li><a class="dropdown-item" href="{% url 'server:admin_users' %}"><i
-                  class='bx bxs-group me-2'></i>Users</a></li>
-            <li><a class="dropdown-item" href="{% url 'server:admin_approvals' %}"><i
-                  class='bx bxs-user-check me-2'></i>Approvals</a></li>
-            <li><a class="dropdown-item" href="{% url 'server:admin_referrals' %}"><i
-                  class='bx bxs-share-alt me-2'></i>Referrals</a></li>
-          </ul>
-        </li>
-
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Services</a>
-          <ul class="dropdown-menu shadow-sm border-0">
-            <li><a class="dropdown-item" href="{% url 'server:admin_requests' %}"><i
-                  class='bx bxs-wrench me-2'></i>Service Requests</a></li>
-          </ul>
-        </li>
-
-        <li class="nav-item">
-          <a class="nav-link {% if 'notification' in request.path %}active fw-bold{% endif %}"
-            href="{% url 'server:admin_notifications' %}">Notifications</a>
-        </li>
-
-        {% else %}
-        <!-- 👤 USER NAVIGATION -->
-        <li class="nav-item">
-          <a class="nav-link {% if 'dash' in request.path %}active fw-bold text-primary{% endif %}"
-            href="{% url 'server:dash' %}">Dashboard</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link {% if 'service' in request.path %}active fw-bold{% endif %}"
-            href="{% url 'server:service' %}">Services</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link {% if 'request' in request.path %}active fw-bold{% endif %}"
-            href="{% url 'server:request_service' %}">My Requests</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link {% if 'notify' in request.path %}active fw-bold{% endif %}"
-            href="{% url 'server:notify' %}">Notifications</a>
-        </li>
-        {% endif %}
-        {% endif %}
+        <!-- Textual links removed as requested -->
       </ul>
 
       <!-- Right Side (Profile & Logout) -->
@@ -137,11 +85,15 @@
         <!-- Role Badge -->
         {% if user.is_staff or user.is_superuser %}
         <li class="nav-item me-3">
-          <span class="badge bg-danger">ADMIN</span>
+          <a href="{% url 'server:admin_dashboard' %}" class="text-decoration-none">
+            <span class="badge bg-danger">ADMIN</span>
+          </a>
         </li>
         {% else %}
         <li class="nav-item me-3">
-          <span class="badge bg-light text-dark border">RESIDENT</span>
+          <a href="{% url 'server:dash' %}" class="text-decoration-none">
+            <span class="badge bg-light text-dark border">RESIDENT</span>
+          </a>
         </li>
         {% endif %}
 

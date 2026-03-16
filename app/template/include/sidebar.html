@@ -130,31 +130,41 @@
 
 <div class="mobile-nav-wrapper">
   <div class="mobile-nav">
-    <a href="{% url 'server:dash' %}" class="{% if request.resolver_match.url_name == 'dash' %}active{% endif %}">
+    {% if user.is_staff or user.is_superuser %}
+    <a href="{% url 'server:admin_dashboard' %}" class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
       <i class="bi bi-house-door-fill"></i><span>Home</span>
     </a>
-
-    <a href="{% url 'server:visitor' %}" class="{% if request.resolver_match.url_name == 'visitor' %}active{% endif %}">
-      <i class="bi bi-person-fill"></i><span>Visitors</span>
+    <a href="{% url 'server:admin_users' %}" class="{% if request.resolver_match.url_name == 'admin_users' %}active{% endif %}">
+      <i class="bi bi-people-fill"></i><span>Users</span>
     </a>
-
-
-    <a href="{% url 'server:notify' %}" class="{% if request.resolver_match.url_name == 'notify' %}active{% endif %}">
+    <a href="{% url 'server:admin_requests' %}" class="{% if request.resolver_match.url_name == 'admin_requests' %}active{% endif %}">
+      <i class="bi bi-tools"></i><span>Services</span>
+    </a>
+    <a href="{% url 'server:admin_notifications' %}" class="{% if request.resolver_match.url_name == 'admin_notifications' %}active{% endif %}">
       <i class="bi bi-bell-fill"></i><span>Notify</span>
     </a>
-
-    <a href="{% url 'server:service' %}" class="{% if request.resolver_match.url_name == 'service' %}active{% endif %}">
-      <i class="bi bi-lightning-fill"></i><span>Service</span>
-    </a>
-
     <a href="{% url 'server:user_profile' %}"
       class="{% if request.resolver_match.url_name == 'user_profile' %}active{% endif %}">
       <i class="bi bi-person-circle"></i><span>Profile</span>
     </a>
-
-    <a href="{% url 'server:logout' %}">
-      <i class="bi bi-power"></i><span>Logout</span>
+    {% else %}
+    <a href="{% url 'server:dash' %}" class="{% if request.resolver_match.url_name == 'dash' %}active{% endif %}">
+      <i class="bi bi-house-door-fill"></i><span>Home</span>
     </a>
+    <a href="{% url 'server:visitor' %}" class="{% if request.resolver_match.url_name == 'visitor' %}active{% endif %}">
+      <i class="bi bi-person-fill"></i><span>Visitors</span>
+    </a>
+    <a href="{% url 'server:notify' %}" class="{% if request.resolver_match.url_name == 'notify' %}active{% endif %}">
+      <i class="bi bi-bell-fill"></i><span>Notify</span>
+    </a>
+    <a href="{% url 'server:service' %}" class="{% if request.resolver_match.url_name == 'service' %}active{% endif %}">
+      <i class="bi bi-lightning-fill"></i><span>Service</span>
+    </a>
+    <a href="{% url 'server:user_profile' %}"
+      class="{% if request.resolver_match.url_name == 'user_profile' %}active{% endif %}">
+      <i class="bi bi-person-circle"></i><span>Profile</span>
+    </a>
+    {% endif %}
   </div>
 </div>
 

@@ -46,7 +46,7 @@ def LoginUser_FunctionView(request):
                 return render(request, 'auth/login.html')
 
             login(request, user)
-            return redirect('server:home')  # 👈 admin landing page
+            return redirect('server:admin_dashboard')  # 👈 admin landing page
 
         # 👤 Step 3: Check Society User
         try:
