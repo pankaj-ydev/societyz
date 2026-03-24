@@ -126,12 +126,16 @@ def SocietyUser(request, user):
         Room_no=room_no,
         Total_Member=total_member,
         User_Category='resident',
-        member_count = existing_count
+        member_count=member_count
     )
 
     society_profile.save()
 
-    request.session['error'] = "Your signup is successful! Please wait for approval before logging in. You will receive an email once your account is activated."
+    if room_head:
+        request.session['error'] = f"✅ Registration successful! Your request has been sent to the primary resident of room {room_no} ({room_head.UserLink.fullname}) for approval."
+    else:
+        request.session['error'] = f"✅ Registration successful! As the first member of room {room_no}, your request will be approved by the admin within 24 hours. Contact admin if delayed."
+
     return redirect('server:error')
 
 def NonSocietyUser(request, detail, user):
