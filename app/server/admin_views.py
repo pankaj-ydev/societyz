@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib import messages
 from django.db.models import Count, Q
 from django.utils.timezone import now
-from server.models import SocietyProfile, ServiceRequest, Notification, ReferralHistory, ErrorLog, Visitor, ContactEnquiry
+from server.models import SocietyProfile, ServiceRequest, Notification, ReferralHistory, ErrorLog, Visitor, ContactEnquiry, RoomListing
 from server.forms import AdminNotificationForm, ServiceStatusForm
 from server.decorators import admin_only
 from django.core.paginator import Paginator
@@ -301,3 +301,109 @@ def admin_error_clear_all(request):
     ErrorLog.objects.all().delete()
     messages.warning(request, "⚠️ All Error Logs Cleared!")
     return redirect('server:admin_error_logs')
+
+@admin_only
+def admin_rooms(request):
+    query = request.GET.get('search', '')
+    status_filter = request.GET.get('status', 'all')
+    
+    rooms_list = RoomListing.objects.all().select_related('society', 'society__UserLink').order_by('-created_at')
+    
+    if status_filter != 'all':
+        rooms_list = rooms_list.filter(status=status_filter)
+        
+    if query:
+        rooms_list = rooms_list.filter(
+            Q(room_no__icontains=query) |
+            Q(building__icontains=query) |
+            Q(society__UserLink__fullname__icontains=query)
+        )
+        
+    paginator = Paginator(rooms_list, 10)
+    page_number = request.GET.get('page')
+    rooms = paginator.get_page(page_number)
+    
+    society_profiles = SocietyProfile.objects.all().select_related('UserLink')
+
+    if request.method == "POST":
+        room_id = request.POST.get('room_id')
+        building = request.POST.get('building', 'Building A').strip()
+        room_no = request.POST.get('room_no', '').strip()
+        status = request.POST.get('status', 'other')
+        rent_price = request.POST.get('rent_price') or None
+        sale_price = request.POST.get('sale_price') or None
+        area_sqft = request.POST.get('area_sqft', 0)
+        bedrooms = request.POST.get('bedrooms', '1 BHK').strip()
+        facing = request.POST.get('facing', '')
+        description = request.POST.get('description', '')
+        society_id = request.POST.get('society_id')
+
+        # Building string auto-formatting
+        if building and building.lower().startswith('building'):
+            b_letter = building.split(' ')[-1].upper()
+            building = f"Building {b_letter}"
+        elif building and len(building) == 1:
+            building = f"Building {building.upper()}"
+
+        # Bedrooms string auto-formatting
+        if bedrooms:
+            bd_lower = bedrooms.lower()
+            if bd_lower.endswith('bhk'):
+                b_num = bd_lower.replace('bhk', '').strip()
+                bedrooms = f"{b_num} BHK"
+            elif bd_lower.isdigit():
+                bedrooms = f"{bd_lower} BHK"
+
+        society_profile = None
+        if society_id:
+            try:
+                society_profile = SocietyProfile.objects.get(id=society_id)
+            except SocietyProfile.DoesNotExist:
+                messages.error(request, "❌ Invalid Owner selected!")
+                return redirect('server:admin_rooms')
+
+        if room_id:
+            room = get_object_or_404(RoomListing, id=room_id)
+            room.building = building
+            room.room_no = room_no
+            room.status = status
+            room.rent_price = rent_price
+            room.sale_price = sale_price
+            room.area_sqft = area_sqft
+            room.bedrooms = bedrooms
+            room.facing = facing
+            room.description = description
+            room.society = society_profile
+            room.save()
+            messages.success(request, f"✅ Room {room_no} Updated!")
+        else:
+            RoomListing.objects.create(
+                building=building,
+                room_no=room_no,
+                status=status,
+                rent_price=rent_price,
+                sale_price=sale_price,
+                area_sqft=area_sqft,
+                bedrooms=bedrooms,
+                facing=facing,
+                description=description,
+                society=society_profile
+            )
+            messages.success(request, f"✅ Room {room_no} Created!")
+            
+        return redirect('server:admin_rooms')
+
+    context = {
+        'rooms': rooms,
+        'search': query,
+        'status_filter': status_filter,
+        'society_profiles': society_profiles
+    }
+    return render(request, 'admin/rooms.html', context)
+
+@admin_only
+def admin_delete_room(request, room_id):
+    room = get_object_or_404(RoomListing, id=room_id)
+    room.delete()
+    messages.success(request, "✅ Room Deleted!")
+    return redirect('server:admin_rooms')

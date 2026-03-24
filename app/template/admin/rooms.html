@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-auto px-0">
+            {% include 'include/sidebar.html' %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="col p-3 p-md-4" style="padding-bottom: 100px;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary"><i class="bi bi-house-door-fill"></i> Room Management</h2>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createRoomModal">
+                    <i class="bi bi-plus-circle"></i> Add New Room
+                </button>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Filters -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-4">
+                            <input type="text" name="search" class="form-control"
+                                placeholder="Search Room No, Building, Owner..." value="{{ search }}">
+                        </div>
+                        <div class="col-md-3">
+                            <select name="status" class="form-select">
+                                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
+                                <option value="rent" {% if status_filter == 'rent' %}selected{% endif %}>For Rent</option>
+                                <option value="sold" {% if status_filter == 'sold' %}selected{% endif %}>Sold</option>
+                                <option value="buy" {% if status_filter == 'buy' %}selected{% endif %}>Available to Buy</option>
+                                <option value="other" {% if status_filter == 'other' %}selected{% endif %}>Other/Reserved</option>
+                                <option value="off" {% if status_filter == 'off' %}selected{% endif %}>Inactive/Off</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">Filter</button>
+                        </div>
+                        <div class="col-md-2">
+                            <a href="{% url 'server:admin_rooms' %}" class="btn btn-outline-secondary w-100">Reset</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="card shadow border-0">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Room</th>
+                                    <th>Owner</th>
+                                    <th>Pricing</th>
+                                    <th>Status</th>
+                                    <th>Bedrooms/Area</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if rooms %}
+                                {% for r in rooms %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <span class="badge bg-primary fs-6">{{ r.room_no }}</span>
+                                            <small class="text-muted mt-1">{{ r.building }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if r.society and r.society.UserProfileImage %}
+                                            <img src="{{ r.society.UserProfileImage.url }}" alt="" class="rounded-circle me-2" width="30" height="30">
+                                            {% else %}
+                                            <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center text-white me-2" style="width: 30px; height: 30px;">
+                                                <i class="bi bi-person"></i>
+                                            </div>
+                                            {% endif %}
+                                            <div class="d-flex flex-column">
+                                                <span>{{ r.society.UserLink.fullname|default:"No Owner" }}</span>
+                                                <small class="text-muted">{{ r.society.UserLink.mobile|default:"-" }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if r.rent_price %}<span class="badge bg-success">₹{{ r.rent_price }} /mo</span>{% endif %}
+                                        {% if r.sale_price %}<span class="badge bg-info text-dark">₹{{ r.sale_price }}</span>{% endif %}
+                                        {% if not r.rent_price and not r.sale_price %}<span class="text-muted">N/A</span>{% endif %}
+                                    </td>
+                                    <td>
+                                        {% if r.status == 'rent' %}<span class="badge bg-success">Rent</span>
+                                        {% elif r.status == 'sold' %}<span class="badge bg-secondary">Sold</span>
+                                        {% elif r.status == 'buy' %}<span class="badge bg-warning text-dark">Buy</span>
+                                        {% elif r.status == 'off' %}<span class="badge bg-dark">Off</span>
+                                        {% else %}<span class="badge bg-primary">Other</span>{% endif %}
+                                    </td>
+                                    <td>
+                                        <div>{{ r.bedrooms }}</div>
+                                        <small class="text-muted">{{ r.area_sqft }} sqft</small>
+                                    </td>
+                                    <td>
+                                        <!-- Edit Data Attributes -->
+                                        <button class="btn btn-sm btn-outline-primary" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#createRoomModal"
+                                            onclick="editRoom('{{ r.id }}', '{{ r.building }}', '{{ r.room_no }}', '{{ r.status }}', '{{ r.rent_price|default:'' }}', '{{ r.sale_price|default:'' }}', '{{ r.bedrooms }}', '{{ r.area_sqft }}', '{{ r.society.id|default:'' }}', '{{ r.facing|default:'' }}', `{{ r.description|escapejs }}`)">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ r.id }}">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+
+                                        <!-- Delete Modal -->
+                                        <div class="modal fade" id="deleteModal{{ r.id }}" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header bg-danger text-white">
+                                                        <h5 class="modal-title">Delete Room {{ r.room_no }}</h5>
+                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body text-wrap">
+                                                        Are you sure you want to completely delete Room <strong>{{ r.room_no }}</strong>?
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <a href="{% url 'server:admin_delete_room' r.id %}" class="btn btn-danger">Yes, Delete</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">No rooms found.</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% if rooms.has_other_pages %}
+                <div class="card-footer">
+                    <ul class="pagination justify-content-end mb-0">
+                        {% if rooms.has_previous %}
+                        <li class="page-item"><a class="page-link"
+                                href="?page={{ rooms.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">&laquo;</a>
+                        </li>
+                        {% endif %}
+                        <li class="page-item disabled"><span class="page-link">Page {{ rooms.number }} of {{
+                                rooms.paginator.num_pages }}</span></li>
+                        {% if rooms.has_next %}
+                        <li class="page-item"><a class="page-link"
+                                href="?page={{ rooms.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">&raquo;</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create/Edit Room Modal -->
+<div class="modal fade" id="createRoomModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST" action="{% url 'server:admin_rooms' %}">
+            {% csrf_token %}
+            <input type="hidden" name="room_id" id="modal_room_id">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modal_title">Add New Room</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Building Name (e.g., Building A)</label>
+                            <input type="text" name="building" id="modal_building" class="form-control" required placeholder="Building A">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Room Number (e.g., A-101)</label>
+                            <input type="text" name="room_no" id="modal_room_no" class="form-control" required placeholder="A-101">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <select name="status" id="modal_status" class="form-select" required>
+                                <option value="rent">For Rent</option>
+                                <option value="sold">Sold</option>
+                                <option value="buy">Available to Buy</option>
+                                <option value="other">Other/Reserved</option>
+                                <option value="off">Inactive/Off</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Owner / Society Member</label>
+                            <select name="society_id" id="modal_society_id" class="form-select">
+                                <option value="" selected>-- Unassigned / No Owner --</option>
+                                {% for prof in society_profiles %}
+                                <option value="{{ prof.id }}">{{ prof.UserLink.fullname }} ({{ prof.UserLink.mobile }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Facing</label>
+                            <select name="facing" id="modal_facing" class="form-select">
+                                <option value="">-- Select --</option>
+                                <option value="East">East</option>
+                                <option value="West">West</option>
+                                <option value="North">North</option>
+                                <option value="South">South</option>
+                                <option value="North-East">North-East</option>
+                                <option value="North-West">North-West</option>
+                                <option value="South-East">South-East</option>
+                                <option value="South-West">South-West</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Rent Price (₹)</label>
+                            <input type="number" step="0.01" name="rent_price" id="modal_rent_price" class="form-control" placeholder="Optional">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Sale Price (₹)</label>
+                            <input type="number" step="0.01" name="sale_price" id="modal_sale_price" class="form-control" placeholder="Optional">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Bedrooms</label>
+                            <input type="text" name="bedrooms" id="modal_bedrooms" class="form-control" value="1 BHK">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Area (sqft)</label>
+                            <input type="number" name="area_sqft" id="modal_area_sqft" class="form-control" value="0">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            <textarea name="description" id="modal_description" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary" id="modal_submit_btn">Save Room</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function editRoom(id, building, room_no, status, rent, sale, bed, area, society_id, facing, desc) {
+    document.getElementById('modal_title').innerText = 'Edit Room ' + room_no;
+    document.getElementById('modal_submit_btn').innerText = 'Update Room';
+    
+    document.getElementById('modal_room_id').value = id;
+    document.getElementById('modal_building').value = building || 'Building A';
+    document.getElementById('modal_room_no').value = room_no;
+    document.getElementById('modal_status').value = status || 'other';
+    document.getElementById('modal_rent_price').value = rent === 'None' ? '' : rent;
+    document.getElementById('modal_sale_price').value = sale === 'None' ? '' : sale;
+    document.getElementById('modal_bedrooms').value = bed || '';
+    document.getElementById('modal_area_sqft').value = area || 0;
+    document.getElementById('modal_society_id').value = society_id || '';
+    document.getElementById('modal_facing').value = facing || '';
+    document.getElementById('modal_description').value = desc || '';
+}
+
+// Clear modal on close
+document.getElementById('createRoomModal').addEventListener('hidden.bs.modal', function () {
+    document.getElementById('modal_title').innerText = 'Add New Room';
+    document.getElementById('modal_submit_btn').innerText = 'Save Room';
+    document.getElementById('modal_room_id').value = '';
+    
+    // reset form inputs manually
+    this.querySelector('form').reset();
+});
+</script>
+{% endblock %}

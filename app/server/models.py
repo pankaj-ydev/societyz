@@ -392,7 +392,7 @@ class RoomListing(models.Model):
     floor = models.PositiveIntegerField(default=1) # 1
 
     # ✅ Link to society
-    society = models.ForeignKey(SocietyProfile, on_delete=models.CASCADE, related_name="listings")
+    society = models.ForeignKey(SocietyProfile, on_delete=models.CASCADE, related_name="listings", null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

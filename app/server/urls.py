@@ -32,6 +32,8 @@ urlpatterns = [
     # 🔹 ADMIN SYSTEM PORTS
     path('admin-dashboard/', admin_views.admin_dashboard, name='admin_dashboard'),
     path('admin/users/', admin_views.admin_users, name='admin_users'),
+    path('admin/rooms/', admin_views.admin_rooms, name='admin_rooms'),
+    path('admin/delete-room/<int:room_id>/', admin_views.admin_delete_room, name='admin_delete_room'),
     path('admin/approvals/', admin_views.admin_approvals, name='admin_approvals'),
     path('admin/approve/<int:user_id>/', admin_views.approve_user, name='approve_user'),
     path('admin/referrals/', admin_views.admin_referrals, name='admin_referrals'),
