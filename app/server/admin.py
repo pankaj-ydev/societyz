@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .models import (
-    SocietyProfile, ReferralHistory, AdminUserProfileRequest, Visitor,
+    SocietyProfile, AdminUserProfileRequest, Visitor,
     Notification, RoomListing, EventLog, ServiceRequest
 )
 
@@ -13,12 +13,6 @@ class SocietyProileAdmin(admin.ModelAdmin):
     search_fields = ('UserLink__username', 'Room_no', 'Code')
     readonly_fields = ('created_datetime', 'updated_datetime', 'year')
 
-
-@admin.register(ReferralHistory)
-class ReferralHistoryAdmin(admin.ModelAdmin):
-    list_display = ('referrer', 'referred_user', 'created_at')
-    search_fields = ('referrer__UserLink__username', 'referred_user__UserLink__username')
-    list_filter = ('created_at',)
 
 
 @admin.register(AdminUserProfileRequest)

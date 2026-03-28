@@ -50,18 +50,10 @@
         <input type="email" name="email" class="form-control" placeholder="yourmail@gmail.com" required />
       </div>
 
-      <!-- Resident Type -->
-      <div class="mb-3">
-        <label class="form-label fw-semibold">Resident Type</label>
-        <select name="User_Category" class="form-select" id="selectResidentType" required onchange="handleResidentChange(this)">
-          <option value="" disabled selected>Select Type</option>
-          <option value="society_member">Resident</option>
-          <option value="non_society_member">Outside</option>
-        </select>
-      </div>
-
-      <!-- Resident Fields -->
-      <div id="sectionResidentFields" class="d-none">
+      <!-- Resident Fields (Always visible now) -->
+      <input type="hidden" name="User_Category" value="society_member" />
+      
+      <div id="sectionResidentFields">
         <div class="mb-3 position-relative">
           <label class="form-label fw-semibold">🏠 Room No</label>
           <input 
@@ -79,32 +71,19 @@
           <span id="iconVerified" class="position-absolute top-50 end-0 translate-middle-y me-3 d-none fs-4 text-success">✅</span>
           <span id="iconInvalid" class="position-absolute top-50 end-0 translate-middle-y me-3 d-none fs-4 text-danger">❌</span>
         </div>
+        <div id="roomFeedback" class="form-text mt-1 text-primary fw-semibold mb-2"></div>
 
-        <div class="mb-3">
+        <div class="mb-3" id="divTotalMember">
           <label class="form-label fw-semibold">👨‍👩‍👧‍👦 Total Members</label>
-          <input type="text" name="Total_Member" class="form-control" placeholder="Enter total number of family members" pattern="\d*" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required />
+          <input type="text" name="Total_Member" id="inputTotalMember" class="form-control" placeholder="Enter total number of family members" pattern="\d*" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required />
         </div>
       </div>
-
-      <!-- Outside Fields -->
-      <div id="sectionOutsideFields" class="mb-3 d-none">
-        <label class="form-label fw-semibold">📍 Address</label>
-        <input type="text" name="edited_address" class="form-control" id="hiddenEditedAddress" />
-
-        <div class="mb-3 mt-2">
-          <label class="form-label fw-semibold">Referral Code</label>
-          <input type="text" id="inputReferral" name="ref" class="form-control" placeholder="Enter referral code" />
-        </div>
-      </div>
-
-      <!-- Hidden Fields -->
-      <input type="hidden" name="original_address" id="hiddenOriginalAddress" />
 
       <!-- Password -->
       <div class="mb-3 position-relative">
         <label class="form-label fw-semibold">🔐 Password</label>
         <input type="password" name="password1" id="password1" class="form-control pe-5" placeholder="Enter password" required oninput="checkPasswordStrength()" />
-        <i class="bi bi-eye-slash position-absolute top-50 end-0 translate-middle-y me-3 text-muted" id="togglePassword1" style="cursor: pointer;"></i>
+        <i class="bi bi-eye-slash position-absolute end-0 translate-middle-y me-3 text-muted" id="togglePassword1" style="cursor: pointer; top: 70%;"></i>
         <div id="passwordStrength" class="form-text mt-1"></div>
       </div>
 
@@ -112,7 +91,7 @@
       <div class="mb-3 position-relative">
         <label class="form-label fw-semibold">🔐 Confirm Password</label>
         <input type="password" name="password2" id="password2" class="form-control pe-5" placeholder="Re-enter password" required oninput="validatePasswords()" />
-        <i class="bi bi-eye-slash position-absolute top-50 end-0 translate-middle-y me-3 text-muted" id="togglePassword2" style="cursor: pointer;"></i>
+        <i class="bi bi-eye-slash position-absolute end-0 translate-middle-y me-3 text-muted" id="togglePassword2" style="cursor: pointer; top: 70%;"></i>
         <div id="passwordMatchMsg" class="form-text mt-1"></div>
       </div>
 
@@ -133,6 +112,25 @@
 
 <script src="{% static 'js/home/signup.js' %}"></script>
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script>AOS.init();</script>
+<script>
+  AOS.init();
+
+  // Password Visibility Toggle for multiple fields
+  document.querySelectorAll('[id^=togglePassword]').forEach(item => {
+    item.addEventListener('click', function (e) {
+      // Find the previous sibling which is the input field
+      const input = this.previousElementSibling;
+      if (input.getAttribute('type') === 'password') {
+        input.setAttribute('type', 'text');
+        this.classList.remove('bi-eye-slash');
+        this.classList.add('bi-eye');
+      } else {
+        input.setAttribute('type', 'password');
+        this.classList.remove('bi-eye');
+        this.classList.add('bi-eye-slash');
+      }
+    });
+  });
+</script>
 
 {% endblock %}

@@ -46,23 +46,26 @@
       </div>
 
       <!-- Password -->
-      <div class="mb-3">
+      <div class="mb-3 position-relative">
         <label class="form-label fw-semibold">🔐 Password</label>
-        <input type="password" name="password1" class="form-control" required>
+        <input type="password" name="password1" class="form-control pe-5" required>
+        <i class="bi bi-eye-slash position-absolute end-0 translate-middle-y me-3 text-muted toggle-password" style="cursor: pointer; top: 70%;"></i>
       </div>
 
       <!-- Confirm Password -->
-      <div class="mb-3">
+      <div class="mb-3 position-relative">
         <label class="form-label fw-semibold">🔐 Confirm Password</label>
-        <input type="password" name="password2" class="form-control" required>
+        <input type="password" name="password2" class="form-control pe-5" required>
+        <i class="bi bi-eye-slash position-absolute end-0 translate-middle-y me-3 text-muted toggle-password" style="cursor: pointer; top: 70%;"></i>
       </div>
 
       <!-- Admin Secret Key -->
-      <div class="mb-3">
+      <div class="mb-3 position-relative">
         <label class="form-label fw-semibold text-danger">
           🔑 Admin Secret Key
         </label>
-        <input type="password" name="secret_key" class="form-control" required>
+        <input type="password" name="secret_key" class="form-control pe-5" required>
+        <i class="bi bi-eye-slash position-absolute end-0 translate-middle-y me-3 text-muted toggle-password" style="cursor: pointer; top: 70%;"></i>
       </div>
 
       <!-- Submit -->
@@ -79,5 +82,23 @@
 
   </div>
 </div>
+
+<script>
+  // Password Visibility Toggle for multiple fields
+  document.querySelectorAll('.toggle-password').forEach(item => {
+    item.addEventListener('click', function (e) {
+      const input = this.previousElementSibling;
+      if (input.getAttribute('type') === 'password') {
+        input.setAttribute('type', 'text');
+        this.classList.remove('bi-eye-slash');
+        this.classList.add('bi-eye');
+      } else {
+        input.setAttribute('type', 'password');
+        this.classList.remove('bi-eye');
+        this.classList.add('bi-eye-slash');
+      }
+    });
+  });
+</script>
 
 {% endblock %}

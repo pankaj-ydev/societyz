@@ -52,19 +52,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     USERNAME_FIELD = 'mobile'
     REQUIRED_FIELDS = ['fullname', 'email']  # required when creating superuser
 
-    # 🔹 Referral System
-    referral_code = models.CharField(max_length=20, unique=True, null=True, blank=True)
-    referred_by = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, related_name='referrals')
-
     def save(self, *args, **kwargs):
-        if not self.referral_code:
-            import random, string
-            chars = string.ascii_uppercase + string.digits
-            while True:
-                code = ''.join(random.choices(chars, k=8))
-                if not User.objects.filter(referral_code=code).exists():
-                    self.referral_code = code
-                    break
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -167,22 +155,7 @@ class SocietyProfile(models.Model):
     def __str__(self):
         return f"Mobile No : {self.UserLink.mobile}"
 
-class ReferralHistory(models.Model):
-    referrer = models.ForeignKey(
-        SocietyProfile,
-        on_delete=models.SET_NULL,
-        null=True,
-        related_name='referrals_made'
-    )
-    referred_user = models.ForeignKey(
-        SocietyProfile,
-        on_delete=models.CASCADE,
-        related_name='referred_entry'
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
 
-    def __str__(self):
-        return f"{self.referrer} referred {self.referred_user}"
 
 class AdminUserProfileRequest(models.Model):
 

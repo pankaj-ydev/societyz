@@ -230,25 +230,55 @@
         {% if not is_admin %}
         <form id="editMode" method="POST" enctype="multipart/form-data" style="display:none;">
           {% csrf_token %}
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">User Address</label>
-              <input id="addressInput" type="text" name="User_Address" class="form-control"
-                value="{% if profile.User_Address == 'Same_as' %}{{ profile.Main_Address }}{% else %}{{ profile.User_Address }}{% endif %}">
+          <input type="hidden" name="type" value="BasicDetailUpdate" />
 
-              <div class="action-row">
-                <button type="button" id="useCurrentLocation" class="btn-curr-loc">Use current location</button>
-              </div>
-            </div>
-
-            <div class="col-md-6 mb-3">
-              <label class="form-label">Total Members</label>
-              <input type="number" name="Total_Member" class="form-control" value="{{ profile.Total_Member }}">
-            </div>
+          <!-- Addresses -->
+          <div class="mb-4">
+            <label class="form-label text-muted small fw-bold text-uppercase">Full Address</label>
+            <textarea class="form-control" name="original_address" id="hiddenOriginalAddress">{{ U_data.Main_Address }}</textarea>
+          </div>
+          
+          <div class="mb-4">
+            <label class="form-label text-muted small fw-bold text-uppercase">Edited Address</label>
+            <textarea class="form-control" name="edited_address" id="hiddenEditedAddress">{{ U_data.User_Address }}</textarea>
           </div>
 
-          <div class="text-center mt-3">
-            <button type="submit" class="btn save-btn">💾 Save Changes</button>
+          <!-- Location Update Tool -->
+          <div class="d-flex align-items-center mb-4 p-3 bg-light rounded border border-light">
+            <i class="fa-solid fa-location-dot text-primary fs-4 me-3"></i>
+            <div class="flex-grow-1">
+              <p class="mb-0 fw-semibold text-dark">Update Location</p>
+              <p class="mb-0 text-muted small">Fetch your current location again.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="getLocationProfile()">
+              Detect
+            </button>
+          </div>
+
+          <!-- Total Members (Only editable by Room Head) -->
+          {% if is_room_head %}
+          <div class="mb-4">
+            <label class="form-label text-muted small fw-bold text-uppercase">Total Family Members</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light text-muted border-end-0">
+                <i class="fa-solid fa-users"></i>
+              </span>
+              <input type="number" name="Total_Member" class="form-control border-start-0 ps-0" value="{{ U_data.Total_Member }}" min="1">
+            </div>
+            <div class="form-text">Set the maximum allowed registrations for your room.</div>
+          </div>
+          {% else %}
+          <div class="mb-4">
+            <label class="form-label text-muted small fw-bold text-uppercase">Total Family Members</label>
+            <div class="p-3 bg-light rounded text-muted">
+              <i class="fa-solid fa-lock me-2"></i> <strong>{{ U_data.Total_Member }}</strong> - Only the primary room head can modify this limit.
+            </div>
+            <input type="hidden" name="Total_Member" value="{{ U_data.Total_Member }}" />
+          </div>
+          {% endif %}
+
+          <div class="text-end">
+            <button type="submit" class="btn btn-primary px-4 shadow-sm" id="btnUpdateBasic">Save Changes</button>
             <button type="button" class="btn btn-secondary ms-2" id="cancelEdit">Cancel</button>
           </div>
         </form>

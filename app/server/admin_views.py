@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib import messages
 from django.db.models import Count, Q
 from django.utils.timezone import now
-from server.models import SocietyProfile, ServiceRequest, Notification, ReferralHistory, ErrorLog, Visitor, ContactEnquiry, RoomListing
+from server.models import SocietyProfile, ServiceRequest, Notification, ErrorLog, Visitor, ContactEnquiry, RoomListing
 from server.forms import AdminNotificationForm, ServiceStatusForm
 from server.decorators import admin_only
 from django.core.paginator import Paginator
@@ -117,18 +117,8 @@ def admin_dashboard(request):
 
     # D) Category Wise Service Requests
     category_qs = ServiceRequest.objects.values('category').annotate(count=Count('id'))
-    category_labels = [entry['category'].replace('_', ' ').title() for entry in category_qs]
+    category_labels = [entry['category'].title() for entry in category_qs if entry['category']]
     category_data = [entry['count'] for entry in category_qs]
-
-    # E) Referral Growth (Last 6 Months) - Reusing 6 months logic
-    referral_growth_qs = ReferralHistory.objects.filter(created_at__gte=six_months_ago)\
-        .annotate(month=TruncMonth('created_at'))\
-        .values('month')\
-        .annotate(count=Count('id'))\
-        .order_by('month')
-
-    referral_labels = [entry['month'].strftime('%b %Y') for entry in referral_growth_qs]
-    referral_data = [entry['count'] for entry in referral_growth_qs]
 
     context = {
         # Stats
@@ -152,9 +142,6 @@ def admin_dashboard(request):
 
         'category_labels': category_labels,
         'category_data': category_data,
-
-        'referral_labels': referral_labels,
-        'referral_data': referral_data,
     }
     return render(request, 'admin/dashboard.html', context)
 
@@ -207,22 +194,6 @@ def approve_user(request, user_id):
             messages.warning(request, f"❌ User {profile.UserLink.fullname} Rejected!")
             
     return redirect('server:admin_users')
-
-@admin_only
-def admin_referrals(request):
-    query = request.GET.get('search', '')
-    referrals = ReferralHistory.objects.all().select_related('referrer', 'referred_user').order_by('-created_at')
-    
-    if query:
-        referrals = referrals.filter(
-            Q(referrer__UserLink__fullname__icontains=query) |
-            Q(referred_user__UserLink__fullname__icontains=query)
-        )
-        
-    # Aggregate stats
-    top_referrers = SocietyProfile.objects.annotate(total_refs=Count('referrals_made')).order_by('-total_refs')[:5]
-    
-    return render(request, 'admin/referrals.html', {'referrals': referrals, 'top_referrers': top_referrers, 'search': query})
 
 @admin_only
 def admin_requests(request):

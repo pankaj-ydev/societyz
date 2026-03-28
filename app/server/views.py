@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, HttpResponse, get_object_or_404
+from django.http import JsonResponse
 from django.contrib.auth import authenticate, login
 from server.models import SocietyProfile, Notification, Visitor, EventLog, ServiceRequest, AdminUserProfileRequest, AdminProfile, ContactEnquiry
 from server.management import signup, build
@@ -115,16 +116,13 @@ def SignupUser_FunctionView(request):
             messages.error(request, "Passwords do not match!")
             return redirect('server:signup')
 
-        # Verify Signup User Detils, To Login in Our System
+        # Verify Signup User Details, To Login in Our System
         user_category = request.POST.get('User_Category')
         if user_category == 'society_member':
             return signup.SocietyUser(request=request, user=user) # Society User
-
-        elif user_category == 'non_society_member':
-            return signup.NonSocietyUser(request=request, detail=user_category, user=user) # Non Society User
-        
         else:
-            return signup.NonSocietyUser(request=request, detail='other', user=user)  # Other Login If SomeCase
+            messages.error(request, "Only Society Members can register at this time.")
+            return redirect('server:signup')
 
     return render(request, 'auth/signup.html')
 
@@ -154,7 +152,14 @@ def AdminSignup_FunctionView(request):
             messages.error(request, "Invalid Admin Secret Key")
             return redirect('server:admin_signup')
 
-        result = signup.AdminSignup(request)
+        try:
+            result = signup.AdminSignup(request)
+        except Exception as e:
+            print(f"================ADMIN SIGNUP ERROR================\n{e}\n==================================================")
+            import traceback
+            traceback.print_exc()
+            messages.error(request, f"System Error: {e}")
+            return redirect('server:admin_signup')
 
         if result == 'exist':
             messages.error(request, "Admin already exists")
@@ -176,11 +181,17 @@ def logout_confirm(request):
         return redirect("server:home")
     return render(request, "auth/logout_confirm.html")
 
-def ContactUser_FunctionView(request):
-    return render(request, 'home/contact.html')
-
 @login_required
 def UserProfileView(request):
+    userData = get_user_access(UData=request.user)
+    
+    # Check if current user is the room head for their room
+    is_room_head = False
+    if getattr(userData, 'Room_no', None):
+        head = SocietyProfile.objects.filter(Room_no=userData.Room_no, User_Category='resident').order_by('created_datetime').first()
+        if head and head.Code == userData.Code:
+            is_room_head = True
+
     profile = None
     admin_profile = None
     is_admin = False
@@ -190,8 +201,11 @@ def UserProfileView(request):
     except SocietyProfile.DoesNotExist:
         admin_profile = AdminProfile.objects.filter(UserLink=request.user).first()
         if not admin_profile:
-            raise Http404("No profile matches the given query.")
-        is_admin = True
+            # If not a society profile and not an admin profile, let them see profile with empty data
+            # or redirect to login. For now, let's keep it safe.
+            is_admin = False
+        else:
+            is_admin = True
 
     if request.method == "POST":
         # 1) Password change form (separate submit)
@@ -230,12 +244,13 @@ def UserProfileView(request):
                 else:
                     profile.User_Address = posted_address
 
-            # Total members: safe cast
-            try:
-                if posted_total_member != '':
-                    profile.Total_Member = int(posted_total_member)
-            except ValueError:
-                messages.warning(request, "Total Members must be a number. Value ignored.")
+            # Total members: safe cast - only if room head
+            if is_room_head:
+                try:
+                    if posted_total_member != '':
+                        profile.Total_Member = int(posted_total_member)
+                except ValueError:
+                    messages.warning(request, "Total Members must be a number. Value ignored.")
 
             # File upload
             if 'UserProfileImage' in request.FILES:
@@ -244,10 +259,12 @@ def UserProfileView(request):
             profile.save()
             messages.success(request, "✅ Profile updated successfully!")
         else:
-            if 'UserProfileImage' in request.FILES:
+            if admin_profile and 'UserProfileImage' in request.FILES:
                 admin_profile.UserProfileImage = request.FILES['UserProfileImage']
                 admin_profile.save()
-            messages.success(request, "✅ Admin Profile updated successfully!")
+                messages.success(request, "✅ Admin Profile updated successfully!")
+            elif is_admin:
+                messages.info(request, "Profile update not available for this account type.")
             
         return redirect('server:user_profile')
 
@@ -256,6 +273,7 @@ def UserProfileView(request):
         'profile': profile,
         'admin_profile': admin_profile,
         'is_admin': is_admin,
+        'is_room_head': is_room_head,
     }
     return render(request, 'auth/profile.html', context)
 
@@ -272,14 +290,8 @@ def DashBoardUser_FunctionView(request):
     )
     visitor_today = sum(Visitor_data.today())
 
-    # # Get pending totals
-    # pending_totals = dash.get_pending_total_for_user(request.user)
-
-    # # Next month
-    # today = now().date()
-    # months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    #           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    # next_month = months[today.month % 12]
+    # Get pending requests for the room head
+    pending_count = AdminUserProfileRequest.objects.filter(U_Status='not_check', Recived=ProfileData.Code).count()
 
     today = now().date()
 
@@ -294,6 +306,7 @@ def DashBoardUser_FunctionView(request):
         "Visitor_data": Visitor_data,
         "userName": userName,
         "visitor_today": visitor_today,
+        "pending_count": pending_count,
         "today_event": EventLog.objects.filter(date=today).count(),
     })
 
@@ -434,13 +447,13 @@ def NotifyUser_FunctionView(request):
     ).order_by('-id')
     
     # 2) Approval Requests (for room heads)
-    # Fetch requests where Recived is the user's specific Code
-    raw_requests = AdminUserProfileRequest.objects.filter(U_Status='not_check', Recived=profile.Code).order_by('-id')
+    # Fetch all requests for this room head
+    raw_requests = AdminUserProfileRequest.objects.filter(Recived=profile.Code).order_by('-id')
     requests_data = []
     
     for req in raw_requests:
         reg_profile = SocietyProfile.objects.filter(Code=req.UserCode).first()
-        if reg_profile:
+        if reg_profile and reg_profile.Approval in ['pending', 'rejected']:
             req.profile = reg_profile
             requests_data.append(req)
     
@@ -463,8 +476,24 @@ def resident_approve_request(request, req_id):
     if req.Recived != profile.Code:
         messages.error(request, "🚫 You are not authorized to approve this request.")
         return redirect('server:notify')
-    
+        
+    # Check max capacity
+    current_members = SocietyProfile.objects.filter(Room_no=profile.Room_no, Approval='accepted').count() + 1 # +1 for the Head if they are already 'accepted' or maybe not, but let's count all accepted. Wait, Head is accepted.
+    # To be safe, just count all non-rejected residents from that room
+    current_active = SocietyProfile.objects.filter(Room_no=profile.Room_no, Approval__in=['accepted', 'pending']).count()
     target_profile = get_object_or_404(SocietyProfile, Code=req.UserCode)
+    
+    if target_profile.Approval == 'rejected':
+        # If we are approving a rejected user, we are increasing active count
+        if current_active >= profile.Total_Member:
+            messages.error(request, f"🚫 Cannot approve. Room {profile.Room_no} is already at its max limit of {profile.Total_Member} members.")
+            return redirect('server:notify')
+    else:
+        # If they are already pending, they are already counted in current_active? Wait, if we want to limit exactly:
+        current_accepted = SocietyProfile.objects.filter(Room_no=profile.Room_no, Approval='accepted').count()
+        if current_accepted >= profile.Total_Member:
+             messages.error(request, f"🚫 Cannot approve. Room {profile.Room_no} is already at its max limit of {profile.Total_Member} members.")
+             return redirect('server:notify')
     target_profile.Approval = 'accepted'
     target_profile.status = 'allowed'
     target_profile.Who_Accepted = f"Resident: {profile.UserLink.fullname} ({profile.Code})"
@@ -616,3 +645,20 @@ def test_email(request):
     )
 
     return HttpResponse('✅ Test email sent!')
+
+def verify_room_signup(request):
+    room_no = request.GET.get('room', '').strip()
+    if not room_no:
+        return JsonResponse({'exists': False, 'error': 'No room provided'})
+        
+    room_head = SocietyProfile.objects.filter(Room_no=room_no, User_Category='resident').order_by('created_datetime').first()
+    
+    if room_head:
+        current_members = SocietyProfile.objects.filter(Room_no=room_no).count()
+        return JsonResponse({
+            'exists': True,
+            'head_name': room_head.UserLink.fullname,
+            'total': room_head.Total_Member,
+            'joined': current_members
+        })
+    return JsonResponse({'exists': False})

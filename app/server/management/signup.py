@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from server.models import SocietyProfile, AdminUserProfileRequest, ReferralHistory, AdminProfile
+from server.models import SocietyProfile, AdminUserProfileRequest, AdminProfile
 from django.contrib import messages
 from server.models import User
 from django.contrib.auth import get_user_model
@@ -138,46 +138,7 @@ def SocietyUser(request, user):
 
     return redirect('server:error')
 
-def NonSocietyUser(request, detail, user):
-    """
-    Signup For The Non - Society User Function Work Here,
-    """
-    code = GenerateNewCode()
-    catUser = 'other'
-    main_address = request.POST.get('original_address')
-    user_address = request.POST.get('edited_address')
-    password = request.POST.get('password2')
-    ref = request.POST.get('ref') 
 
-    RefUser = SocietyProfile.objects.filter(Code=ref).first()
-
-    if not RefUser:
-        request.session['error'] = "Oops! You cannot access the system because you do not have a valid referral."
-        return redirect('server:error')
-
-    # Save in model
-    if detail == 'non_society_member':
-        catUser = 'non_resident'
-
-    society_profile = SocietyProfile(
-        UserLink=user,  # Current logged-in user
-        Code=code,
-        Password=password,
-        Main_Address=main_address,
-        User_Address=user_address,
-        Room_no='A-900',
-        User_Category=catUser,
-    )
-    
-    society_profile.save()
-
-    ReferralHistory.objects.create(
-        referrer = RefUser,
-        referred_user = society_profile
-    )
-
-    request.session['error'] = "Your signup is successful With Referral! Please wait for approval before logging in. You will receive an email once your account is activated."
-    return redirect('server:error')
 
 def ManagementSignup(request, user):
     """
