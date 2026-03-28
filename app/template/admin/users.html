@@ -93,8 +93,7 @@
                                         {% if u.Approval == 'accepted' %}
                                         <span class="badge bg-success">Approved</span>
                                         {% if u.approved_by %}
-                                        <br><small class="text-muted" style="font-size: 0.7rem;">by {{
-                                            u.approved_by.fullname }}</small>
+                                        <br><small class="text-muted" style="font-size: 0.7rem;">by {{ u.approved_by.fullname }}</small>
                                         {% endif %}
                                         {% elif u.Approval == 'pending' %}
                                         <span class="badge bg-warning text-dark">Pending</span>

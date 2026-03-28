@@ -19,6 +19,12 @@ class AdminNotificationForm(forms.ModelForm):
             'valid_until': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from django.utils.timezone import now
+        if 'valid_until' in self.fields:
+            self.fields['valid_until'].widget.attrs['min'] = now().date().strftime('%Y-%m-%d')
+
 class ServiceStatusForm(forms.ModelForm):
     class Meta:
         model = ServiceRequest

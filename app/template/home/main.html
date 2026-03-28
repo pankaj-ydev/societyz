@@ -276,6 +276,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Handle searching
     searchInput.addEventListener('input', filterFeatures);
+
+    // Prevent form submission on Enter key to avoid page reload and URL changes
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            filterFeatures();
+        }
+    });
 });
 </script>
 {% endblock %}
