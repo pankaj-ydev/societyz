@@ -132,7 +132,7 @@
                         <div class="row mb-3">
                             <div class="col-md-6" data-aos="fade-right">
                                 <label class="form-label fw-semibold">📅 Available From</label>
-                                <input type="date" name="available_from" class="form-control">
+                                <input type="date" name="available_from" class="form-control" min="{{ today_date }}" value="{{ today_date }}">
                             </div>
                             <div class="col-md-6" data-aos="fade-left">
                                 <label class="form-label fw-semibold">🧭 Facing</label>

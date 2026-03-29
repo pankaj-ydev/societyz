@@ -161,7 +161,7 @@
                 <!-- Date -->
                 <div class="mb-3">
                   <label for="on_date" class="form-label">Preferred Date</label>
-                  <input type="date" id="on_date" name="on_date" class="form-control">
+                  <input type="date" id="on_date" name="on_date" class="form-control" min="{{ today_date }}" value="{{ today_date }}">
                   <div class="form-text">Optional: Choose the date when you need the service</div>
                 </div>
 

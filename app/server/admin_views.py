@@ -469,6 +469,7 @@ def admin_rooms(request):
         bedrooms = request.POST.get('bedrooms', '1 BHK').strip()
         facing = request.POST.get('facing', '')
         description = request.POST.get('description', '')
+        available_from = request.POST.get('available_from') or None
         society_id = request.POST.get('society_id')
 
         # Building string auto-formatting
@@ -506,6 +507,7 @@ def admin_rooms(request):
             room.bedrooms = bedrooms
             room.facing = facing
             room.description = description
+            room.available_from = available_from
             room.society = society_profile
             room.save()
             messages.success(request, f"✅ Room {room_no} Updated!")
@@ -520,17 +522,20 @@ def admin_rooms(request):
                 bedrooms=bedrooms,
                 facing=facing,
                 description=description,
+                available_from=available_from,
                 society=society_profile
             )
             messages.success(request, f"✅ Room {room_no} Created!")
             
         return redirect('server:admin_rooms')
 
+    today_date = timezone.now().date().strftime('%Y-%m-%d')
     context = {
         'rooms': rooms,
         'search': query,
         'status_filter': status_filter,
-        'society_profiles': society_profiles
+        'society_profiles': society_profiles,
+        'today_date': today_date
     }
     return render(request, 'admin/rooms.html', context)
 

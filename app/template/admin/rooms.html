@@ -116,7 +116,7 @@
                                         <button class="btn btn-sm btn-outline-primary" 
                                             data-bs-toggle="modal" 
                                             data-bs-target="#createRoomModal"
-                                            onclick="editRoom('{{ r.id }}', '{{ r.building }}', '{{ r.room_no }}', '{{ r.status }}', '{{ r.rent_price|default:'' }}', '{{ r.sale_price|default:'' }}', '{{ r.bedrooms }}', '{{ r.area_sqft }}', '{{ r.society.id|default:'' }}', '{{ r.facing|default:'' }}', `{{ r.description|escapejs }}`)">
+                                            onclick="editRoom('{{ r.id }}', '{{ r.building|escapejs }}', '{{ r.room_no|escapejs }}', '{{ r.status|escapejs }}', '{{ r.rent_price|default:'' }}', '{{ r.sale_price|default:'' }}', '{{ r.bedrooms|escapejs }}', '{{ r.area_sqft }}', '{{ r.society.id|default:'' }}', '{{ r.facing|escapejs }}', '{{ r.description|escapejs }}', '{{ r.available_from|date:'Y-m-d' }}')">
                                             <i class="bi bi-pencil"></i>
                                         </button>
                                         <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ r.id }}">
@@ -246,6 +246,10 @@
                             <label class="form-label">Area (sqft)</label>
                             <input type="number" name="area_sqft" id="modal_area_sqft" class="form-control" value="0">
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Available From</label>
+                            <input type="date" name="available_from" id="modal_available_from" class="form-control" min="{{ today_date }}" value="{{ today_date }}">
+                        </div>
                         <div class="col-12">
                             <label class="form-label">Description</label>
                             <textarea name="description" id="modal_description" class="form-control" rows="3"></textarea>
@@ -262,7 +266,7 @@
 </div>
 
 <script>
-function editRoom(id, building, room_no, status, rent, sale, bed, area, society_id, facing, desc) {
+function editRoom(id, building, room_no, status, rent, sale, bed, area, society_id, facing, desc, available_from) {
     document.getElementById('modal_title').innerText = 'Edit Room ' + room_no;
     document.getElementById('modal_submit_btn').innerText = 'Update Room';
     
@@ -277,6 +281,7 @@ function editRoom(id, building, room_no, status, rent, sale, bed, area, society_
     document.getElementById('modal_society_id').value = society_id || '';
     document.getElementById('modal_facing').value = facing || '';
     document.getElementById('modal_description').value = desc || '';
+    document.getElementById('modal_available_from').value = available_from || '{{ today_date }}';
 }
 
 // Clear modal on close

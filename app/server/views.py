@@ -288,7 +288,7 @@ def DashBoardUser_FunctionView(request):
         visitor_name__Room_no__iexact=ProfileData.Room_no.title().strip(),
         visitor_name=ProfileData
     )
-    visitor_today = sum(Visitor_data.today())
+    visitor_today = Visitor_data.today().count()
 
     # Get pending requests for the room head
     pending_count = AdminUserProfileRequest.objects.filter(U_Status='not_check', Recived=ProfileData.Code).count()
@@ -431,7 +431,8 @@ def CreateNewEvents_FunctionView(request):
         else:
             messages.error(request, "⚠️ Title, Date, Start & End Time are required!")
 
-    return render(request, 'auth/create_event.html')
+    today_date = timezone.now().date().strftime('%Y-%m-%d')
+    return render(request, 'auth/create_event.html', {'today_date': today_date})
 
 
 @login_required
@@ -590,7 +591,8 @@ def request_service(request):
         )
         return redirect("server:service")
 
-    return render(request, "pages/book_service.html", {"category": category})
+    today_date = timezone.now().date().strftime('%Y-%m-%d')
+    return render(request, "pages/book_service.html", {"category": category, "today_date": today_date})
 
 @login_required
 @society_user_only
