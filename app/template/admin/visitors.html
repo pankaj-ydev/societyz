@@ -91,24 +91,23 @@ input[type="datetime-local"] { font-size: .85rem; }
 .btn-add:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(67,97,238,.45); color: #fff; }
 
 /* ── Layout ── */
-.v-main { min-height: 100vh; padding: 1.5rem 1.75rem; padding-bottom: 100px; background: var(--bg); }
 .page-title { font-size: 1.55rem; font-weight: 700; color: var(--txt); }
 </style>
 
 <div class="container-fluid">
-<div class="row g-0">
+<div class="row">
 
   <!-- SIDEBAR -->
   <div class="col-auto px-0">{% include 'include/sidebar.html' %}</div>
 
   <!-- MAIN -->
-  <div class="col v-main">
+  <div class="col p-3 p-md-4" style="padding-bottom:100px; background:#f8f9fa; min-height:100vh;">
 
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
       <div>
         <h1 class="page-title"><i class="bi bi-person-badge-fill me-2" style="color:#4361ee;"></i>Visitor Management</h1>
-        <p class="text-muted mb-0" style="font-size:.84rem;">Track, add and manage society visitor entries</p>
+        <p class="text-muted mb-0" style="font-size:.84rem;">Track, add, and manage society visitor entries</p>
       </div>
       <button class="btn-add" data-bs-toggle="modal" data-bs-target="#addVisitorModal">
         <i class="bi bi-plus-circle me-1"></i> Add Visitor
@@ -240,7 +239,7 @@ input[type="datetime-local"] { font-size: .85rem; }
                   <div class="d-flex justify-content-end gap-1">
                     {% if v.status == 'inside' %}
                     <button class="act-btn act-exit" title="Mark Exited"
-                      onclick="openExitModal({{ v.id }}, '{{ v.visiting|escapejs }}', '{{ v.visitor_name.Room_no }}')">
+                      onclick="openExitModal('{% url 'server:admin_visitor_update' v.id %}', '{{ v.visiting|escapejs }}', '{{ v.visitor_name.Room_no }}', '{{ v.entry_time|date:"Y-m-d\TH:i" }}')">
                       <i class="bi bi-box-arrow-right"></i>
                     </button>
                     {% endif %}
@@ -272,8 +271,8 @@ input[type="datetime-local"] { font-size: .85rem; }
               <tr>
                 <td colspan="9" class="text-center py-5 text-muted">
                   <i class="bi bi-person-slash" style="font-size:3rem;opacity:.25;"></i>
-                  <p class="mt-3 mb-1 fw-semibold">Koi visitor record nahi mila</p>
-                  <p class="small">"Add Visitor" se naya entry karo</p>
+                  <p class="mt-3 mb-1 fw-semibold">No visitor records found</p>
+                  <p class="small">Use "Add Visitor" to create a new entry</p>
                 </td>
               </tr>
               {% endfor %}
@@ -334,14 +333,14 @@ input[type="datetime-local"] { font-size: .85rem; }
             <!-- RESIDENT SEARCH -->
             <div class="col-12">
               <label class="form-label">
-                Resident Dhundo <span class="text-danger">*</span>
-                <small class="text-muted fw-normal">(Room No / Name / Mobile se search karo)</small>
+                Search Resident <span class="text-danger">*</span>
+                <small class="text-muted fw-normal">(Search by Room No / Name / Mobile)</small>
               </label>
               <div class="position-relative">
                 <div class="search-wrap">
                   <i class="bi bi-search search-ico"></i>
                   <input type="text" id="roomSearchInput" class="form-control v-input"
-                         placeholder="e.g. A-101 ya Rahul ya 9820…" autocomplete="off" required>
+                         placeholder="e.g. A-101 or Rahul or 9820…" autocomplete="off" required>
                 </div>
                 <div id="roomDropdown"></div>
               </div>
@@ -365,7 +364,7 @@ input[type="datetime-local"] { font-size: .85rem; }
 
             <!-- VISITOR NAME -->
             <div class="col-md-6">
-              <label class="form-label">Visitor Ka Naam <span class="text-danger">*</span></label>
+              <label class="form-label">Visitor Name <span class="text-danger">*</span></label>
               <input type="text" name="visiting" class="form-control v-input"
                      placeholder="e.g. Rahul Sharma" required>
             </div>
@@ -378,7 +377,7 @@ input[type="datetime-local"] { font-size: .85rem; }
               </label>
               <input type="datetime-local" name="entry_time" id="entryTimeInput"
                      class="form-control v-input">
-              <div class="time-hint"><i class="bi bi-info-circle me-1"></i>Default: abhi ka time set hoga</div>
+              <div class="time-hint"><i class="bi bi-info-circle me-1"></i>Future time not allowed — current or past only</div>
             </div>
 
             <!-- PURPOSE -->
@@ -427,14 +426,14 @@ input[type="datetime-local"] { font-size: .85rem; }
         <div class="modal-body px-4 pb-2">
           <label class="form-label">
             Exit Time
-            <small class="text-muted fw-normal">(khali chodne pe current time auto set hoga)</small>
+            <small class="text-muted fw-normal">(defaults to current time if left blank)</small>
           </label>
           <input type="datetime-local" name="exit_time" id="exitTimeInput" class="form-control v-input">
-          <div class="time-hint mt-1"><i class="bi bi-clock me-1"></i>Default: abhi ka time</div>
+          <div class="time-hint mt-1"><i class="bi bi-clock me-1"></i>Future time not allowed — current or past only</div>
 
           <div class="alert rounded-3 mt-3 py-2 px-3" style="background:#f0fdf4;border:1.5px solid #bbf7d0;font-size:.82rem;color:#166534;">
             <i class="bi bi-info-circle-fill me-1"></i>
-            Agar manually time nahi bhar rahe ho toh submit karo — current time auto set ho jayega.
+            If not entering time manually, just submit — current time will be set automatically.
           </div>
         </div>
 
@@ -451,9 +450,18 @@ input[type="datetime-local"] { font-size: .85rem; }
 
 
 <script>
+// Helper: get current local datetime string for input[type=datetime-local]
+function getNowLocal() {
+  const n = new Date();
+  n.setSeconds(0, 0); // round to minute
+  // Subtract timezone offset to get local ISO string
+  n.setMinutes(n.getMinutes() - n.getTimezoneOffset());
+  return n.toISOString().slice(0, 16);
+}
+
 document.addEventListener('DOMContentLoaded', function () {
 
-  // ── Add Visitor: AJAX room search ──
+  // ── Add Visitor: AJAX resident search ──
   const roomInput   = document.getElementById('roomSearchInput');
   const dropdown    = document.getElementById('roomDropdown');
   const hiddenId    = document.getElementById('selSocietyId');
@@ -464,10 +472,24 @@ document.addEventListener('DOMContentLoaded', function () {
   const previewSub  = document.getElementById('previewSub');
   const submitBtn   = document.getElementById('addSubmitBtn');
 
-  // Set default entry time = now
-  const now = new Date();
-  now.setMinutes(now.getMinutes() - now.getTimezoneOffset()); // local time
-  document.getElementById('entryTimeInput').value = now.toISOString().slice(0,16);
+  // Set default & max for entry time = now (no future allowed)
+  const nowStr = getNowLocal();
+  const entryInput = document.getElementById('entryTimeInput');
+  entryInput.value = nowStr;
+  entryInput.max   = nowStr;
+  // Also set min to start of today to prevent picking distant past if needed, 
+  // but user mainly asked for no future. Let's set min to 24h ago or start of today.
+  const todayStart = new Date(); todayStart.setHours(0,0,0,0);
+  const todayStartStr = new Date(todayStart.getTime() - todayStart.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  entryInput.min = todayStartStr; 
+
+  // Keep max updated every 30 seconds (page stays open)
+  setInterval(() => {
+    const newNow = getNowLocal();
+    entryInput.max = newNow;
+    const exitEl = document.getElementById('exitTimeInput');
+    if (exitEl) exitEl.max = newNow;
+  }, 30000);
 
   let timer = null;
 
@@ -508,8 +530,8 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(r => r.json()).then(data => {
           dropdown.innerHTML = '';
           if (!data.results.length) {
-            dropdown.innerHTML = `<div class="room-empty"><i class="bi bi-x-circle"></i> "<b>${q}</b>" se koi registered resident nahi mila</div>`;
-            validMsg.innerHTML = '<span class="text-danger"><i class="bi bi-exclamation-circle me-1"></i>Is room/name/mobile pe koi resident nahi hai — visitor entry allowed nahi.</span>';
+            dropdown.innerHTML = `<div class="room-empty"><i class="bi bi-x-circle"></i> No registered resident found for "<b>${q}</b>"</div>`;
+            validMsg.innerHTML = '<span class="text-danger"><i class="bi bi-exclamation-circle me-1"></i>No resident found for this room/name/mobile — visitor entry not allowed.</span>';
             validMsg.style.display = 'block';
           } else {
             validMsg.style.display = 'none';
@@ -539,15 +561,16 @@ document.addEventListener('DOMContentLoaded', function () {
     dropdown.innerHTML = '';
     dropdown.style.display = 'none';
     validMsg.style.display = 'none';
-    // Reset entry time to now
-    const n = new Date(); n.setMinutes(n.getMinutes() - n.getTimezoneOffset());
-    document.getElementById('entryTimeInput').value = n.toISOString().slice(0,16);
+    // Reset entry time to now, keep max = now
+    const n = getNowLocal();
+    entryInput.value = n;
+    entryInput.max   = n;
   });
 
   document.getElementById('addVisitorForm').addEventListener('submit', function(e) {
     if (!hiddenId.value) {
       e.preventDefault();
-      validMsg.innerHTML = '<span class="text-danger"><i class="bi bi-exclamation-circle me-1"></i>Pehle ek valid resident/room select karo.</span>';
+      validMsg.innerHTML = '<span class="text-danger"><i class="bi bi-exclamation-circle me-1"></i>Please select a valid resident/room first.</span>';
       validMsg.style.display = 'block';
     }
   });
@@ -555,14 +578,21 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // ── Exit Time Modal ──
-function openExitModal(visitorId, name, room) {
+function openExitModal(updateUrl, name, room, entryTime) {
   const form = document.getElementById('exitForm');
-  form.action = `/admin/visitors/update/${visitorId}/`;
+  form.action = updateUrl;
   document.getElementById('exitVisitorLabel').textContent = name + ' — Room ' + room;
 
-  // Default exit time = now
-  const n = new Date(); n.setMinutes(n.getMinutes() - n.getTimezoneOffset());
-  document.getElementById('exitTimeInput').value = n.toISOString().slice(0,16);
+  // Default exit time = now, max = now (no future)
+  const nowLocal = getNowLocal();
+  const exitEl = document.getElementById('exitTimeInput');
+  
+  // Strict validation: Exit time cannot be before Entry time
+  exitEl.min = entryTime; 
+  exitEl.max = nowLocal;
+  
+  // Set initial value to now, but if now is before entry (rare edge case), set to entry
+  exitEl.value = (nowLocal < entryTime) ? entryTime : nowLocal;
 
   new bootstrap.Modal(document.getElementById('exitModal')).show();
 }
