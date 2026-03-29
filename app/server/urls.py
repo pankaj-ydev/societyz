@@ -48,4 +48,10 @@ urlpatterns = [
     path('admin/contacts/', admin_views.admin_contacts, name='admin_contacts'),
     path('admin/delete-contact/<int:contact_id>/', admin_views.admin_contact_delete, name='admin_contact_delete'),
     path('admin/clear-contacts/', admin_views.admin_contact_clear_all, name='admin_contact_clear_all'),
+
+    # 🔹 VISITORS MANAGEMENT
+    path('admin/visitors/', admin_views.admin_visitors, name='admin_visitors'),
+    path('admin/visitors/room-search/', admin_views.admin_visitor_room_search, name='admin_visitor_room_search'),
+    path('admin/visitors/update/<int:visitor_id>/', admin_views.admin_visitor_update, name='admin_visitor_update'),
+    path('admin/visitors/delete/<int:visitor_id>/', admin_views.admin_visitor_delete, name='admin_visitor_delete'),
 ]

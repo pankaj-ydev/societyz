@@ -36,6 +36,11 @@
                     <i class="bi bi-house-door-fill me-2"></i> <span class="sidebar-text">Room Management</span></a>
             </li>
 
+            <li><a href="{% url 'server:admin_visitors' %}"
+                    class="nav-link {% if 'admin/visitors' in request.path %}active{% endif %}">
+                    <i class="bi bi-person-badge-fill me-2"></i> <span class="sidebar-text">Visitors</span></a>
+            </li>
+
             <li><a href="{% url 'server:admin_approvals' %}"
                     class="nav-link {% if 'admin/approvals' in request.path %}active{% endif %}">
                     <i class="bi bi-person-check-fill me-2"></i> <span class="sidebar-text">Approvals</span></a>
@@ -135,6 +140,9 @@
         </a>
         <a href="{% url 'server:admin_rooms' %}" class="{% if 'admin/rooms' in request.path %}active{% endif %}">
             <i class="bi bi-house-door-fill"></i><span>Rooms</span>
+        </a>
+        <a href="{% url 'server:admin_visitors' %}" class="{% if 'admin/visitors' in request.path %}active{% endif %}">
+            <i class="bi bi-person-badge-fill"></i><span>Visitors</span>
         </a>
         <a href="{% url 'server:admin_approvals' %}"
             class="{% if 'admin/approvals' in request.path %}active{% endif %}">

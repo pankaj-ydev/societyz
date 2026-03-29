@@ -1,0 +1,571 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block body %}
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --vp: #4361ee; --vp-dark: #3a0ca3;
+  --vg: #10b981; --vg-d: #059669;
+  --vo: #f59e0b; --vr: #ef4444;
+  --bg: #f3f4f8; --card: #fff;
+  --txt: #1e293b; --muted: #64748b;
+}
+body { font-family: 'Poppins', sans-serif; background: var(--bg); }
+
+/* ── STAT CARDS ── */
+.vstat { background: var(--card); border-radius: 18px; padding: 1.2rem 1.5rem;
+  display: flex; align-items: center; gap: 1rem;
+  box-shadow: 0 4px 18px rgba(0,0,0,.05);
+  transition: transform .25s, box-shadow .25s; }
+.vstat:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(0,0,0,.09); }
+.vstat-ico { width: 50px; height: 50px; border-radius: 13px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #fff; }
+.vstat-ico.blue   { background: linear-gradient(135deg,#4361ee,#3a0ca3); }
+.vstat-ico.green  { background: linear-gradient(135deg,#10b981,#059669); }
+.vstat-ico.orange { background: linear-gradient(135deg,#f59e0b,#d97706); }
+.vstat-val { font-size: 1.8rem; font-weight: 700; line-height: 1; color: var(--txt); }
+.vstat-lbl { font-size: .75rem; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); font-weight: 500; }
+
+/* ── FILTER BAR ── */
+.filter-section { background: var(--card); border-radius: 16px; padding: 1rem 1.2rem; box-shadow: 0 2px 12px rgba(0,0,0,.04); }
+.v-input { border-radius: 10px !important; border: 1.5px solid #e2e8f0; font-size: .88rem; transition: border .2s, box-shadow .2s; }
+.v-input:focus { border-color: var(--vp); box-shadow: 0 0 0 3px rgba(67,97,238,.1); outline: none; }
+.chip-btn { border-radius: 20px; font-size: .8rem; font-weight: 500; padding: .38rem 1rem; border: 1.5px solid #e2e8f0; color: var(--muted); background: var(--card); transition: all .2s; }
+.chip-btn.active, .chip-btn:hover { background: var(--vp); color: #fff; border-color: var(--vp); }
+.chip-btn.green.active { background: var(--vg); border-color: var(--vg); }
+
+/* ── SEARCH GROUP ── */
+.search-wrap { position: relative; }
+.search-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .95rem; }
+.search-wrap input { padding-left: 36px; }
+
+/* ── TABLE ── */
+.v-table th { font-size: .7rem; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 600; background: #f8fafc; border: none; padding: .75rem 1rem; }
+.v-table td { vertical-align: middle; border-color: #f1f5f9; padding: .75rem 1rem; }
+.v-table tbody tr { transition: background .15s; }
+.v-table tbody tr:hover { background: #f0f4ff; }
+
+/* ── STATUS BADGES ── */
+.b-inside { background: rgba(16,185,129,.12); color: #059669; padding: .3rem .75rem; border-radius: 20px; font-size: .76rem; font-weight: 600; }
+.b-exited { background: rgba(100,116,139,.12); color: #475569; padding: .3rem .75rem; border-radius: 20px; font-size: .76rem; font-weight: 600; }
+.b-other  { background: rgba(245,158,11,.12);  color: #b45309; padding: .3rem .75rem; border-radius: 20px; font-size: .76rem; font-weight: 600; }
+
+/* ── ACTION BUTTONS ── */
+.act-btn { width: 32px; height: 32px; border-radius: 8px; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: .88rem; cursor: pointer; transition: all .2s; }
+.act-exit { background: rgba(16,185,129,.1);  color: #059669; }
+.act-del  { background: rgba(239,68,68,.1);   color: #ef4444; }
+.act-btn:hover { filter: brightness(.88); transform: scale(1.1); }
+
+/* ── ROOM SEARCH DROPDOWN ── */
+#roomDropdown {
+  position: absolute; z-index: 9999; width: 100%;
+  background: #fff; border: 1.5px solid #e2e8f0;
+  border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.12);
+  max-height: 250px; overflow-y: auto;
+  display: none; top: calc(100% + 4px); left: 0;
+}
+.room-opt { padding: .6rem 1rem; cursor: pointer; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: .75rem; transition: background .15s; }
+.room-opt:last-child { border-bottom: none; }
+.room-opt:hover { background: #f0f4ff; }
+.room-opt .rno { font-size: .88rem; font-weight: 600; color: var(--vp); }
+.room-opt .rinfo { font-size: .76rem; color: var(--muted); }
+.room-opt-icon { width: 34px; height: 34px; border-radius: 9px; background: rgba(67,97,238,.1); display: flex; align-items: center; justify-content: center; color: var(--vp); flex-shrink: 0; }
+.room-empty { padding: .7rem 1rem; color: var(--vr); font-size: .82rem; display: flex; align-items: center; gap: .5rem; }
+
+/* ── MODAL ── */
+.modal-content { border-radius: 20px; border: none; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+.modal-header-grad { background: linear-gradient(135deg,#4361ee,#3a0ca3); border-radius: 20px 20px 0 0; padding: 1.2rem 1.5rem; }
+.form-label { font-size: .85rem; font-weight: 600; color: var(--txt); margin-bottom: .35rem; }
+.preview-card { background: #eef2ff; border: 1.5px solid #c7d2fe; border-radius: 12px; padding: .65rem 1rem; display: none; }
+
+/* ── TIME INPUT ── */
+input[type="datetime-local"] { font-size: .85rem; }
+.time-hint { font-size: .74rem; color: var(--muted); margin-top: .25rem; }
+
+/* ── ADD BUTTON ── */
+.btn-add { background: linear-gradient(135deg,#4361ee,#3a0ca3); color: #fff; border: none;
+  border-radius: 12px; padding: .6rem 1.4rem; font-weight: 600; font-size: .88rem;
+  box-shadow: 0 4px 14px rgba(67,97,238,.35); transition: all .2s; white-space: nowrap; }
+.btn-add:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(67,97,238,.45); color: #fff; }
+
+/* ── Layout ── */
+.v-main { min-height: 100vh; padding: 1.5rem 1.75rem; padding-bottom: 100px; background: var(--bg); }
+.page-title { font-size: 1.55rem; font-weight: 700; color: var(--txt); }
+</style>
+
+<div class="container-fluid">
+<div class="row g-0">
+
+  <!-- SIDEBAR -->
+  <div class="col-auto px-0">{% include 'include/sidebar.html' %}</div>
+
+  <!-- MAIN -->
+  <div class="col v-main">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h1 class="page-title"><i class="bi bi-person-badge-fill me-2" style="color:#4361ee;"></i>Visitor Management</h1>
+        <p class="text-muted mb-0" style="font-size:.84rem;">Track, add and manage society visitor entries</p>
+      </div>
+      <button class="btn-add" data-bs-toggle="modal" data-bs-target="#addVisitorModal">
+        <i class="bi bi-plus-circle me-1"></i> Add Visitor
+      </button>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="mb-3">
+      {% for msg in messages %}
+      <div class="alert alert-{{ msg.tags }} alert-dismissible fade show rounded-3 shadow-sm">
+        {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Stat Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-4"><div class="vstat">
+        <div class="vstat-ico blue"><i class="bi bi-calendar-day-fill"></i></div>
+        <div><div class="vstat-val">{{ visitors_today }}</div><div class="vstat-lbl">Today's Visitors</div></div>
+      </div></div>
+      <div class="col-sm-4"><div class="vstat">
+        <div class="vstat-ico green"><i class="bi bi-person-check-fill"></i></div>
+        <div><div class="vstat-val">{{ visitors_inside }}</div><div class="vstat-lbl">Currently Inside</div></div>
+      </div></div>
+      <div class="col-sm-4"><div class="vstat">
+        <div class="vstat-ico orange"><i class="bi bi-box-arrow-right"></i></div>
+        <div><div class="vstat-val">{{ visitors_exited }}</div><div class="vstat-lbl">Exited Today</div></div>
+      </div></div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-section mb-4">
+      <form method="GET" class="row g-2 align-items-end">
+        <!-- Search Box -->
+        <div class="col-md-4">
+          <label class="form-label mb-1" style="font-size:.78rem;font-weight:600;color:var(--muted);">SEARCH</label>
+          <div class="search-wrap">
+            <i class="bi bi-search search-ico"></i>
+            <input type="text" name="search" class="form-control v-input"
+                   placeholder="Room no, mobile, name…" value="{{ search }}">
+          </div>
+        </div>
+
+        <!-- Visitor Name Dropdown -->
+        <div class="col-md-3">
+          <label class="form-label mb-1" style="font-size:.78rem;font-weight:600;color:var(--muted);">VISITOR NAME</label>
+          <select name="visitor_name" class="form-select v-input">
+            <option value="">— All Visitors —</option>
+            {% for vname in visitor_names %}
+            <option value="{{ vname }}" {% if name_filter == vname %}selected{% endif %}>{{ vname }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Status Filter Chips -->
+        <div class="col-md-3">
+          <label class="form-label mb-1" style="font-size:.78rem;font-weight:600;color:var(--muted);">STATUS</label>
+          <div class="d-flex gap-1 flex-wrap">
+            <button type="submit" name="status" value="all"
+              class="chip-btn {% if status_filter == 'all' %}active{% endif %}">All</button>
+            <button type="submit" name="status" value="inside"
+              class="chip-btn green {% if status_filter == 'inside' %}active{% endif %}">Inside</button>
+            <button type="submit" name="status" value="exited"
+              class="chip-btn {% if status_filter == 'exited' %}active{% endif %}">Exited</button>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-primary rounded-3 flex-grow-1" style="font-size:.85rem;">Filter</button>
+          <a href="{% url 'server:admin_visitors' %}" class="btn btn-outline-secondary rounded-3" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Table -->
+    <div class="card border-0 shadow-sm" style="border-radius:16px;">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table v-table mb-0">
+            <thead>
+              <tr>
+                <th class="ps-4">#</th>
+                <th>Room No</th>
+                <th>Resident</th>
+                <th>Visitor Name</th>
+                <th>Purpose</th>
+                <th>Status</th>
+                <th>Entry Time</th>
+                <th>Exit Time</th>
+                <th class="pe-4 text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for v in visitors %}
+              <tr>
+                <td class="ps-4 text-muted small">{{ forloop.counter }}</td>
+                <td>
+                  <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold px-3 py-2 rounded-pill">
+                    {{ v.visitor_name.Room_no }}
+                  </span>
+                </td>
+                <td>
+                  <div class="fw-semibold text-dark" style="font-size:.85rem;">{{ v.visitor_name.UserLink.fullname }}</div>
+                  <div class="text-muted" style="font-size:.74rem;">{{ v.visitor_name.UserLink.mobile }}</div>
+                </td>
+                <td class="fw-semibold" style="font-size:.88rem;">{{ v.visiting }}</td>
+                <td style="max-width:160px;">
+                  <span class="text-muted small text-truncate d-block" title="{{ v.purpose }}">{{ v.purpose|truncatechars:45 }}</span>
+                </td>
+                <td>
+                  {% if v.status == 'inside' %}<span class="b-inside"><i class="bi bi-circle-fill me-1" style="font-size:.45rem;"></i>Inside</span>
+                  {% elif v.status == 'exited' %}<span class="b-exited"><i class="bi bi-circle-fill me-1" style="font-size:.45rem;"></i>Exited</span>
+                  {% else %}<span class="b-other">{{ v.status }}</span>{% endif %}
+                </td>
+                <td class="small text-muted">
+                  {{ v.entry_time|date:"d M Y" }}<br>
+                  <b class="text-dark">{{ v.entry_time|date:"h:i A" }}</b>
+                </td>
+                <td class="small text-muted">
+                  {% if v.exit_time %}
+                    {{ v.exit_time|date:"d M Y" }}<br><b class="text-dark">{{ v.exit_time|date:"h:i A" }}</b>
+                  {% else %}<span class="fst-italic">—</span>{% endif %}
+                </td>
+                <td class="pe-4 text-end">
+                  <div class="d-flex justify-content-end gap-1">
+                    {% if v.status == 'inside' %}
+                    <button class="act-btn act-exit" title="Mark Exited"
+                      onclick="openExitModal({{ v.id }}, '{{ v.visiting|escapejs }}', '{{ v.visitor_name.Room_no }}')">
+                      <i class="bi bi-box-arrow-right"></i>
+                    </button>
+                    {% endif %}
+                    <button class="act-btn act-del" title="Delete"
+                      data-bs-toggle="modal" data-bs-target="#delModal{{ v.id }}">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </div>
+
+                  <!-- Delete Confirm -->
+                  <div class="modal fade" id="delModal{{ v.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-sm">
+                      <div class="modal-content shadow">
+                        <div class="modal-body text-center p-4">
+                          <div class="text-danger mb-2"><i class="bi bi-x-circle-fill" style="font-size:2.5rem;"></i></div>
+                          <h6 class="fw-bold mb-1">Delete Entry?</h6>
+                          <p class="text-muted small mb-3"><b>{{ v.visiting }}</b> — Room {{ v.visitor_name.Room_no }}</p>
+                          <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-light w-100 rounded-3" data-bs-dismiss="modal">Cancel</button>
+                            <a href="{% url 'server:admin_visitor_delete' v.id %}" class="btn btn-danger w-100 rounded-3">Delete</a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="9" class="text-center py-5 text-muted">
+                  <i class="bi bi-person-slash" style="font-size:3rem;opacity:.25;"></i>
+                  <p class="mt-3 mb-1 fw-semibold">Koi visitor record nahi mila</p>
+                  <p class="small">"Add Visitor" se naya entry karo</p>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      {% if visitors.has_other_pages %}
+      <div class="card-footer bg-white border-0 py-3" style="border-radius:0 0 16px 16px;">
+        <nav><ul class="pagination pagination-sm justify-content-center mb-0 gap-1">
+          {% if visitors.has_previous %}
+          <li class="page-item">
+            <a class="page-link rounded-3" href="?page={{ visitors.previous_page_number }}&status={{ status_filter }}&search={{ search }}&visitor_name={{ name_filter }}">‹</a>
+          </li>
+          {% endif %}
+          {% for i in visitors.paginator.page_range %}
+            {% if visitors.number == i %}<li class="page-item active"><span class="page-link rounded-3">{{ i }}</span></li>
+            {% else %}<li class="page-item"><a class="page-link rounded-3" href="?page={{ i }}&status={{ status_filter }}&search={{ search }}&visitor_name={{ name_filter }}">{{ i }}</a></li>
+            {% endif %}
+          {% endfor %}
+          {% if visitors.has_next %}
+          <li class="page-item">
+            <a class="page-link rounded-3" href="?page={{ visitors.next_page_number }}&status={{ status_filter }}&search={{ search }}&visitor_name={{ name_filter }}">›</a>
+          </li>
+          {% endif %}
+        </ul></nav>
+      </div>
+      {% endif %}
+    </div>
+
+  </div><!-- /col -->
+</div><!-- /row -->
+</div><!-- /container-fluid -->
+
+
+<!-- ═══════════════════════════════════
+     ADD VISITOR MODAL (wide, responsive)
+═══════════════════════════════════ -->
+<div class="modal fade" id="addVisitorModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg" style="max-width:700px;">
+    <form method="POST" action="{% url 'server:admin_visitors' %}" id="addVisitorForm">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add">
+      <input type="hidden" name="society_id" id="selSocietyId">
+      <input type="hidden" name="room_no"    id="selRoomNo">
+
+      <div class="modal-content">
+        <div class="modal-header-grad d-flex align-items-center justify-content-between">
+          <h5 class="text-white fw-bold mb-0"><i class="bi bi-person-plus-fill me-2"></i>Add New Visitor</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body p-4">
+          <div class="row g-3">
+
+            <!-- RESIDENT SEARCH -->
+            <div class="col-12">
+              <label class="form-label">
+                Resident Dhundo <span class="text-danger">*</span>
+                <small class="text-muted fw-normal">(Room No / Name / Mobile se search karo)</small>
+              </label>
+              <div class="position-relative">
+                <div class="search-wrap">
+                  <i class="bi bi-search search-ico"></i>
+                  <input type="text" id="roomSearchInput" class="form-control v-input"
+                         placeholder="e.g. A-101 ya Rahul ya 9820…" autocomplete="off" required>
+                </div>
+                <div id="roomDropdown"></div>
+              </div>
+              <div id="roomValidMsg" class="mt-1" style="display:none;font-size:.78rem;"></div>
+            </div>
+
+            <!-- SELECTED RESIDENT PREVIEW -->
+            <div class="col-12">
+              <div id="roomPreviewCard" class="preview-card">
+                <div class="d-flex align-items-center gap-2">
+                  <div style="width:38px;height:38px;border-radius:10px;background:rgba(67,97,238,.15);display:flex;align-items:center;justify-content:center;">
+                    <i class="bi bi-house-check-fill text-primary"></i>
+                  </div>
+                  <div>
+                    <div id="previewText" class="fw-semibold text-primary" style="font-size:.88rem;"></div>
+                    <div id="previewSub"  class="text-muted" style="font-size:.76rem;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- VISITOR NAME -->
+            <div class="col-md-6">
+              <label class="form-label">Visitor Ka Naam <span class="text-danger">*</span></label>
+              <input type="text" name="visiting" class="form-control v-input"
+                     placeholder="e.g. Rahul Sharma" required>
+            </div>
+
+            <!-- ENTRY TIME -->
+            <div class="col-md-6">
+              <label class="form-label">
+                Entry Time
+                <small class="text-muted fw-normal">(khali chodne pe current time)</small>
+              </label>
+              <input type="datetime-local" name="entry_time" id="entryTimeInput"
+                     class="form-control v-input">
+              <div class="time-hint"><i class="bi bi-info-circle me-1"></i>Default: abhi ka time set hoga</div>
+            </div>
+
+            <!-- PURPOSE -->
+            <div class="col-12">
+              <label class="form-label">Purpose of Visit</label>
+              <textarea name="purpose" class="form-control v-input" rows="3"
+                        placeholder="e.g. Family visit, delivery, meeting…"></textarea>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="modal-footer border-0 pt-0 px-4 pb-4">
+          <button type="button" class="btn btn-light rounded-3 px-4" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" id="addSubmitBtn" class="btn rounded-3 px-4 text-white"
+                  style="background:linear-gradient(135deg,#4361ee,#3a0ca3);opacity:.45;" disabled>
+            <i class="bi bi-person-check-fill me-1"></i>Save Entry
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════
+     EXIT TIME MODAL (mark as exited)
+═══════════════════════════════════ -->
+<div class="modal fade" id="exitModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:440px;">
+    <form method="POST" id="exitForm">
+      {% csrf_token %}
+      <input type="hidden" name="status" value="exited">
+
+      <div class="modal-content">
+        <div class="d-flex align-items-center justify-content-between px-4 pt-4 pb-2">
+          <div>
+            <h5 class="fw-bold mb-0" style="color:var(--vg);">
+              <i class="bi bi-box-arrow-right me-2"></i>Mark as Exited
+            </h5>
+            <p class="text-muted mb-0" id="exitVisitorLabel" style="font-size:.82rem;"></p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body px-4 pb-2">
+          <label class="form-label">
+            Exit Time
+            <small class="text-muted fw-normal">(khali chodne pe current time auto set hoga)</small>
+          </label>
+          <input type="datetime-local" name="exit_time" id="exitTimeInput" class="form-control v-input">
+          <div class="time-hint mt-1"><i class="bi bi-clock me-1"></i>Default: abhi ka time</div>
+
+          <div class="alert rounded-3 mt-3 py-2 px-3" style="background:#f0fdf4;border:1.5px solid #bbf7d0;font-size:.82rem;color:#166534;">
+            <i class="bi bi-info-circle-fill me-1"></i>
+            Agar manually time nahi bhar rahe ho toh submit karo — current time auto set ho jayega.
+          </div>
+        </div>
+
+        <div class="modal-footer border-0 px-4 pb-4">
+          <button type="button" class="btn btn-light rounded-3 px-4" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn rounded-3 px-4 text-white" style="background:linear-gradient(135deg,#10b981,#059669);">
+            <i class="bi bi-check2-circle me-1"></i>Confirm Exit
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  // ── Add Visitor: AJAX room search ──
+  const roomInput   = document.getElementById('roomSearchInput');
+  const dropdown    = document.getElementById('roomDropdown');
+  const hiddenId    = document.getElementById('selSocietyId');
+  const hiddenRoom  = document.getElementById('selRoomNo');
+  const validMsg    = document.getElementById('roomValidMsg');
+  const previewCard = document.getElementById('roomPreviewCard');
+  const previewText = document.getElementById('previewText');
+  const previewSub  = document.getElementById('previewSub');
+  const submitBtn   = document.getElementById('addSubmitBtn');
+
+  // Set default entry time = now
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset()); // local time
+  document.getElementById('entryTimeInput').value = now.toISOString().slice(0,16);
+
+  let timer = null;
+
+  function enable(yes) {
+    submitBtn.disabled = !yes;
+    submitBtn.style.opacity = yes ? '1' : '.45';
+  }
+
+  function showPreview(r) {
+    previewText.textContent = `✅ Room ${r.room_no} — ${r.name}`;
+    previewSub.textContent  = `${r.mobile} | ${r.category}`;
+    previewCard.style.display = 'block';
+  }
+
+  function clearSel() {
+    hiddenId.value = ''; hiddenRoom.value = '';
+    previewCard.style.display = 'none';
+    enable(false);
+  }
+
+  function pickRoom(r) {
+    hiddenId.value   = r.id;
+    hiddenRoom.value = r.room_no;
+    roomInput.value  = r.room_no + ' — ' + r.name;
+    dropdown.style.display = 'none';
+    showPreview(r);
+    enable(true);
+    validMsg.style.display = 'none';
+  }
+
+  roomInput.addEventListener('input', function () {
+    clearSel();
+    const q = this.value.trim();
+    if (!q) { dropdown.style.display = 'none'; return; }
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      fetch(`{% url 'server:admin_visitor_room_search' %}?q=${encodeURIComponent(q)}`)
+        .then(r => r.json()).then(data => {
+          dropdown.innerHTML = '';
+          if (!data.results.length) {
+            dropdown.innerHTML = `<div class="room-empty"><i class="bi bi-x-circle"></i> "<b>${q}</b>" se koi registered resident nahi mila</div>`;
+            validMsg.innerHTML = '<span class="text-danger"><i class="bi bi-exclamation-circle me-1"></i>Is room/name/mobile pe koi resident nahi hai — visitor entry allowed nahi.</span>';
+            validMsg.style.display = 'block';
+          } else {
+            validMsg.style.display = 'none';
+            data.results.forEach(r => {
+              const d = document.createElement('div');
+              d.className = 'room-opt';
+              d.innerHTML = `<div class="room-opt-icon"><i class="bi bi-house-fill"></i></div>
+                <div><div class="rno">${r.room_no}</div>
+                <div class="rinfo">${r.name} · ${r.mobile} · ${r.category}</div></div>`;
+              d.addEventListener('click', () => pickRoom(r));
+              dropdown.appendChild(d);
+            });
+          }
+          dropdown.style.display = 'block';
+        });
+    }, 280);
+  });
+
+  document.addEventListener('click', e => {
+    if (!roomInput.contains(e.target) && !dropdown.contains(e.target))
+      dropdown.style.display = 'none';
+  });
+
+  document.getElementById('addVisitorModal').addEventListener('hidden.bs.modal', () => {
+    document.getElementById('addVisitorForm').reset();
+    clearSel();
+    dropdown.innerHTML = '';
+    dropdown.style.display = 'none';
+    validMsg.style.display = 'none';
+    // Reset entry time to now
+    const n = new Date(); n.setMinutes(n.getMinutes() - n.getTimezoneOffset());
+    document.getElementById('entryTimeInput').value = n.toISOString().slice(0,16);
+  });
+
+  document.getElementById('addVisitorForm').addEventListener('submit', function(e) {
+    if (!hiddenId.value) {
+      e.preventDefault();
+      validMsg.innerHTML = '<span class="text-danger"><i class="bi bi-exclamation-circle me-1"></i>Pehle ek valid resident/room select karo.</span>';
+      validMsg.style.display = 'block';
+    }
+  });
+
+});
+
+// ── Exit Time Modal ──
+function openExitModal(visitorId, name, room) {
+  const form = document.getElementById('exitForm');
+  form.action = `/admin/visitors/update/${visitorId}/`;
+  document.getElementById('exitVisitorLabel').textContent = name + ' — Room ' + room;
+
+  // Default exit time = now
+  const n = new Date(); n.setMinutes(n.getMinutes() - n.getTimezoneOffset());
+  document.getElementById('exitTimeInput').value = n.toISOString().slice(0,16);
+
+  new bootstrap.Modal(document.getElementById('exitModal')).show();
+}
+</script>
+
+{% endblock %}

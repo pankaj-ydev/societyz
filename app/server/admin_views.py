@@ -3,10 +3,172 @@ from django.contrib.auth import get_user_model
 from django.contrib import messages
 from django.db.models import Count, Q
 from django.utils.timezone import now
+from django.http import JsonResponse
+from django.utils import timezone
 from server.models import SocietyProfile, ServiceRequest, Notification, ErrorLog, Visitor, ContactEnquiry, RoomListing
 from server.forms import AdminNotificationForm, ServiceStatusForm
 from server.decorators import admin_only
 from django.core.paginator import Paginator
+
+
+# ─────────────────────────────────────────────
+#  ADMIN VISITOR MANAGEMENT
+# ─────────────────────────────────────────────
+
+@admin_only
+def admin_visitors(request):
+    """List all visitors + handle Add Visitor POST."""
+    search      = request.GET.get('search', '').strip()
+    status_filter = request.GET.get('status', 'all')
+    name_filter = request.GET.get('visitor_name', '').strip()
+
+    visitor_qs = Visitor.objects.select_related('visitor_name', 'visitor_name__UserLink').order_by('-entry_time')
+
+    if status_filter != 'all':
+        visitor_qs = visitor_qs.filter(status=status_filter)
+
+    if search:
+        visitor_qs = visitor_qs.filter(
+            Q(visiting__icontains=search) |
+            Q(visitor_name__Room_no__icontains=search) |
+            Q(visitor_name__UserLink__mobile__icontains=search) |
+            Q(visitor_name__UserLink__fullname__icontains=search)
+        )
+
+    if name_filter:
+        visitor_qs = visitor_qs.filter(visiting__icontains=name_filter)
+
+    paginator = Paginator(visitor_qs, 15)
+    page_number = request.GET.get('page')
+    visitors_page = paginator.get_page(page_number)
+
+    # Stats
+    today = timezone.now().date()
+    visitors_today   = Visitor.objects.filter(entry_time__date=today).count()
+    visitors_inside  = Visitor.objects.filter(status='inside').count()
+    visitors_exited  = Visitor.objects.filter(status='exited', entry_time__date=today).count()
+
+    # All unique visitor names for the filter dropdown
+    visitor_names = Visitor.objects.values_list('visiting', flat=True).distinct().order_by('visiting')
+
+    # ── Handle POST: Add Visitor ──
+    if request.method == 'POST':
+        action     = request.POST.get('action', 'add')
+
+        if action == 'add':
+            room_no    = request.POST.get('room_no', '').strip()
+            visiting   = request.POST.get('visiting', '').strip()
+            purpose    = request.POST.get('purpose', '').strip()
+            society_id = request.POST.get('society_id', '').strip()
+            entry_time_str = request.POST.get('entry_time', '').strip()
+
+            # Validate: room must exist
+            try:
+                profile = SocietyProfile.objects.get(id=society_id)
+            except (SocietyProfile.DoesNotExist, ValueError):
+                messages.error(request, f"❌ Room '{room_no}' mein koi registered resident nahi mila. Visitor entry nahi ho sakti.")
+                return redirect('server:admin_visitors')
+
+            if not visiting:
+                messages.error(request, "❌ Visitor ka naam dena zaroori hai.")
+                return redirect('server:admin_visitors')
+
+            # Parse entry time
+            entry_time = timezone.now()
+            if entry_time_str:
+                from django.utils.dateparse import parse_datetime
+                parsed = parse_datetime(entry_time_str)
+                if parsed:
+                    entry_time = timezone.make_aware(parsed) if timezone.is_naive(parsed) else parsed
+
+            v = Visitor(
+                visitor_name=profile,
+                visiting=visiting,
+                purpose=purpose or 'No purpose specified',
+                adding_user=getattr(request.user, 'fullname', 'Admin'),
+                status='inside',
+            )
+            v.save()
+            # Override auto entry_time after save
+            Visitor.objects.filter(pk=v.pk).update(entry_time=entry_time)
+            messages.success(request, f"✅ Visitor entry added for Room {profile.Room_no} ({profile.UserLink.fullname})!")
+
+        return redirect('server:admin_visitors')
+
+    context = {
+        'visitors': visitors_page,
+        'search': search,
+        'status_filter': status_filter,
+        'name_filter': name_filter,
+        'visitors_today': visitors_today,
+        'visitors_inside': visitors_inside,
+        'visitors_exited': visitors_exited,
+        'visitor_names': visitor_names,
+    }
+    return render(request, 'admin/visitors.html', context)
+
+
+@admin_only
+def admin_visitor_room_search(request):
+    """AJAX: search SocietyProfiles by room_no OR name OR mobile."""
+    q = request.GET.get('q', '').strip()
+    if not q:
+        return JsonResponse({'results': []})
+
+    profiles = SocietyProfile.objects.filter(
+        Q(Room_no__icontains=q) |
+        Q(UserLink__fullname__icontains=q) |
+        Q(UserLink__mobile__icontains=q)
+    ).select_related('UserLink').distinct()[:10]
+
+    results = [
+        {
+            'id': p.id,
+            'room_no': p.Room_no,
+            'name': p.UserLink.fullname,
+            'mobile': p.UserLink.mobile,
+            'category': p.User_Category,
+        }
+        for p in profiles
+    ]
+    return JsonResponse({'results': results})
+
+
+@admin_only
+def admin_visitor_update(request, visitor_id):
+    """Update visitor status — with optional manual exit_time (defaults to now)."""
+    visitor = get_object_or_404(Visitor, id=visitor_id)
+    if request.method == 'POST':
+        new_status = request.POST.get('status', 'exited')
+        exit_time_str = request.POST.get('exit_time', '').strip()
+
+        visitor.status = new_status
+
+        if new_status == 'exited':
+            if exit_time_str:
+                from django.utils.dateparse import parse_datetime
+                parsed = parse_datetime(exit_time_str)
+                if parsed:
+                    visitor.exit_time = timezone.make_aware(parsed) if timezone.is_naive(parsed) else parsed
+                else:
+                    visitor.exit_time = timezone.now()
+            else:
+                if not visitor.exit_time:
+                    visitor.exit_time = timezone.now()
+
+        visitor.save()
+        messages.success(request, f"✅ Visitor '{visitor.visiting}' status updated to '{new_status}'.")
+    return redirect('server:admin_visitors')
+
+
+@admin_only
+def admin_visitor_delete(request, visitor_id):
+    visitor = get_object_or_404(Visitor, id=visitor_id)
+    visitor.delete()
+    messages.success(request, "✅ Visitor record deleted.")
+    return redirect('server:admin_visitors')
+
+
 
 @admin_only
 def admin_contacts(request):
