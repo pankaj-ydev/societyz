@@ -1,0 +1,17 @@
+# Database
+db.sqlite3
+*.sqlite3
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+env/
+
+# Environment variables
+.env
+
+# Media / static (optional depending on project)
+media/
