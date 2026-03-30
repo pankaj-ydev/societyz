@@ -620,6 +620,17 @@ def submit_buy_request(request):
 
         room = get_object_or_404(RoomListing, id=room_id)
         
+        # Parse and validate date
+        v_dt = parse_datetime(visit_date_time)
+        if v_dt:
+            # If naive, make aware (assuming local time)
+            if timezone.is_naive(v_dt):
+                v_dt = timezone.make_aware(v_dt)
+            
+            if v_dt < timezone.now():
+                messages.error(request, "❌ You cannot select a past date or time.")
+                return redirect('server:BuildingDetail', room_no=room.room_no)
+
         PropertyBuyRequest.objects.create(
             listing=room,
             buyer_name=buyer_name,

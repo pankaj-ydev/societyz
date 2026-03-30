@@ -109,17 +109,41 @@
             <div class="col-md-5" data-aos="fade-left">
 
               <!-- Owner Info -->
+              {% if room.owner_mobile or room.owner_email or room.society and room.society.UserLink.fullname %}
               <div class="card mb-3" data-aos="zoom-in" data-aos-delay="200">
                 <div class="card-body">
                   <h6 class="card-title mb-2">Owner / Current Tenant</h6>
-                  <p class="mb-1"><strong>{{ room.society.UserLink.fullname }}</strong></p>
+                  <p class="mb-1"><strong>
+                      {% if room.society and room.society.UserLink.fullname %}{{ room.society.UserLink.fullname }}
+                      {% else %}Property Owner{% endif %}
+                    </strong></p>
+
+                  {% if room.society and room.society.User_Category %}
                   <p class="mb-1 text-muted">{{ room.society.User_Category|title }}</p>
-                  <p class="mb-1"><i class="bi bi-telephone me-2"></i> {{ room.society.UserLink.username }}</p>
-                  <p class="mb-0"><i class="bi bi-envelope me-2"></i> {{ room.society.UserLink.email }}</p>
+                  {% endif %}
+
+                  {% if room.owner_mobile or room.society.UserLink.mobile or room.society.UserLink.username %}
+                  <p class="mb-1">
+                    <i class="bi bi-telephone me-2"></i>
+                    {% if room.owner_mobile %}{{ room.owner_mobile }}
+                    {% elif room.society and room.society.UserLink.mobile %}{{ room.society.UserLink.mobile }}
+                    {% else %}{{ room.society.UserLink.username }}{% endif %}
+                  </p>
+                  {% endif %}
+
+                  {% if room.owner_email or room.society.UserLink.email %}
+                  <p class="mb-0">
+                    <i class="bi bi-envelope me-2"></i>
+                    {% if room.owner_email %}{{ room.owner_email }}
+                    {% else %}{{ room.society.UserLink.email }}{% endif %}
+                  </p>
+                  {% endif %}
                 </div>
               </div>
+              {% endif %}
 
               <!-- Actions -->
+              {% if room.status != "sold" %}
               <div class="mb-3" data-aos="fade-up" data-aos-delay="300">
                 <h6 class="mb-2">Status & Actions</h6>
                 <div class="d-grid gap-2">
@@ -130,8 +154,6 @@
                   {% elif room.status == "buy" %}
                   <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#requestBuyModal">Request to
                     Buy</button>
-                  {% elif room.status == "sold" %}
-                  <button class="btn btn-secondary" disabled>Already Sold</button>
                   {% elif room.status == "off" %}
                   <button class="btn btn-secondary" disabled>Unavailable</button>
                   {% else %}
@@ -140,6 +162,7 @@
                   {% endif %}
                 </div>
               </div>
+              {% endif %}
 
               <!-- Quick Info -->
               <div class="card" data-aos="zoom-in-up" data-aos-delay="400">
@@ -241,24 +264,38 @@
 
           <div class="mb-3">
             <label for="buyer_name" class="form-label small fw-bold">Full Name</label>
-            <input type="text" name="buyer_name" id="buyer_name" class="form-control" placeholder="Enter your full name"
-              required>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-0"><i class="bi bi-person text-muted"></i></span>
+              <input type="text" name="buyer_name" id="buyer_name" class="form-control bg-light border-0"
+                placeholder="Enter your full name" required>
+            </div>
           </div>
 
           <div class="mb-3">
             <label for="mobile_number" class="form-label small fw-bold">Mobile Number</label>
-            <input type="tel" name="mobile_number" id="mobile_number" class="form-control"
-              placeholder="e.g. +91 9876543210" required>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-0"><i class="bi bi-telephone text-muted"></i></span>
+              <input type="tel" name="mobile_number" id="mobile_number" class="form-control bg-light border-0"
+                placeholder="e.g. +91 9876543210" required>
+            </div>
           </div>
 
           <div class="mb-3">
             <label for="email" class="form-label small fw-bold">Email (Optional)</label>
-            <input type="email" name="email" id="email" class="form-control" placeholder="Enter your email address">
+            <div class="input-group">
+              <span class="input-group-text bg-light border-0"><i class="bi bi-envelope text-muted"></i></span>
+              <input type="email" name="email" id="email" class="form-control bg-light border-0"
+                placeholder="Enter your email address">
+            </div>
           </div>
 
           <div class="mb-0">
             <label for="visit_date_time" class="form-label small fw-bold">Preferred Visit Date & Time</label>
-            <input type="datetime-local" name="visit_date_time" id="visit_date_time" class="form-control" required>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-0"><i class="bi bi-calendar-event text-muted"></i></span>
+              <input type="datetime-local" name="visit_date_time" id="visit_date_time"
+                class="form-control bg-light border-0" required>
+            </div>
           </div>
         </div>
         <div class="modal-footer border-0 p-4 pt-0">
@@ -285,4 +322,69 @@
     padding: 0.45rem 0.6rem;
   }
 </style>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+      <div class="modal-body text-center p-5">
+        <div class="mb-4">
+          <div
+            class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 rounded-circle mb-3"
+            style="width: 80px; height: 80px;">
+            <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+          </div>
+        </div>
+        <h3 class="fw-bold mb-3">Request Submitted!</h3>
+        <p class="text-muted fs-5 mb-4" id="successMsgText">
+          {% for message in messages %}
+          {% if message.tags == 'success' %}{{ message }}{% endif %}
+          {% endfor %}
+        </p>
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-dark btn-lg rounded-pill fw-bold" data-bs-dismiss="modal">Great,
+            Thanks!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    {% if messages %}
+    {% for message in messages %}
+    {% if message.tags == 'success' %}
+    var successModal = new bootstrap.Modal(document.getElementById('successModal'));
+    successModal.show();
+    {% endif %}
+    {% endfor %}
+    {% endif %}
+
+    // Date/Time Validation
+    const visitInput = document.getElementById('visit_date_time');
+    if (visitInput) {
+      // Set min to current time
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+
+      const minDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+      visitInput.setAttribute('min', minDateTime);
+
+      visitInput.addEventListener('change', function () {
+        const selectedDate = new Date(this.value);
+        if (selectedDate < new Date()) {
+          this.setCustomValidity('Please select a current or future date and time.');
+          this.reportValidity();
+        } else {
+          this.setCustomValidity('');
+        }
+      });
+    }
+  });
+</script>
 {% endblock %}

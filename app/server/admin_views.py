@@ -471,6 +471,8 @@ def admin_rooms(request):
         description = request.POST.get('description', '')
         available_from = request.POST.get('available_from') or None
         society_id = request.POST.get('society_id')
+        owner_mobile = request.POST.get('owner_mobile', '').strip()
+        owner_email = request.POST.get('owner_email', '').strip()
 
         # Building string auto-formatting
         if building and building.lower().startswith('building'):
@@ -509,6 +511,8 @@ def admin_rooms(request):
             room.description = description
             room.available_from = available_from
             room.society = society_profile
+            room.owner_mobile = owner_mobile
+            room.owner_email = owner_email
             room.save()
             messages.success(request, f"✅ Room {room_no} Updated!")
         else:
@@ -523,7 +527,9 @@ def admin_rooms(request):
                 facing=facing,
                 description=description,
                 available_from=available_from,
-                society=society_profile
+                society=society_profile,
+                owner_mobile=owner_mobile,
+                owner_email=owner_email
             )
             messages.success(request, f"✅ Room {room_no} Created!")
             

@@ -367,6 +367,10 @@ class RoomListing(models.Model):
     # ✅ Link to society
     society = models.ForeignKey(SocietyProfile, on_delete=models.CASCADE, related_name="listings", null=True, blank=True)
 
+    # ✅ Add direct contact info (Requested)
+    owner_mobile = models.CharField(max_length=20, blank=True, null=True)
+    owner_email = models.EmailField(blank=True, null=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -391,9 +395,15 @@ class RoomListing(models.Model):
         return floor
 
     def __str__(self):
-        if self.society.UserLink.fullname:
-            return f"{self.society.UserLink.mobile} - {self.society.UserLink.fullname}"
-        return f"{self.society.UserLink.mobile}"
+        # Professional fallback handling for nullable relationships
+        try:
+            if self.society and self.society.UserLink:
+                name = self.society.UserLink.fullname or "Unknown"
+                mobile = self.society.UserLink.mobile or "No Mobile"
+                return f"{self.room_no} - {name} ({mobile})"
+            return f"{self.room_no} - {self.owner_email or 'No Owner'}"
+        except Exception:
+            return f"{self.room_no} - {self.id}"
 
     def get_parking_price(self, price: int | None = None) -> int:
         return price if (price is not None and price > 0) else 1200
