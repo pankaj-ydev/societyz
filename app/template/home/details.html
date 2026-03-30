@@ -148,7 +148,8 @@
                 <h6 class="mb-2">Status & Actions</h6>
                 <div class="d-grid gap-2">
                   {% if room.status == "rent" %}
-                  <a href="#" class="btn btn-primary">Request to Rent</a>
+                  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#contactAdminModal">Request to
+                    Rent</button>
                   <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#requestBuyModal">Request to
                     Buy</button>
                   {% elif room.status == "buy" %}
