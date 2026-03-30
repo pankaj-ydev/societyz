@@ -179,15 +179,15 @@ class AdminUserProfileRequest(models.Model):
 class VisitorQuerySet(models.QuerySet):
     def today(self):
         today = timezone.now().date()
-        return self.filter(created_datetime__date=today)
+        return self.filter(entry_time__date=today)
 
     def last_week(self):
         seven_days_ago = timezone.now() - timedelta(days=7)
-        return self.filter(created_datetime__gte=seven_days_ago)
+        return self.filter(entry_time__gte=seven_days_ago)
 
     def last_month(self):
         thirty_days_ago = timezone.now() - timedelta(days=30)
-        return self.filter(created_datetime__gte=thirty_days_ago)
+        return self.filter(entry_time__gte=thirty_days_ago)
 
 class Visitor(models.Model):
     # Link to Society Profile (visitor is visiting this user)
@@ -218,16 +218,16 @@ class Visitor(models.Model):
     def __str__(self):
         return f"Visitor {self.visiting} ({self.status})"
     
-    # Sirf Entry time format
+    # Sirf Entry time format (Timezone aware)
     def get_entry_time(self):
         if self.entry_time:
-            return self.entry_time.strftime("%I:%M %p")  # e.g. 03:42 PM
+            return timezone.localtime(self.entry_time).strftime("%I:%M %p")  # e.g. 03:42 PM
         return ""
 
-    # Sirf Exit time format
+    # Sirf Exit time format (Timezone aware)
     def get_exit_time(self):
         if self.exit_time:
-            return self.exit_time.strftime("%I:%M %p")  # e.g. 07:15 AM
+            return timezone.localtime(self.exit_time).strftime("%I:%M %p")  # e.g. 07:15 AM
         return ""
 
     # 🔹 Method to get room number from SocietyProfile
@@ -238,17 +238,17 @@ class Visitor(models.Model):
     @classmethod
     def today(cls):
         today = timezone.now().date()
-        return cls.objects.filter(created_datetime__date=today)
+        return cls.objects.filter(entry_time__date=today)
 
     @classmethod
     def last_week(cls):
         seven_days_ago = timezone.now() - timedelta(days=7)
-        return cls.objects.filter(created_datetime__gte=seven_days_ago)
+        return cls.objects.filter(entry_time__gte=seven_days_ago)
 
     @classmethod
     def last_month(cls):
         thirty_days_ago = timezone.now() - timedelta(days=30)
-        return cls.objects.filter(created_datetime__gte=thirty_days_ago)
+        return cls.objects.filter(entry_time__gte=thirty_days_ago)
 
 class Notification(models.Model):
     # Option types
