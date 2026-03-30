@@ -13,6 +13,7 @@ urlpatterns = [
     path("logout/", views.logout_confirm, name="logout"),
     path('contact/', views.ContactUser_FunctionView, name='contact'),
     path("request-service/", views.request_service, name="request_service"),
+    path('submit-buy-request/', views.submit_buy_request, name='submit_buy_request'),
 
     path('dash/', views.DashBoardUser_FunctionView, name='dash'),
     path('visitor/', views.VisitorUser_FunctionView, name='visitor'),
@@ -38,6 +39,7 @@ urlpatterns = [
     path('admin/approvals/', admin_views.admin_approvals, name='admin_approvals'),
     path('admin/approve/<int:user_id>/', admin_views.approve_user, name='approve_user'),
     path('admin/requests/', admin_views.admin_requests, name='admin_requests'),
+    path('admin/property-requests/', admin_views.admin_property_requests, name='admin_property_requests'),
     path('admin/notifications/', admin_views.admin_notifications, name='admin_notifications'),
     path('admin/delete-notification/<int:notify_id>/', admin_views.admin_notification_delete, name='admin_notification_delete'),
     path('admin/clear-notifications/', admin_views.admin_notification_clear_all, name='admin_notification_clear_all'),

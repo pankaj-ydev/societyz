@@ -51,6 +51,11 @@
                     class="nav-link {% if 'admin/requests' in request.path %}active{% endif %}">
                     <i class="bi bi-tools me-2"></i> <span class="sidebar-text">Service Requests</span></a></li>
 
+            <li><a href="{% url 'server:admin_property_requests' %}"
+                    class="nav-link {% if 'admin/property-requests' in request.path %}active{% endif %}">
+                    <i class="bi bi-cart-check-fill me-2"></i> <span class="sidebar-text">Property Requests</span></a>
+            </li>
+
             <li><a href="{% url 'server:admin_notifications' %}"
                     class="nav-link {% if 'admin/notifications' in request.path %}active{% endif %}">
                     <i class="bi bi-bell-fill me-2"></i> <span class="sidebar-text">Notifications</span></a>
@@ -58,7 +63,8 @@
 
             <li><a href="{% url 'server:admin_contacts' %}"
                     class="nav-link {% if 'admin/contacts' in request.path %}active{% endif %}">
-                    <i class="bi bi-chat-left-text-fill me-2"></i> <span class="sidebar-text">Contact Enquiries</span></a>
+                    <i class="bi bi-chat-left-text-fill me-2"></i> <span class="sidebar-text">Contact
+                        Enquiries</span></a>
             </li>
 
             <li><a href="{% url 'server:admin_error_logs' %}"
@@ -151,12 +157,15 @@
         <a href="{% url 'server:admin_requests' %}" class="{% if 'admin/requests' in request.path %}active{% endif %}">
             <i class="bi bi-tools"></i><span>Service</span>
         </a>
+        <a href="{% url 'server:admin_property_requests' %}"
+            class="{% if 'admin/property-requests' in request.path %}active{% endif %}">
+            <i class="bi bi-cart-check-fill"></i><span>Prop Req</span>
+        </a>
         <a href="{% url 'server:admin_notifications' %}"
             class="{% if 'admin/notifications' in request.path %}active{% endif %}">
             <i class="bi bi-bell-fill"></i><span>Notify</span>
         </a>
-        <a href="{% url 'server:admin_contacts' %}"
-            class="{% if 'admin/contacts' in request.path %}active{% endif %}">
+        <a href="{% url 'server:admin_contacts' %}" class="{% if 'admin/contacts' in request.path %}active{% endif %}">
             <i class="bi bi-chat-left-text-fill"></i><span>Contact</span>
         </a>
         <a href="{% url 'server:admin_error_logs' %}"

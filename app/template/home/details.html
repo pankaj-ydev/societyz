@@ -125,17 +125,18 @@
                 <div class="d-grid gap-2">
                   {% if room.status == "rent" %}
                   <a href="#" class="btn btn-primary">Request to Rent</a>
-                  <a href="#" class="btn btn-outline-primary">Request Visit</a>
-                  <a href="#" class="btn btn-warning">Request to Buy</a>
+                  <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#requestBuyModal">Request to
+                    Buy</button>
                   {% elif room.status == "buy" %}
-                  <a href="#" class="btn btn-warning">Request to Buy</a>
-                  <a href="#" class="btn btn-outline-primary">Request Visit</a>
+                  <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#requestBuyModal">Request to
+                    Buy</button>
                   {% elif room.status == "sold" %}
                   <button class="btn btn-secondary" disabled>Already Sold</button>
                   {% elif room.status == "off" %}
                   <button class="btn btn-secondary" disabled>Unavailable</button>
                   {% else %}
-                  <button class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#contactAdminModal">Contact Admin</button>
+                  <button class="btn btn-outline-dark" data-bs-toggle="modal"
+                    data-bs-target="#contactAdminModal">Contact Admin</button>
                   {% endif %}
                 </div>
               </div>
@@ -193,7 +194,7 @@
         <i class="bi bi-headset display-1 text-primary mb-3"></i>
         <p class="fs-5 mb-2">Admin ko contact karne ke liye iss no pe contact karo:</p>
         <h3 class="mb-4 text-primary">+91 7021614527</h3>
-        
+
         <p class="mb-2">Varna ek default address pe aake mil sakte ho ya email kar sakte ho:</p>
         <p class="mb-1"><strong><i class="bi bi-envelope"></i> societyz@gmail.com</strong></p>
         <p class="mb-0 text-muted"><i class="bi bi-geo-alt"></i> SocietyZ Main Office</p>
@@ -201,6 +202,70 @@
       <div class="modal-footer border-0">
         <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">Cancel / Close</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Request to Buy Modal -->
+<div class="modal fade" id="requestBuyModal" tabindex="-1" aria-labelledby="requestBuyModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-warning text-dark border-0">
+        <h5 class="modal-title fw-bold" id="requestBuyModalLabel">
+          <i class="bi bi-cart-check-fill me-2"></i> Request to Buy
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{% url 'server:submit_buy_request' %}" method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="room_id" value="{{ room.id }}">
+
+        <div class="modal-body p-4">
+          <div class="alert alert-info border-0 shadow-sm mb-4">
+            <small class="text-muted d-block">Property Details (Fixed)</small>
+            <div class="row">
+              <div class="col-6">
+                <label class="form-label mb-0 small fw-bold">Building</label>
+                <input type="text" class="form-control form-control-sm bg-light border-0" value="{{ room.building }}"
+                  readonly>
+              </div>
+              <div class="col-6">
+                <label class="form-label mb-0 small fw-bold">Room No.</label>
+                <input type="text" class="form-control form-control-sm bg-light border-0" value="{{ room.room_no }}"
+                  readonly>
+              </div>
+            </div>
+            <p class="mt-2 mb-0 small text-danger"><i class="bi bi-exclamation-circle"></i> To change room, please
+              cancel and select another.</p>
+          </div>
+
+          <div class="mb-3">
+            <label for="buyer_name" class="form-label small fw-bold">Full Name</label>
+            <input type="text" name="buyer_name" id="buyer_name" class="form-control" placeholder="Enter your full name"
+              required>
+          </div>
+
+          <div class="mb-3">
+            <label for="mobile_number" class="form-label small fw-bold">Mobile Number</label>
+            <input type="tel" name="mobile_number" id="mobile_number" class="form-control"
+              placeholder="e.g. +91 9876543210" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label small fw-bold">Email (Optional)</label>
+            <input type="email" name="email" id="email" class="form-control" placeholder="Enter your email address">
+          </div>
+
+          <div class="mb-0">
+            <label for="visit_date_time" class="form-label small fw-bold">Preferred Visit Date & Time</label>
+            <input type="datetime-local" name="visit_date_time" id="visit_date_time" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer border-0 p-4 pt-0">
+          <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-warning px-4 fw-bold">Confirm Request</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>

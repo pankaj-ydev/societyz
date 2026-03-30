@@ -5,7 +5,7 @@ from django.db.models import Count, Q
 from django.utils.timezone import now
 from django.http import JsonResponse
 from django.utils import timezone
-from server.models import SocietyProfile, ServiceRequest, Notification, ErrorLog, Visitor, ContactEnquiry, RoomListing
+from server.models import SocietyProfile, ServiceRequest, Notification, ErrorLog, Visitor, ContactEnquiry, RoomListing, PropertyBuyRequest
 from server.forms import AdminNotificationForm, ServiceStatusForm
 from server.decorators import admin_only
 from django.core.paginator import Paginator
@@ -545,3 +545,40 @@ def admin_delete_room(request, room_id):
     room.delete()
     messages.success(request, "✅ Room Deleted!")
     return redirect('server:admin_rooms')
+
+@admin_only
+def admin_property_requests(request):
+    status_filter = request.GET.get('status', 'all')
+    search_query = request.GET.get('search', '').strip()
+    
+    requests_list = PropertyBuyRequest.objects.all().select_related('listing').order_by('-created_at')
+    
+    if status_filter != 'all':
+        requests_list = requests_list.filter(status=status_filter)
+        
+    if search_query:
+        requests_list = requests_list.filter(
+            Q(buyer_name__icontains=search_query) |
+            Q(mobile_number__icontains=search_query) |
+            Q(listing__room_no__icontains=search_query) |
+            Q(listing__building__icontains=search_query)
+        )
+        
+    if request.method == "POST":
+        req_id = request.POST.get('req_id')
+        new_status = request.POST.get('status')
+        prop_req = get_object_or_404(PropertyBuyRequest, id=req_id)
+        prop_req.status = new_status
+        prop_req.save()
+        messages.success(request, "✅ Request Status Updated!")
+        return redirect('server:admin_property_requests')
+
+    paginator = Paginator(requests_list, 8) # 8 items per page as requested
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, 'admin/property_requests.html', {
+        'requests': page_obj,
+        'status_filter': status_filter,
+        'search_query': search_query
+    })

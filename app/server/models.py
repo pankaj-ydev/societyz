@@ -398,6 +398,26 @@ class RoomListing(models.Model):
     def get_parking_price(self, price: int | None = None) -> int:
         return price if (price is not None and price > 0) else 1200
 
+class PropertyBuyRequest(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('contacted', 'Contacted'),
+        ('sold', 'Sold'),
+        ('cancelled', 'Cancelled'),
+    ]
+
+    listing = models.ForeignKey(RoomListing, on_delete=models.CASCADE, related_name="buy_requests")
+    buyer_name = models.CharField(max_length=255)
+    mobile_number = models.CharField(max_length=15)
+    email = models.EmailField(blank=True, null=True)
+    visit_date_time = models.DateTimeField()
+    
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.buyer_name} - {self.listing.room_no} ({self.status})"
+
 # class RoomRequest(models.Model):
 #     REQUEST_TYPE_CHOICES = [
 #         ('rent', 'Request to Rent'),

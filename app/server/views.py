@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, HttpResponse, get_object_or_404
 from django.http import JsonResponse
 from django.contrib.auth import authenticate, login
-from server.models import SocietyProfile, Notification, Visitor, EventLog, ServiceRequest, AdminUserProfileRequest, AdminProfile, ContactEnquiry
+from server.models import SocietyProfile, Notification, Visitor, EventLog, ServiceRequest, AdminUserProfileRequest, AdminProfile, ContactEnquiry, PropertyBuyRequest
 from server.management import signup, build
 from django.contrib import messages
 from server.management.fun import get_user_access
@@ -603,6 +603,35 @@ def BuildingManage_FunctionView(request):
         "rooms_c": build._build_grid("C", 301, 350),
     }
     return render(request, "home/build.html", context)
+
+@login_required
+@society_user_only
+def submit_buy_request(request):
+    if request.method == "POST":
+        room_id = request.POST.get('room_id')
+        buyer_name = request.POST.get('buyer_name')
+        mobile_number = request.POST.get('mobile_number')
+        email = request.POST.get('email')
+        visit_date_time = request.POST.get('visit_date_time')
+
+        if not (room_id and buyer_name and mobile_number and visit_date_time):
+            messages.error(request, "❌ Please fill in all required fields.")
+            return redirect('server:room_status', room_no=get_object_or_404(RoomListing, id=room_id).room_no)
+
+        room = get_object_or_404(RoomListing, id=room_id)
+        
+        PropertyBuyRequest.objects.create(
+            listing=room,
+            buyer_name=buyer_name,
+            mobile_number=mobile_number,
+            email=email,
+            visit_date_time=visit_date_time
+        )
+
+        messages.success(request, f"✅ Request submitted for Room {room.room_no}! Admin will contact you soon.")
+        return redirect('server:room_status', room_no=room.room_no)
+
+    return redirect('server:society_check')
 
 @login_required
 @society_user_only
