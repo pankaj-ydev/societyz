@@ -17,6 +17,7 @@ from django.db.models import Sum, F
 from datetime import date
 import calendar
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 
 # Create your views here.
 def SocietyZ_FunctionView(request):
@@ -622,6 +623,15 @@ def submit_buy_request(request):
         
         # Parse and validate date
         v_dt = parse_datetime(visit_date_time)
+        if not v_dt:
+            # Fallback for common formats (like the one seen in screenshot)
+            for fmt in ["%m/%d/%Y %I:%M %p", "%d/%m/%Y %I:%M %p", "%Y-%m-%dT%H:%M"]:
+                try:
+                    v_dt = datetime.strptime(visit_date_time, fmt)
+                    break
+                except (ValueError, TypeError):
+                    continue
+
         if v_dt:
             # If naive, make aware (assuming local time)
             if timezone.is_naive(v_dt):
@@ -629,14 +639,14 @@ def submit_buy_request(request):
             
             if v_dt < timezone.now():
                 messages.error(request, "❌ You cannot select a past date or time.")
-                return redirect('server:BuildingDetail', room_no=room.room_no)
+                return redirect('server:room_status', room_no=room.room_no)
 
         PropertyBuyRequest.objects.create(
             listing=room,
             buyer_name=buyer_name,
             mobile_number=mobile_number,
             email=email,
-            visit_date_time=visit_date_time
+            visit_date_time=v_dt if v_dt else visit_date_time
         )
 
         messages.success(request, f"✅ Request submitted for Room {room.room_no}! Admin will contact you soon.")
